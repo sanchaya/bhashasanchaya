@@ -1,0 +1,192 @@
+[
+ {
+  "from": "oldk1250",
+  "to": "nucl1305",
+  "note": "Old Kannada (c. 450–1200 CE) developed through Middle Kannada into modern Kannada.",
+  "via": "curated",
+  "src": [
+   "Kannada, Wikipedia",
+   "https://en.wikipedia.org/wiki/History_of_the_Kannada_language"
+  ]
+ },
+ {
+  "from": "oldt1248",
+  "to": "tami1289",
+  "note": "Old Tamil, the language of the Sangam literature, developed through Middle Tamil into modern Tamil.",
+  "via": "curated",
+  "src": [
+   "Tamil, Wikipedia",
+   "https://en.wikipedia.org/wiki/Old_Tamil_language"
+  ]
+ },
+ {
+  "from": "oldt1249",
+  "to": "telu1262",
+  "note": "Old Telugu is the earliest recorded stage of Telugu.",
+  "via": "curated",
+  "src": [
+   "Telugu, Wikipedia",
+   "https://en.wikipedia.org/wiki/Telugu_language#History"
+  ]
+ },
+ {
+  "from": "oldm1244",
+  "to": "mara1378",
+  "note": "Old Marathi is the earliest recorded stage of Marathi.",
+  "via": "curated",
+  "src": [
+   "Marathi, Wikipedia",
+   "https://en.wikipedia.org/wiki/Old_Marathi"
+  ]
+ },
+ {
+  "from": "sans1269",
+  "to": "hind1269",
+  "note": "Hindi descends from Sanskrit through the Prakrits and Apabhraṃśa.",
+  "via": "curated",
+  "src": [
+   "Hindi, Wikipedia",
+   "https://en.wikipedia.org/wiki/Hindi#History"
+  ]
+ },
+ {
+  "from": "olde1238",
+  "to": "midd1317",
+  "note": "Old English developed into Middle English after about 1100 CE.",
+  "via": "curated",
+  "src": [
+   "Middle English, Wikipedia",
+   "https://en.wikipedia.org/wiki/Middle_English"
+  ]
+ },
+ {
+  "from": "midd1317",
+  "to": "stan1293",
+  "note": "Middle English developed into Early Modern and then Modern English.",
+  "via": "curated",
+  "src": [
+   "English, Wikipedia",
+   "https://en.wikipedia.org/wiki/History_of_English"
+  ]
+ },
+ {
+  "from": "lati1261",
+  "to": "oldf1239",
+  "note": "Old French grew out of the spoken (Vulgar) Latin of Gaul.",
+  "via": "curated",
+  "src": [
+   "Old French, Wikipedia",
+   "https://en.wikipedia.org/wiki/Old_French"
+  ]
+ },
+ {
+  "from": "oldf1239",
+  "to": "stan1290",
+  "note": "Old French developed through Middle French into modern French.",
+  "via": "curated",
+  "src": [
+   "French, Wikipedia",
+   "https://en.wikipedia.org/wiki/History_of_French"
+  ]
+ },
+ {
+  "from": "lati1261",
+  "to": "ital1282",
+  "note": "Italian grew out of the spoken (Vulgar) Latin of Italy.",
+  "via": "curated",
+  "src": [
+   "Italian, Wikipedia",
+   "https://en.wikipedia.org/wiki/Italian_language#History"
+  ]
+ },
+ {
+  "from": "lati1261",
+  "to": "stan1288",
+  "note": "Spanish grew out of the spoken (Vulgar) Latin of Iberia.",
+  "via": "curated",
+  "src": [
+   "Spanish, Wikipedia",
+   "https://en.wikipedia.org/wiki/History_of_the_Spanish_language"
+  ]
+ },
+ {
+  "from": "oldh1241",
+  "to": "midd1343",
+  "note": "Old High German developed into Middle High German.",
+  "via": "curated",
+  "src": [
+   "Middle High German, Wikipedia",
+   "https://en.wikipedia.org/wiki/Middle_High_German"
+  ]
+ },
+ {
+  "from": "midd1343",
+  "to": "stan1295",
+  "note": "Middle High German developed through Early New High German into modern German.",
+  "via": "curated",
+  "src": [
+   "German, Wikipedia",
+   "https://en.wikipedia.org/wiki/History_of_German"
+  ]
+ },
+ {
+  "from": "oldn1244",
+  "to": "icel1247",
+  "note": "Icelandic is the closest living descendant of Old Norse.",
+  "via": "curated",
+  "src": [
+   "Icelandic, Wikipedia",
+   "https://en.wikipedia.org/wiki/Icelandic_language#History"
+  ]
+ },
+ {
+  "from": "oldj1239",
+  "to": "nucl1643",
+  "note": "Old Japanese is the oldest attested stage of Japanese.",
+  "via": "curated",
+  "src": [
+   "Japanese, Wikipedia",
+   "https://en.wikipedia.org/wiki/Old_Japanese"
+  ]
+ },
+ {
+  "from": "oldc1244",
+  "to": "midd1344",
+  "note": "Old Chinese developed into Middle Chinese.",
+  "via": "curated",
+  "src": [
+   "Middle Chinese, Wikipedia",
+   "https://en.wikipedia.org/wiki/Middle_Chinese"
+  ]
+ },
+ {
+  "from": "midd1344",
+  "to": "mand1415",
+  "note": "Mandarin developed from Middle Chinese.",
+  "via": "curated",
+  "src": [
+   "Mandarin, Wikipedia",
+   "https://en.wikipedia.org/wiki/History_of_Mandarin"
+  ]
+ },
+ {
+  "from": "oldr1238",
+  "to": "russ1263",
+  "note": "Russian developed from Old East Slavic.",
+  "via": "curated",
+  "src": [
+   "Russian, Wikipedia",
+   "https://en.wikipedia.org/wiki/Old_East_Slavic"
+  ]
+ },
+ {
+  "from": "anci1244",
+  "to": "hebr1245",
+  "note": "Modern Hebrew was revived from Ancient Hebrew from the late 19th century.",
+  "via": "curated",
+  "src": [
+   "Hebrew, Wikipedia",
+   "https://en.wikipedia.org/wiki/Revival_of_the_Hebrew_language"
+  ]
+ }
+]

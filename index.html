@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Kannada:wght@600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 <script>try { const t = localStorage.getItem('bs-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
 <body>
@@ -39,9 +39,10 @@
   <a class="brand" href="./" aria-label="ಭಾಷಾ ಸಂಚಯ home"><img src="img/sanchaya-logo.png" alt="" class="brand-logo"></a>
   <h1>ಭಾಷಾ ಸಂಚಯ<small>Languages of the world, living and lost</small></h1>
   <nav class="views" aria-label="Sections">
+    <button data-view="origins">ಮೂಲ<span>Origins</span></button>
     <button data-view="stories">ಕಥೆಗಳು<span>Stories</span></button>
     <button data-view="news">ಹೊಸತು<span>Findings</span></button>
-    <button data-view="about">ಮೂಲ<span>Sources</span></button>
+    <button data-view="about">ಆಧಾರ<span>Sources</span></button>
     <button id="install" hidden>ಸ್ಥಾಪಿಸಿ<span>Install</span></button>
     <button id="theme">ಬಣ್ಣ<span>Themes</span></button>
   </nav>
@@ -98,6 +99,6 @@
 <script src="vendor/d3.min.js"></script>
 <script src="vendor/topojson-client.min.js"></script>
 <!-- data-cfasync: keep Cloudflare Rocket Loader from rewriting this; it breaks module scripts -->
-<script data-cfasync="false" src="app.js?v=4" type="module"></script>
+<script data-cfasync="false" src="app.js?v=5" type="module"></script>
 </body>
 </html>

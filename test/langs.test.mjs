@@ -81,3 +81,21 @@ console.log('ok');
   assert.match(rss([{ d: '2026-12-10', id: 'x', n: 'A & B', t: 'added', v: 'new' }]), /<title>A &amp; B: added<\/title>/);
   console.log('ok search, tree, states, feed');
 }
+{
+  // Curated stages and migration theories: every language exists, every claim cites a source, every point is on Earth.
+  const data = JSON.parse(readFileSync(new URL('../languages.json', import.meta.url)));
+  const ids = new Set(data.langs.map(l => l.id));
+  for (const s of JSON.parse(readFileSync(new URL('../data/stages.json', import.meta.url)))) {
+    assert.ok(ids.has(s.from) && ids.has(s.to), `stage ${s.from} -> ${s.to}`);
+    assert.ok(s.src[1].startsWith('https://'), 'stage cited');
+  }
+  for (const m of JSON.parse(readFileSync(new URL('../migrations.json', import.meta.url)))) {
+    assert.ok(data.groups[m.group], `${m.id}: group ${m.group}`);
+    for (const th of m.theories) {
+      assert.ok(th.standing && th.src.length && th.src.every(([, u]) => u.startsWith('https://')), `${m.id}: ${th.name} labelled and cited`);
+      for (const r of th.routes) for (const [lon, lat] of r) assert.ok(Math.abs(lon) <= 180 && Math.abs(lat) <= 90, `${m.id}: point`);
+    }
+  }
+  assert.ok(Object.keys(data.gp).length > 1000, 'branch points');
+  console.log('ok stages, migrations');
+}

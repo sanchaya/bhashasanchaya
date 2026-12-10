@@ -68,7 +68,17 @@ export function build(languages, values, version) {
     });
   }
   const groups = Object.fromEntries([...used].sort().map(c => [c, name[c] || c]));
-  return { version, updated: today(), count: langs.length, groups, langs };
+  // Glottolog's point for each family and branch (a centre of its languages, not a homeland): drawn as the branching on the map.
+  const at = Object.fromEntries(languages.filter(l => used.has(l.ID) && l.Latitude).map(l => [l.ID, [+(+l.Longitude).toFixed(2), +(+l.Latitude).toFixed(2)]]));
+  return { version, updated: today(), count: langs.length, groups, gp: at, langs };
+}
+
+// Wikidata "replaces" (P1365) and "based on" (P144) between two languages that both have Glottolog codes.
+export async function wikidataStages() {
+  const q = `SELECT ?to ?from WHERE { ?a wdt:P1394 ?to . ?a wdt:P1365|wdt:P144 ?b . ?b wdt:P1394 ?from }`;
+  const r = await fetch('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q), { headers: { ...UA, Accept: 'application/sparql-results+json' } });
+  if (!r.ok) throw new Error('Wikidata ' + r.status);
+  return (await r.json()).results.bindings.map(b => ({ from: b.from.value, to: b.to.value, via: 'wikidata' }));
 }
 
 // Wikidata: item, English and Kannada Wikipedia article for every item with a Glottolog code.
@@ -233,6 +243,15 @@ async function main(dir, admin1) {
   const log = await readJSON('changes.json', []);
   const fresh = diff(prev, data);
   // shortcut: keeps the newest 2000 findings only; move to dated files if people want the full history
+  // Historical stages: the curated, cited list first, then Wikidata's links between mapped languages.
+  const ids = new Set(data.langs.map(l => l.id));
+  const curated = JSON.parse(await readFile(new URL('../data/stages.json', import.meta.url), 'utf8'));
+  let wst = null;
+  try { wst = await wikidataStages(); } catch (e) { console.log('Wikidata stages unreachable, keeping yesterday\'s:', e.message); }
+  const oldStages = await readJSON('stages.json', []);
+  const st = [...curated, ...(wst ?? oldStages.filter(x => x.via === 'wikidata'))];
+  const seen = new Set();
+  await writeFile('stages.json', JSON.stringify(st.filter(x => ids.has(x.from) && ids.has(x.to) && !seen.has(x.from + x.to) && seen.add(x.from + x.to)), null, 0).replace(/},{/g, '},\n{'));
   await writeFile('feed.xml', rss([...fresh, ...log]));
   await writeFile('changes.json', JSON.stringify([...fresh, ...log].slice(0, 2000), null, 0).replace(/},{/g, '},\n{'));
   if (prev && !fresh.length && prev.version === data.version) data.updated = prev.updated;

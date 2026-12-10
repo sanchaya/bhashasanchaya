@@ -1,0 +1,621 @@
+[
+ {
+  "id": "indo-european",
+  "title": "ಇಂಡೋ-ಯುರೋಪಿಯನ್ ಮೂಲ · Where did Indo-European begin?",
+  "group": "indo1319",
+  "intro": "Indo-European is the family of Sanskrit, Hindi, Persian, Greek, Latin and English. Where its ancestor, Proto-Indo-European, was spoken is one of the oldest debates in linguistics.",
+  "theories": [
+   {
+    "name": "Steppe (Kurgan) hypothesis",
+    "standing": "Most widely accepted",
+    "colour": "#b0327e",
+    "text": "Proto-Indo-European was spoken on the Pontic–Caspian steppe north of the Black Sea around 4000–3000 BCE. Herders carried it west into Europe and east across Central Asia; Indo-Iranian speakers reached Iran and South Asia around 2000–1500 BCE. Ancient DNA studies since 2015 have strengthened this view.",
+    "routes": [
+     [
+      [
+       45,
+       47.5,
+       "Steppe, c. 4000 BCE"
+      ],
+      [
+       28,
+       46,
+       ""
+      ],
+      [
+       20,
+       46,
+       "Balkans"
+      ],
+      [
+       10,
+       50,
+       "Central Europe"
+      ],
+      [
+       -2,
+       52,
+       "Western Europe"
+      ]
+     ],
+     [
+      [
+       45,
+       47.5,
+       ""
+      ],
+      [
+       60,
+       52,
+       "Sintashta, c. 2100 BCE"
+      ],
+      [
+       67,
+       38,
+       "Bactria"
+      ],
+      [
+       74,
+       31,
+       "Punjab, c. 1500 BCE"
+      ],
+      [
+       80,
+       26,
+       "Ganges plain"
+      ]
+     ],
+     [
+      [
+       60,
+       52,
+       ""
+      ],
+      [
+       53,
+       34,
+       "Iran"
+      ]
+     ],
+     [
+      [
+       45,
+       47.5,
+       ""
+      ],
+      [
+       83,
+       42,
+       "Tarim basin (Tocharian)"
+      ]
+     ]
+    ],
+    "src": [
+     [
+      "Proto-Indo-European homeland, Wikipedia",
+      "https://en.wikipedia.org/wiki/Proto-Indo-European_homeland"
+     ],
+     [
+      "Kurgan hypothesis, Wikipedia",
+      "https://en.wikipedia.org/wiki/Kurgan_hypothesis"
+     ],
+     [
+      "Indo-Aryan migrations, Wikipedia",
+      "https://en.wikipedia.org/wiki/Indo-Aryan_migrations"
+     ]
+    ]
+   },
+   {
+    "name": "Anatolian hypothesis",
+    "standing": "Minority view",
+    "colour": "#0f7c8c",
+    "text": "Proposed by Colin Renfrew in 1987: Proto-Indo-European spread from Anatolia (modern Turkey) with the first farmers, from about 7000–6000 BCE, into Greece and Europe and east towards Iran and South Asia.",
+    "routes": [
+     [
+      [
+       33,
+       38.5,
+       "Anatolia, c. 7000 BCE"
+      ],
+      [
+       23,
+       39,
+       "Greece"
+      ],
+      [
+       17,
+       45,
+       ""
+      ],
+      [
+       10,
+       49,
+       "Central Europe"
+      ]
+     ],
+     [
+      [
+       33,
+       38.5,
+       ""
+      ],
+      [
+       45,
+       36,
+       ""
+      ],
+      [
+       53,
+       33,
+       "Iran"
+      ],
+      [
+       68,
+       29,
+       "Indus"
+      ]
+     ]
+    ],
+    "src": [
+     [
+      "Anatolian hypothesis, Wikipedia",
+      "https://en.wikipedia.org/wiki/Anatolian_hypothesis"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "austronesian",
+  "title": "ಆಸ್ಟ್ರೋನೇಷಿಯನ್ ಸಮುದ್ರಯಾನ · The Austronesian voyages",
+  "group": "aust1307",
+  "intro": "Austronesian languages stretch from Madagascar to Easter Island, more than half the way around the world. They spread by sea, in outrigger canoes.",
+  "theories": [
+   {
+    "name": "Out of Taiwan",
+    "standing": "Most widely accepted",
+    "colour": "#b0327e",
+    "text": "Austronesian began in Taiwan. From about 3000 BCE speakers sailed south to the Philippines and Indonesia; one branch reached Madagascar in the first millennium CE, others went east into the Pacific with the Lapita culture, reaching Hawaii, Rapa Nui and finally New Zealand around 1250–1300 CE.",
+    "routes": [
+     [
+      [
+       121,
+       23.7,
+       "Taiwan, c. 3000 BCE"
+      ],
+      [
+       121.5,
+       15,
+       "Philippines"
+      ],
+      [
+       120,
+       -1,
+       "Sulawesi"
+      ],
+      [
+       110,
+       -7,
+       "Java"
+      ],
+      [
+       80,
+       -10,
+       ""
+      ],
+      [
+       47,
+       -19,
+       "Madagascar, c. 500 CE"
+      ]
+     ],
+     [
+      [
+       120,
+       -1,
+       ""
+      ],
+      [
+       150,
+       -4,
+       "Bismarck Is., Lapita c. 1300 BCE"
+      ],
+      [
+       178,
+       -18,
+       "Fiji"
+      ],
+      [
+       -172,
+       -13.8,
+       "Samoa"
+      ],
+      [
+       -150,
+       -17,
+       "Society Is."
+      ],
+      [
+       -155,
+       20,
+       "Hawaii"
+      ]
+     ],
+     [
+      [
+       -150,
+       -17,
+       ""
+      ],
+      [
+       -109.4,
+       -27.1,
+       "Rapa Nui"
+      ]
+     ],
+     [
+      [
+       -150,
+       -17,
+       ""
+      ],
+      [
+       174.5,
+       -40,
+       "Aotearoa, c. 1280 CE"
+      ]
+     ]
+    ],
+    "src": [
+     [
+      "Austronesian peoples, Wikipedia",
+      "https://en.wikipedia.org/wiki/Austronesian_peoples"
+     ],
+     [
+      "Lapita culture, Wikipedia",
+      "https://en.wikipedia.org/wiki/Lapita_culture"
+     ],
+     [
+      "Polynesian navigation, Wikipedia",
+      "https://en.wikipedia.org/wiki/Polynesian_navigation"
+     ]
+    ]
+   },
+   {
+    "name": "Island Southeast Asia (Sundaland) origin",
+    "standing": "Minority view",
+    "colour": "#0f7c8c",
+    "text": "Some researchers argue the Austronesian ancestors lived in island Southeast Asia, on the old Sundaland shelf, and moved north to Taiwan and east into the Pacific, rather than out of Taiwan.",
+    "routes": [
+     [
+      [
+       110,
+       2,
+       "Sundaland"
+      ],
+      [
+       121,
+       23.7,
+       "Taiwan"
+      ]
+     ],
+     [
+      [
+       110,
+       2,
+       ""
+      ],
+      [
+       120,
+       -1,
+       ""
+      ],
+      [
+       150,
+       -4,
+       "Pacific"
+      ]
+     ]
+    ],
+    "src": [
+     [
+      "Austronesian peoples (origins debate), Wikipedia",
+      "https://en.wikipedia.org/wiki/Austronesian_peoples"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bantu",
+  "title": "ಬಂಟು ವಿಸ್ತರಣೆ · The Bantu expansion",
+  "group": "narr1281",
+  "intro": "Hundreds of Bantu languages, from Swahili to Zulu, are spoken across half of Africa. They grew out of one ancestor spoken in West-Central Africa.",
+  "theories": [
+   {
+    "name": "Expansion from the Nigeria–Cameroon border",
+    "standing": "Most widely accepted (routes debated)",
+    "colour": "#b0327e",
+    "text": "Proto-Bantu was spoken near the Nigeria–Cameroon border. From roughly 3000–1000 BCE speakers moved south through the rainforest and east to the Great Lakes, reaching southern Africa in the first millennium CE. Whether the eastern and western streams split early or late is still debated.",
+    "routes": [
+     [
+      [
+       10,
+       6.5,
+       "Nigeria–Cameroon, c. 3000 BCE"
+      ],
+      [
+       13,
+       -1,
+       "Rainforest"
+      ],
+      [
+       15,
+       -9,
+       "Angola"
+      ],
+      [
+       17,
+       -20,
+       "Namibia"
+      ]
+     ],
+     [
+      [
+       10,
+       6.5,
+       ""
+      ],
+      [
+       22,
+       2,
+       ""
+      ],
+      [
+       31,
+       -1,
+       "Great Lakes, c. 1000 BCE"
+      ],
+      [
+       37,
+       -6,
+       "East Africa"
+      ],
+      [
+       32,
+       -18,
+       ""
+      ],
+      [
+       29,
+       -26,
+       "Southern Africa, c. 300 CE"
+      ]
+     ]
+    ],
+    "src": [
+     [
+      "Bantu expansion, Wikipedia",
+      "https://en.wikipedia.org/wiki/Bantu_expansion"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dravidian",
+  "title": "ದ್ರಾವಿಡ ಮೂಲ · Where did Dravidian come from?",
+  "group": "drav1251",
+  "intro": "Dravidian (Kannada, Tamil, Telugu, Malayalam and some 80 more) has no proven relatives, and its homeland is not settled.",
+  "theories": [
+   {
+    "name": "Native to the Indian peninsula",
+    "standing": "Widely held",
+    "colour": "#b0327e",
+    "text": "Proto-Dravidian was spoken in the Indian subcontinent itself, perhaps in the peninsula, around the third millennium BCE, and its branches spread from there. Brahui in Pakistan is then a later northward outlier.",
+    "routes": [
+     [
+      [
+       77,
+       16,
+       "Peninsula, c. 2500 BCE"
+      ],
+      [
+       78,
+       11,
+       "South Dravidian"
+      ],
+      [
+       76.5,
+       9,
+       ""
+      ]
+     ],
+     [
+      [
+       77,
+       16,
+       ""
+      ],
+      [
+       81,
+       19,
+       "Central Dravidian"
+      ]
+     ],
+     [
+      [
+       77,
+       16,
+       ""
+      ],
+      [
+       84,
+       23,
+       "North Dravidian"
+      ]
+     ],
+     [
+      [
+       77,
+       16,
+       ""
+      ],
+      [
+       67,
+       29,
+       "Brahui"
+      ]
+     ]
+    ],
+    "src": [
+     [
+      "Proto-Dravidian language, Wikipedia",
+      "https://en.wikipedia.org/wiki/Proto-Dravidian_language"
+     ],
+     [
+      "Dravidian languages, Wikipedia",
+      "https://en.wikipedia.org/wiki/Dravidian_languages"
+     ]
+    ]
+   },
+   {
+    "name": "Indus Valley connection",
+    "standing": "Debated",
+    "colour": "#a07a00",
+    "text": "Some scholars think the undeciphered language of the Indus Valley Civilisation (c. 2600–1900 BCE) was Dravidian, which would put early Dravidian in the northwest before a move south. The Indus script is not deciphered, so this cannot be confirmed.",
+    "routes": [
+     [
+      [
+       70,
+       27,
+       "Indus Valley, c. 2600 BCE"
+      ],
+      [
+       74,
+       21,
+       ""
+      ],
+      [
+       77,
+       15,
+       "South India"
+      ]
+     ],
+     [
+      [
+       70,
+       27,
+       ""
+      ],
+      [
+       67,
+       29,
+       "Brahui"
+      ]
+     ]
+    ],
+    "src": [
+     [
+      "Indus script, Wikipedia",
+      "https://en.wikipedia.org/wiki/Indus_script"
+     ],
+     [
+      "Dravidian languages, Wikipedia",
+      "https://en.wikipedia.org/wiki/Dravidian_languages"
+     ]
+    ]
+   },
+   {
+    "name": "Elamo-Dravidian hypothesis",
+    "standing": "Minority view",
+    "colour": "#0f7c8c",
+    "text": "David McAlpin proposed that Dravidian is related to Elamite of southwestern Iran, so its speakers would have come east from Iran. Most linguists find the evidence insufficient.",
+    "routes": [
+     [
+      [
+       49,
+       31.5,
+       "Elam"
+      ],
+      [
+       60,
+       28,
+       ""
+      ],
+      [
+       68,
+       27,
+       "Indus"
+      ],
+      [
+       77,
+       15,
+       "South India"
+      ]
+     ]
+    ],
+    "src": [
+     [
+      "Elamo-Dravidian languages, Wikipedia",
+      "https://en.wikipedia.org/wiki/Elamo-Dravidian_languages"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dene-yeniseian",
+  "title": "ಸೈಬೀರಿಯಾದಿಂದ ಅಮೆರಿಕಕ್ಕೆ · From Siberia to the Americas",
+  "group": "atha1245", "group2": "yeni1252",
+  "intro": "Navajo in Arizona and the Ket language of central Siberia may share an ancestor.",
+  "theories": [
+   {
+    "name": "Dene–Yeniseian",
+    "standing": "Proposed, debated",
+    "colour": "#b0327e",
+    "text": "In 2008 Edward Vajda proposed that the Na-Dene languages of North America (such as Navajo and Tlingit) are related to the Yeniseian languages of Siberia, whose last member is Ket. If right, it would be the first language family shown to link the Old and New Worlds. Many linguists consider it promising but not proven.",
+    "routes": [
+     [
+      [
+       88,
+       62,
+       "Yenisei (Ket)"
+      ],
+      [
+       150,
+       64,
+       ""
+      ],
+      [
+       -170,
+       65,
+       "Bering"
+      ],
+      [
+       -150,
+       64,
+       "Alaska"
+      ],
+      [
+       -125,
+       60,
+       "Canada"
+      ],
+      [
+       -109,
+       36,
+       "Navajo, c. 1400 CE"
+      ]
+     ]
+    ],
+    "src": [
+     [
+      "Dene–Yeniseian languages, Wikipedia",
+      "https://en.wikipedia.org/wiki/Dene%E2%80%93Yeniseian_languages"
+     ]
+    ]
+   }
+  ]
+ }
+]

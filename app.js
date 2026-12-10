@@ -91,6 +91,7 @@ function draw() {
     ctx.beginPath(); path(world.land); ctx.fillStyle = css('--land'); ctx.fill();
     ctx.beginPath(); path(world.borders); ctx.strokeStyle = css('--border'); ctx.lineWidth = 0.7 * lw; ctx.stroke();
   }
+  const labels = overlay ? drawOverlay(path, lw) : [];
   ctx.restore();
   const r = Math.max(1.8, Math.min(5.5, 2 * Math.sqrt(t.k)));
   const ink = css('--ink');
@@ -105,6 +106,73 @@ function draw() {
     else { ctx.fillStyle = colourOf(l); ctx.globalAlpha = 0.88; ctx.fill(); ctx.globalAlpha = 1; }
   }
   if (sel) { const p = project(sel); if (p) { ctx.beginPath(); ctx.arc(p[0], p[1], r + 7, 0, 7); ctx.strokeStyle = '#b0327e'; ctx.lineWidth = 3; ctx.stroke(); } }
+  // Route labels last, on top of the dots, each on its own light plate.
+  ctx.font = '600 12px Inter, sans-serif'; ctx.textBaseline = 'middle';
+  for (const [lon, lat, text, colour] of labels) {
+    const p = globe ? (d3.geoDistance([lon, lat], [-rot[0], -rot[1]]) < Math.PI / 2 && ortho([lon, lat])) : [t.applyX(flat([lon, lat])[0]), t.applyY(flat([lon, lat])[1])];
+    if (!p) continue;
+    const w = ctx.measureText(text).width;
+    ctx.fillStyle = css('--card'); ctx.globalAlpha = 0.9; ctx.fillRect(p[0] + 7, p[1] - 9, w + 8, 18); ctx.globalAlpha = 1;
+    ctx.fillStyle = colour; ctx.fillText(text, p[0] + 11, p[1]);
+    ctx.beginPath(); ctx.arc(p[0], p[1], 4, 0, 7); ctx.fill();
+  }
+}
+
+/* ---------- descent and migration overlays ---------- */
+// overlay = { lines: [{ a, b, d, colour }], labels: [[lon, lat, text, colour]], depth, p } ; p animates 0 → depth
+let overlay = null, anim = null;
+function drawOverlay(path, lw) {
+  const out = [];
+  for (const e of overlay.lines) {
+    if (e.d > overlay.p) continue;
+    const f = Math.min(1, overlay.p - e.d);
+    const b = f < 1 ? d3.geoInterpolate(e.a, e.b)(f) : e.b;
+    ctx.beginPath(); path({ type: 'LineString', coordinates: [e.a, b] });
+    ctx.strokeStyle = e.colour; ctx.lineWidth = (e.w || 2.2) * lw; ctx.globalAlpha = 0.85; ctx.setLineDash(e.dash ? [6 * lw, 4 * lw] : []); ctx.stroke();
+    ctx.setLineDash([]); ctx.globalAlpha = 1;
+    if (f === 1 && e.arrow) { // arrowhead at the end of a route leg
+      const pr = globe ? ortho : flat, A = pr(d3.geoInterpolate(e.a, e.b)(0.92)), B = pr(e.b);
+      if (A && B) { const ang = Math.atan2(B[1] - A[1], B[0] - A[0]), s = 9 * lw;
+        ctx.beginPath(); ctx.moveTo(B[0], B[1]); ctx.lineTo(B[0] - s * Math.cos(ang - 0.45), B[1] - s * Math.sin(ang - 0.45)); ctx.lineTo(B[0] - s * Math.cos(ang + 0.45), B[1] - s * Math.sin(ang + 0.45)); ctx.closePath(); ctx.fillStyle = e.colour; ctx.fill(); }
+    }
+  }
+  for (const l of overlay.labels) if (l[4] <= overlay.p) out.push(l);
+  return out;
+}
+function play(o) {
+  cancelAnimationFrame(anim); overlay = { ...o, p: reduced ? o.depth : 0 };
+  const t0 = performance.now(), dur = 900 * o.depth;
+  const tick = now => { overlay.p = Math.min(o.depth, (now - t0) / dur * o.depth); draw(); if (overlay.p < o.depth) anim = requestAnimationFrame(tick); };
+  if (reduced) draw(); else anim = requestAnimationFrame(tick);
+}
+function clearOverlay() { cancelAnimationFrame(anim); overlay = null; draw(); }
+const DEPTH_COLOURS = ['#b0327e', '#8a3a9e', '#6a3aa0', '#4b3c9e', '#3355cc', '#0f7c8c'];
+// A family drawn as it branches: from the family's point to each branch's point, down to today's languages.
+function descent(rootId, only) {
+  const lines = [], seen = new Set();
+  let depth = 0;
+  for (const l of langs) {
+    if (only ? l !== only : !l.cl.includes(rootId)) continue;
+    const chain = [...l.cl.slice(l.cl.indexOf(rootId)), l.id].filter(id => id === l.id || data.gp[id]);
+    chain.forEach((id, i) => {
+      if (!i) return;
+      const key = chain[i - 1] + '>' + id; if (seen.has(key)) return; seen.add(key);
+      const a = data.gp[chain[i - 1]], b = id === l.id ? [l.lo, l.la] : data.gp[id];
+      if (a && b) { lines.push({ a, b, d: i - 1, colour: DEPTH_COLOURS[Math.min(i - 1, 5)], w: Math.max(0.8, 3 - i * 0.4) }); depth = Math.max(depth, i); }
+    });
+  }
+  const labels = [[...data.gp[rootId], data.groups[rootId], '#b0327e', 0]];
+  if (only) only.cl.slice(only.cl.indexOf(rootId) + 1).forEach((g, i) => data.gp[g] && labels.push([...data.gp[g], data.groups[g], DEPTH_COLOURS[Math.min(i + 1, 5)], i + 1]));
+  return { lines, labels, depth: Math.max(1, depth) };
+}
+function routes(theories) {
+  const lines = [], labels = [];
+  let depth = 1;
+  for (const th of theories) for (const r of th.routes) r.forEach((p, i) => {
+    if (p[2]) labels.push([p[0], p[1], p[2], th.colour, Math.max(0, i - 0.05)]);
+    if (i) { lines.push({ a: r[i - 1].slice(0, 2), b: p.slice(0, 2), d: i - 1, colour: th.colour, arrow: true, dash: /Minority|Debated|debated/.test(th.standing), w: 3 }); depth = Math.max(depth, i); }
+  });
+  return { lines, labels, depth };
 }
 
 /* ---------- zoom, pan, globe ---------- */
@@ -193,6 +261,7 @@ function open(name, push = true) {
   else if (name === 'about') renderAbout(push);
   else if (name === 'tree') renderTree(push);
   else if (name === 'themes') renderThemes(push);
+  else if (name === 'origins') renderOrigins(push);
   else if (name === 'lang' && sel) card(sel, push);
   else renderList(push);
 }
@@ -290,7 +359,8 @@ function card(l, push = true) {
     <p class="sub">${esc([...new Set(where)].join(' · '))}${l.iso ? ` · ISO 639-3 <b>${esc(l.iso)}</b>` : ''}${l.k ? ' · ' + esc(l.k) : ''}</p>
     <div class="sec"><h3>ವಂಶಾವಳಿ · Line of descent</h3>
       ${l.cl.length ? `<ol class="lineage">${l.cl.map(id => `<li><button data-g="${esc(id)}" title="Map every language in ${esc(data.groups[id])}">${esc(data.groups[id])}</button></li>`).join('')}<li><button disabled>${esc(l.n)}</button></li></ol>
-        <button class="pill" data-tree="${esc(l.cl[0])}">ವಂಶವೃಕ್ಷ · Family tree</button>` : '<p class="muted">An isolate: Glottolog relates it to no other language.</p>'}</div>
+        <div class="row"><button class="pill" data-tree="${esc(l.cl[0])}">ವಂಶವೃಕ್ಷ · Family tree</button><button class="pill solid" id="descent">▶ Show descent on the map</button></div>` : '<p class="muted">An isolate: Glottolog relates it to no other language.</p>'}
+      ${stageHtml(l)}</div>
     <div class="sec"><h3>ಸ್ಥಿತಿ · Living or lost</h3><p>${esc(s.desc)}</p>${x.sc ? `<p class="muted">“${esc(x.sc)}”</p>` : ''}
       ${x.sr ? `<p><a href="${glottologRef(x.sr)}" target="_blank" rel="noopener">Source for this status ↗</a></p>` : ''}
       ${l.ly ? `<p class="muted">Last recorded in use: ${l.ly < 0 ? -l.ly + ' BCE' : l.ly} (Glottolog)</p>` : ''}</div>
@@ -313,6 +383,18 @@ function card(l, push = true) {
     </div>`;
   show('lang', l.n, html, { push: push && view.name !== 'lang' });
   $('pbody').querySelector('[data-tree]')?.addEventListener('click', e => { treeRoot = e.currentTarget.dataset.tree; open('tree'); });
+  if ($('descent')) $('descent').onclick = () => {
+    if (narrow()) size('peek');
+    const d = descent(l.cl[0], l);
+    for (const x of stages.filter(x => x.to === l.id || x.from === l.id)) { // older and newer stages as dashed links
+      const a = byId.get(x.from), b = byId.get(x.to);
+      d.lines.push({ a: [a.lo, a.la], b: [b.lo, b.la], d: d.depth, colour: '#c2410c', dash: true, arrow: true, w: 2.5 });
+      d.labels.push([a.lo, a.la, a.n, '#c2410c', d.depth]);
+    }
+    d.depth += stages.some(x => x.to === l.id || x.from === l.id) ? 1 : 0;
+    fitTo([l, ...l.cl.filter(g => data.gp[g]).map(g => { const [x, y0] = flat(data.gp[g]); return { x, y0 }; })]);
+    setTimeout(() => play(d), reduced ? 0 : 750);
+  };
   $('share').onclick = async e => {
     const url = location.href.split('#')[0] + '#' + l.id, text = `${l.n}${l.nn ? ' (' + l.nn + ')' : ''}: ${s.en}. ಭಾಷಾ ಸಂಚಯ`;
     try { if (navigator.share) { await navigator.share({ title: l.n + ' · ಭಾಷಾ ಸಂಚಯ', text, url }); return; } } catch (err) { if (err.name === 'AbortError') return; }
@@ -324,6 +406,14 @@ function card(l, push = true) {
   };
   if (l.wp) fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(l.wp)}`).then(r => r.ok ? r.json() : null)
     .then(w => { if (w?.extract && sel === l && $('wiki')) $('wiki').textContent = w.extract + ' (Wikipedia, CC BY-SA)'; }).catch(() => {});
+}
+
+function stageHtml(l) {
+  const from = stages.filter(x => x.to === l.id), to = stages.filter(x => x.from === l.id);
+  if (!from.length && !to.length) return '';
+  const item = (x, id) => `<li><button data-id="${esc(id)}">${esc(byId.get(id)?.n)}</button>${x.note ? ' · ' + esc(x.note) : ''} <span class="muted">(${x.src ? `<a href="${esc(x.src[1])}" target="_blank" rel="noopener">${esc(x.src[0])} ↗</a>` : 'Wikidata'})</span></li>`;
+  return `${from.length ? `<h3 style="margin-top:10px">ಇದರಿಂದ ಹುಟ್ಟಿತು · Grew out of</h3><ul class="news">${from.map(x => item(x, x.from)).join('')}</ul>` : ''}
+    ${to.length ? `<h3 style="margin-top:10px">ಇದರಿಂದ ಹುಟ್ಟಿದವು · Gave rise to</h3><ul class="news">${to.map(x => item(x, x.to)).join('')}</ul>` : ''}`;
 }
 
 /* radial family tree, collapsible, linked to the map */
@@ -380,6 +470,42 @@ function step() {
   if ($('sNext')) $('sNext').onclick = () => { tour.i++; step(); };
   if ($('sEnd')) $('sEnd').onclick = () => { tour = null; state = F0(); apply({ fit: true }); open('stories', false); };
   if (l) { sel = l; flyTo(l, s.k || 6); }
+}
+
+/* origins: how families branched, and where they may have come from */
+let migrations = [], stages = [];
+function renderOrigins(push = true) {
+  const fams = data.top.slice(0, 40);
+  show('origins', 'ಮೂಲ ಮತ್ತು ವಲಸೆ · Origins and migrations', `
+    <div class="sec" style="border:0;margin:0;padding:0"><h3>ಕುಟುಂಬದ ಹರಡುವಿಕೆ · How a family branched</h3>
+      <p class="muted">Watch a family grow from its root into branches and today's languages. Points are Glottolog's centres for each branch, not homelands.</p>
+      <div class="field"><select id="oFam" aria-label="Family to animate">${fams.map(f => `<option value="${esc(f)}" ${f === (state.group || 'drav1251') ? 'selected' : ''}>${esc(data.groups[f])}</option>`).join('')}</select></div>
+      <div class="row"><button class="pill solid" id="oPlay">▶ Show it branching</button><button class="pill" id="oClear">Clear map</button></div></div>
+    <div class="sec"><h3>ವಲಸೆಯ ಸಿದ್ಧಾಂತಗಳು · Where did they come from?</h3>
+      <p class="muted">These are scholarly hypotheses, not facts. Where scholars disagree, the competing theories are shown side by side; solid lines are the most widely accepted, dashed lines are debated or minority views.</p>
+      ${migrations.map(m => `<button class="pill" data-mig="${esc(m.id)}" style="margin:4px 0;width:100%;justify-content:flex-start">${esc(m.title)} · ${m.theories.length} ${m.theories.length > 1 ? 'theories' : 'theory'}</button>`).join('')}</div>
+    <div class="sec"><h3>ಹಂತಗಳು · Old to modern</h3><p class="muted">Languages that grew out of an older recorded stage.</p>
+      <ul class="news">${stages.filter(x => x.via === 'curated').map(x => `<li><button data-id="${esc(x.from)}">${esc(byId.get(x.from)?.n)}</button> → <button data-id="${esc(x.to)}">${esc(byId.get(x.to)?.n)}</button></li>`).join('')}</ul></div>`, { push });
+  $('oPlay').onclick = () => { if (narrow()) size('peek'); const f = $('oFam').value; state = { ...F0(), group: f }; sel = null; apply({ fit: true }); setTimeout(() => play(descent(f)), reduced ? 0 : 750); };
+  $('oClear').onclick = clearOverlay;
+  $('pbody').querySelectorAll('[data-mig]').forEach(b => b.onclick = () => renderMigration(b.dataset.mig));
+}
+function renderMigration(id, pick = -1) {
+  const m = migrations.find(x => x.id === id);
+  const ths = pick < 0 ? m.theories : [m.theories[pick]];
+  show('migration', m.title, `<p>${esc(m.intro)}</p>
+    ${m.theories.map((th, i) => `<div class="sec theory" style="--c:${th.colour}"><h3><i></i>${esc(th.name)} <em>${esc(th.standing)}</em></h3><p>${esc(th.text)}</p>
+      <p class="muted">Source: ${th.src.map(([tt, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(tt)} ↗</a>`).join(' · ')}</p>
+      ${m.theories.length > 1 ? `<button class="pill" data-th="${i}">Show only this</button>` : ''}</div>`).join('')}
+    <div class="row">${m.theories.length > 1 ? '<button class="pill solid" id="mAll">▶ Compare all on the map</button>' : '<button class="pill solid" id="mAll">▶ Play on the map</button>'}<button class="pill" id="mClear">Clear map</button></div>`, { push: view.name !== 'migration' });
+  $('mAll').onclick = () => { renderMigration(id, -1); if (narrow()) size('peek'); };
+  $('mClear').onclick = clearOverlay;
+  $('pbody').querySelectorAll('[data-th]').forEach(b => b.onclick = () => { renderMigration(id, +b.dataset.th); if (narrow()) size('peek'); });
+  stop(); state = { ...F0(), group: m.group }; sel = null; apply();
+  const pts = ths.flatMap(th => th.routes.flat());
+  if (globe) { const c = d3.geoCentroid({ type: 'MultiPoint', coordinates: pts.map(p => p.slice(0, 2)) }); rot = [-c[0], -c[1]]; }
+  else fitTo(pts.map(p => { const [x, y0] = flat(p.slice(0, 2)); return { x, y0 }; }));
+  setTimeout(() => play(routes(ths)), reduced ? 0 : 750);
 }
 
 /* findings, by week, with RSS */
@@ -474,6 +600,8 @@ async function main() {
   get('sources.json').then(s => { src = s; if (sel && view.name === 'lang') card(sel, false); }, () => {});
   get('changes.json').then(c => { log = c; }, () => {});
   get('stories.json').then(s => { stories = s; }, () => {});
+  get('migrations.json').then(m => { migrations = m; }, () => {});
+  get('stages.json').then(s => { stages = s.filter(x => byId.has(x.from) && byId.has(x.to)); if (sel && view.name === 'lang') card(sel, false); }, () => {});
 }
 addEventListener('hashchange', () => { const l = byId.get(location.hash.slice(1)); if (l && l !== sel) select(l, true); });
 main();

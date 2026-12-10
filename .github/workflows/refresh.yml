@@ -1,0 +1,29 @@
+name: Nightly language refresh
+on:
+  schedule:
+    - cron: '0 21 * * *' # 02:30 IST
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: languages
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch the latest Glottolog release
+        run: |
+          tag=$(curl -s https://api.github.com/repos/glottolog/glottolog-cldf/releases/latest | jq -r .tag_name)
+          git clone -q --depth 1 --branch "$tag" https://github.com/glottolog/glottolog-cldf glottolog-cldf
+      - run: node test/langs.test.mjs
+      - run: node scripts/refresh.mjs glottolog-cldf
+      - name: Commit the data if it changed
+        run: |
+          git diff --quiet languages.json sources.json changes.json && exit 0
+          git config user.name "Om"
+          git config user.email "115216+omshivaprakash@users.noreply.github.com"
+          git commit -m "Nightly language refresh" languages.json sources.json changes.json
+          git pull --rebase && git push

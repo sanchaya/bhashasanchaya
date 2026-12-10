@@ -1,0 +1,25 @@
+name: Suggest a source or correction
+description: A new finding, a wrong status or place, or a citable source about a language.
+title: "[finding] "
+labels: [finding]
+body:
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      description: Its name, and the Glottolog code if you know it (it is in the page address, e.g. nucl1305).
+    validations:
+      required: true
+  - type: textarea
+    id: finding
+    attributes:
+      label: What should change or be added?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Citable source
+      description: A link to Archive.org, Wikipedia, Wikidata, a journal or a book. Findings without a source cannot be added.
+    validations:
+      required: true

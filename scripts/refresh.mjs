@@ -85,9 +85,8 @@ export async function wikidataStages() {
 export async function wikidata() {
   // Grouped so the optional columns don't multiply rows.
   const q = `SELECT ?gc ?item (SAMPLE(?en) AS ?en1) (SAMPLE(?kn) AS ?kn1) (SAMPLE(?native) AS ?nn)
-    (GROUP_CONCAT(DISTINCT STR(?audio); separator="|") AS ?au) (GROUP_CONCAT(DISTINCT ?script; separator="|") AS ?w)
+    (GROUP_CONCAT(DISTINCT ?script; separator="|") AS ?w)
     WHERE { ?item wdt:P1394 ?gc .
-    OPTIONAL { ?item wdt:P51|wdt:P443 ?audio }
     OPTIONAL { ?item wdt:P282/wdt:P506 ?script }
     OPTIONAL { ?item wdt:P1705 ?native }
     OPTIONAL { ?en schema:about ?item; schema:isPartOf <https://en.wikipedia.org/> }
@@ -102,7 +101,6 @@ export async function wikidata() {
     if (b.en1 && !o.wp) o.wp = title(b.en1);
     if (b.kn1 && !o.kn) o.kn = title(b.kn1);
     if (b.nn && !o.nn) o.nn = b.nn.value;
-    if (b.au?.value) o.au = [...new Set([...(o.au || []), ...b.au.value.split('|').map(fileName)])];
     if (b.w?.value) o.w = [...new Set([...(o.w || []), ...b.w.value.split('|')])];
   }
   return out;
@@ -157,8 +155,12 @@ export function rss(log, site = 'https://bhasha.sanchaya.net/') {
 const UA = { 'User-Agent': 'BhashaSanchaya/1.0 (https://github.com/sanchaya; language map)' };
 export const fileName = u => decodeURIComponent(u.split(/Special:FilePath\/|File:/).pop()).replace(/_/g, ' ');
 
-async function commons(params) {
+// Commons rate-limits bursts: pace the calls and back off on 429.
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function commons(params, tries = 4) {
+  await sleep(250);
   const r = await fetch('https://commons.wikimedia.org/w/api.php?' + new URLSearchParams({ action: 'query', format: 'json', ...params }), { headers: UA });
+  if (r.status === 429 && tries > 1) { await sleep(+(r.headers.get('retry-after') || 10) * 1000); return commons(params, tries - 1); }
   if (!r.ok) throw new Error('Commons ' + r.status);
   return r.json();
 }
@@ -228,7 +230,8 @@ async function main(dir, admin1) {
     if (w?.q) l.q = w.q;
     if (w?.wp) l.wp = w.wp;
     if (w?.kn) l.kn = w.kn;
-    const au = [...new Set([...(wd ? w?.au || [] : []), ...(ll ? ll[l.iso] || [] : []), ...(!wd || !ll ? keep[l.id]?.au || [] : [])])];
+    // Recordings only from Lingua Libre: Wikidata's audio on language items is mostly the language's name spoken in other languages.
+    const au = ll ? ll[l.iso] || [] : (keep[l.id]?.au || []).filter(f => f.includes(`(${l.iso})`));
     if (au.length) l.au = au.slice(0, 6);
     // Scripts and the name in the language itself: Wikidata first, then Unicode CLDR.
     const c = cldr.langs[l.iso] || {};

@@ -605,4 +605,4 @@ async function main() {
 }
 addEventListener('hashchange', () => { const l = byId.get(location.hash.slice(1)); if (l && l !== sel) select(l, true); });
 main();
-try { if ('serviceWorker' in navigator && location.protocol === 'https:' && !location.hostname.endsWith('claude.ai') && !location.hostname.includes('claudeusercontent')) navigator.serviceWorker.register('sw.js'); } catch { /* sandboxed frames refuse it */ }
+try { if ('serviceWorker' in navigator && /(^|\.)sanchaya\.net$|github\.io$/.test(location.hostname)) navigator.serviceWorker.register('sw.js'); } catch { /* sandboxed frames refuse it */ }

@@ -73,10 +73,15 @@ export function build(languages, values, version) {
 
 // Wikidata: item, English and Kannada Wikipedia article for every item with a Glottolog code.
 export async function wikidata() {
-  const q = `SELECT ?gc ?item ?en ?kn ?audio WHERE { ?item wdt:P1394 ?gc .
+  // Grouped so the optional columns don't multiply rows.
+  const q = `SELECT ?gc ?item (SAMPLE(?en) AS ?en1) (SAMPLE(?kn) AS ?kn1) (SAMPLE(?native) AS ?nn)
+    (GROUP_CONCAT(DISTINCT STR(?audio); separator="|") AS ?au) (GROUP_CONCAT(DISTINCT ?script; separator="|") AS ?w)
+    WHERE { ?item wdt:P1394 ?gc .
     OPTIONAL { ?item wdt:P51|wdt:P443 ?audio }
+    OPTIONAL { ?item wdt:P282/wdt:P506 ?script }
+    OPTIONAL { ?item wdt:P1705 ?native }
     OPTIONAL { ?en schema:about ?item; schema:isPartOf <https://en.wikipedia.org/> }
-    OPTIONAL { ?kn schema:about ?item; schema:isPartOf <https://kn.wikipedia.org/> } }`;
+    OPTIONAL { ?kn schema:about ?item; schema:isPartOf <https://kn.wikipedia.org/> } } GROUP BY ?gc ?item`;
   const r = await fetch('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q), {
     headers: { 'User-Agent': 'BhashaSanchaya/1.0 (https://github.com/sanchaya; language map)', Accept: 'application/sparql-results+json' } });
   if (!r.ok) throw new Error('Wikidata ' + r.status);
@@ -84,14 +89,61 @@ export async function wikidata() {
   const title = u => u && decodeURIComponent(u.value.split('/wiki/')[1]).replace(/_/g, ' ');
   for (const b of (await r.json()).results.bindings) {
     const o = out[b.gc.value] ||= { q: b.item.value.split('/').pop() };
-    if (b.en && !o.wp) o.wp = title(b.en);
-    if (b.kn && !o.kn) o.kn = title(b.kn);
-    if (b.audio) (o.au ||= []).includes(fileName(b.audio.value)) || o.au.push(fileName(b.audio.value));
+    if (b.en1 && !o.wp) o.wp = title(b.en1);
+    if (b.kn1 && !o.kn) o.kn = title(b.kn1);
+    if (b.nn && !o.nn) o.nn = b.nn.value;
+    if (b.au?.value) o.au = [...new Set([...(o.au || []), ...b.au.value.split('|').map(fileName)])];
+    if (b.w?.value) o.w = [...new Set([...(o.w || []), ...b.w.value.split('|')])];
   }
   return out;
 }
 
 const SRC = ['sr', 'sc', 'r', 'rr'];
+
+// Point in polygon on plain longitude/latitude, good enough at state scale.
+function inRing(x, y, ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i], [xj, yj] = ring[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+const polys = g => g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
+export const inPolygon = (x, y, g) => polys(g).some(([outer, ...holes]) => inRing(x, y, outer) && !holes.some(h => inRing(x, y, h)));
+
+function segDist2(px, py, [ax, ay], [bx, by]) {
+  const dx = bx - ax, dy = by - ay, t = dx || dy ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy))) : 0;
+  return (ax + t * dx - px) ** 2 + (ay + t * dy - py) ** 2;
+}
+
+// State or province of each language point, from Natural Earth admin-1 boundaries. Points just off the coast
+// (Glottolog points are approximate) take the nearest state within about 50 km.
+export function addStates(langs, fc) {
+  const fs = fc.features.map(f => {
+    let x0 = 180, y0 = 90, x1 = -180, y1 = -90;
+    for (const p of polys(f.geometry)) for (const [x, y] of p[0]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    return { f, b: [x0, y0, x1, y1] };
+  });
+  for (const l of langs) {
+    const near = fs.filter(({ b }) => l.lo >= b[0] - 0.5 && l.lo <= b[2] + 0.5 && l.la >= b[1] - 0.5 && l.la <= b[3] + 0.5);
+    let hit = near.find(({ f, b }) => l.lo >= b[0] && l.lo <= b[2] && l.la >= b[1] && l.la <= b[3] && inPolygon(l.lo, l.la, f.geometry));
+    if (!hit) {
+      let bd = 0.5 ** 2;
+      for (const n of near) for (const p of polys(n.f.geometry)) for (let i = 1; i < p[0].length; i++) {
+        const d = segDist2(l.lo, l.la, p[0][i - 1], p[0][i]); if (d < bd) { bd = d; hit = n; }
+      }
+    }
+    if (hit) { l.st = hit.f.properties.name; l.sc2 = hit.f.properties.iso_a2; }
+  }
+}
+
+// RSS 2.0 feed of the newest findings.
+export function rss(log, site = 'https://bhasha.sanchaya.net/') {
+  const x = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
+  const items = log.slice(0, 100).map((c, i) => `<item><title>${x(c.n)}: ${x(c.t)}</title><link>${site}#${x(c.id)}</link><guid isPermaLink="false">${x(c.d + '-' + c.id + '-' + c.t + '-' + i)}</guid><pubDate>${new Date(c.d + 'T00:00:00Z').toUTCString()}</pubDate><description>${x(c.v)}</description></item>`).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>ಭಾಷಾ ಸಂಚಯ · New findings in world languages</title><link>${site}</link><description>Nightly changes to the world's languages from Glottolog, Wikidata, Wikipedia and Wikimedia Commons.</description><language>en</language>\n${items}\n</channel></rss>\n`;
+}
 const UA = { 'User-Agent': 'BhashaSanchaya/1.0 (https://github.com/sanchaya; language map)' };
 export const fileName = u => decodeURIComponent(u.split(/Special:FilePath\/|File:/).pop()).replace(/_/g, ' ');
 
@@ -144,7 +196,7 @@ export function diff(prev, next) {
   return out;
 }
 
-async function main(dir) {
+async function main(dir, admin1) {
   const meta = JSON.parse(await readFile(join(dir, 'cldf/cldf-metadata.json'), 'utf8'));
   const version = (meta['dc:title'].match(/Glottolog database ([\d.]+)/) || [])[1] || 'unknown';
   const data = build(parseCSV(await readFile(join(dir, 'cldf/languages.csv'), 'utf8')),
@@ -158,6 +210,7 @@ async function main(dir) {
   try { ll = await linguaLibre(new Set(data.langs.map(l => l.iso).filter(Boolean))); console.log('Lingua Libre languages', Object.keys(ll).length); }
   catch (e) { console.log('Commons unreachable, keeping yesterday\'s recordings:', e.message); }
   const keep = Object.fromEntries((prev?.langs || []).map(l => [l.id, l]));
+  const cldr = JSON.parse(await readFile(new URL('../data/cldr.json', import.meta.url), 'utf8'));
   for (const l of data.langs) {
     const w = wd ? wd[l.id] : keep[l.id];
     if (w?.q) l.q = w.q;
@@ -165,10 +218,22 @@ async function main(dir) {
     if (w?.kn) l.kn = w.kn;
     const au = [...new Set([...(wd ? w?.au || [] : []), ...(ll ? ll[l.iso] || [] : []), ...(!wd || !ll ? keep[l.id]?.au || [] : [])])];
     if (au.length) l.au = au.slice(0, 6);
+    // Scripts and the name in the language itself: Wikidata first, then Unicode CLDR.
+    const c = cldr.langs[l.iso] || {};
+    const ws = [...new Set([...(w?.w || []), ...(c.w || [])])];
+    if (ws.length) l.w = ws;
+    const nn = (wd ? w?.nn : undefined) || c.nn;
+    if (nn && nn !== l.n) l.nn = nn;
+    const old = keep[l.id];
+    if (!admin1 && old?.st && old.la === l.la && old.lo === l.lo) l.st = old.st;
   }
+  if (admin1) addStates(data.langs, JSON.parse(await readFile(admin1, 'utf8')));
+  for (const l of data.langs) delete l.sc2;
+  data.scripts = Object.fromEntries([...new Set(data.langs.flatMap(l => l.w || []))].sort().map(s => [s, cldr.scripts[s] || [s, '']]));
   const log = await readJSON('changes.json', []);
   const fresh = diff(prev, data);
   // shortcut: keeps the newest 2000 findings only; move to dated files if people want the full history
+  await writeFile('feed.xml', rss([...fresh, ...log]));
   await writeFile('changes.json', JSON.stringify([...fresh, ...log].slice(0, 2000), null, 0).replace(/},{/g, '},\n{'));
   if (prev && !fresh.length && prev.version === data.version) data.updated = prev.updated;
   // Citations go in sources.json, loaded after the map is drawn, so the first load stays small.
@@ -183,4 +248,4 @@ async function main(dir) {
   console.log(`${data.count} languages, ${fresh.length} changes, Glottolog ${version}`);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) await main(process.argv[2] || 'glottolog-cldf');
+if (import.meta.url === `file://${process.argv[1]}`) await main(process.argv[2] || 'glottolog-cldf', process.argv[3]);

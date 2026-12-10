@@ -2,10 +2,10 @@
 <html lang="kn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ಭಾಷಾ ಸಂಚಯ - Languages of the World | Bhasha Sanchaya</title>
-<meta name="claude:search" content="An interactive world map of about 8,000 languages, living, endangered and extinct, coloured by status or language family. Click a language to see its family lineage, the oldest description on record and citable links to Glottolog, Wikidata, Wikipedia and Archive.org. A log lists new findings from the nightly data refresh. A language atlas in the Sanchaya style.">
-<meta name="description" content="ಭಾಷಾ ಸಂಚಯ - a map of the world's languages, living and lost, with their family lineage and citable sources from Glottolog, Wikidata, Wikipedia and Archive.org. Refreshed nightly. By Sanchaya.">
+<meta name="claude:search" content="A full-screen world map of about 8,000 languages, living, endangered and extinct, that can be filtered by continent, country, state, family, script and status, or by typing a plain question. Each language opens a card with its family tree, oldest description, recordings and citable links to Glottolog, Wikidata, Wikipedia and Archive.org. It also has a 3D globe, a playable timeline, guided story tours and a feed of new findings. A language atlas in the Sanchaya style.">
+<meta name="description" content="ಭಾಷಾ ಸಂಚಯ - a map of the world's languages, living and lost, by continent, country and state, with family trees, recordings and citable sources from Glottolog, Wikidata, Wikipedia and Archive.org. Refreshed nightly. By Sanchaya.">
 <meta name="author" content="ಸಂಚಯ (Sanchaya)">
 <meta property="og:title" content="ಭಾಷಾ ಸಂಚಯ - Languages of the World">
 <meta property="og:description" content="Every language on Earth, living or lost, on one map, with citable sources.">
@@ -15,97 +15,79 @@
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32x32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="alternate" type="application/rss+xml" title="ಭಾಷಾ ಸಂಚಯ · New findings" href="feed.xml">
 <meta name="theme-color" content="#6a3aa0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Kannada:wght@600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Kannada:wght@600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=3">
+<script>try { const t = localStorage.getItem('bs-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
 <body>
-<div class="lattice"></div>
-<div class="wrap">
-
-<header class="hero">
-  <a class="brand" href="./" aria-label="ಭಾಷಾ ಸಂಚಯ home">
-    <img src="img/sanchaya-logo.png" alt="ಸಂಚಯ logo" class="brand-logo">
-  </a>
-  <div class="eyebrow">ಭಾಷಾ ಸಂಚಯ · languages of the world by Sanchaya</div>
-  <h1 class="title">ಜಗತ್ತಿನ <span class="accent">ಭಾಷೆಗಳು</span></h1>
-  <p class="tagline">Every language on Earth, living or lost, and where its line of descent comes from.</p>
+<header class="bar">
+  <a class="brand" href="./" aria-label="ಭಾಷಾ ಸಂಚಯ home"><img src="img/sanchaya-logo.png" alt="" class="brand-logo"></a>
+  <h1>ಭಾಷಾ ಸಂಚಯ<small>Languages of the world, living and lost</small></h1>
+  <nav class="views" aria-label="Sections">
+    <button data-view="stories">ಕಥೆಗಳು<span>Stories</span></button>
+    <button data-view="news">ಹೊಸತು<span>Findings</span></button>
+    <button data-view="about">ಮೂಲ<span>Sources</span></button>
+    <button id="install" hidden>ಸ್ಥಾಪಿಸಿ<span>Install</span></button>
+    <button id="theme" aria-label="Switch light or dark">◐</button>
+  </nav>
 </header>
 
-<nav class="tabs" role="tablist">
-  <button class="active" data-tab="map" role="tab">ನಕ್ಷೆ<span class="en">Map</span></button>
-  <button data-tab="news" role="tab">ಹೊಸ ಸಂಗತಿಗಳು<span class="en">New findings</span></button>
-  <button data-tab="about" role="tab">ಮೂಲಗಳು<span class="en">Sources</span></button>
-</nav>
-
-<section id="tab-map">
-<div class="card">
-  <div class="toolbar">
-    <input id="filter" type="search" list="names" placeholder="ಹುಡುಕಿ · search a language or ISO code…" aria-label="Search languages" autocomplete="off">
-    <datalist id="names"></datalist>
-    <select id="family" aria-label="Language family"><option value="">ಎಲ್ಲಾ ಕುಟುಂಬಗಳು · All families</option></select>
-    <select id="colour" aria-label="Colour by">
-      <option value="status">ಸ್ಥಿತಿ · Colour by status</option>
-      <option value="family">ಕುಟುಂಬ · Colour by family</option>
-    </select>
-  </div>
-  <div class="legend" id="legend" aria-label="Status filter"></div>
-  <div class="stories" id="stories"><span>ಕಥೆಗಳು · Stories</span></div>
-  <div class="mapbox">
-    <canvas id="map" aria-label="World map of languages. Use search to pick a language."></canvas>
+<main class="app">
+  <div class="mapwrap">
+    <canvas id="map" aria-label="World map of languages. Use the search box or the list to pick a language."></canvas>
+    <form class="searchbar" id="searchForm" role="search">
+      <input id="q" type="search" list="names" enterkeyhint="search" autocomplete="off"
+        placeholder="ಹುಡುಕಿ · a language, place or question" aria-label="Search a language, a place, or ask a question such as extinct languages of Karnataka">
+      <datalist id="names"></datalist>
+      <button type="button" class="fbtn" id="filtersBtn">ಶೋಧಕ<span> · Filters</span><b id="fcount" hidden></b></button>
+    </form>
+    <div class="active" id="active" aria-label="Active filters"></div>
     <div class="zoom">
-      <button class="btn" id="zin" aria-label="Zoom in">＋</button>
-      <button class="btn" id="zout" aria-label="Zoom out">－</button>
-      <button class="btn" id="zreset" aria-label="Show whole world">⟲</button>
+      <button id="globe" aria-pressed="false" title="3D globe" aria-label="3D globe">🌐</button>
+      <button id="zin" aria-label="Zoom in">＋</button>
+      <button id="zout" aria-label="Zoom out">－</button>
+      <button id="zreset" aria-label="Show whole world">⟲</button>
     </div>
-    <div id="tip" class="tip" hidden></div>
     <div id="bigyear" class="bigyear" aria-hidden="true" hidden></div>
-    <aside id="story" class="story" hidden aria-live="polite"></aside>
+    <div id="tip" class="tip" hidden></div>
+    <div class="timebar">
+      <button id="play" aria-label="Play the timeline">▶<span> ಕಾಲಯಾನ</span></button>
+      <input id="year" type="range" min="1500" max="2026" step="1" value="2026" aria-label="Show languages documented by year">
+      <output id="yearOut">ಇಂದು</output>
+    </div>
   </div>
-  <div class="years">
-    <button class="btn primary" id="play" aria-label="Play the timeline">▶ ಕಾಲಯಾನ · Time travel</button>
-    <label for="year">ದಾಖಲಾದ ವರ್ಷ · Documented by <b id="yearOut">today</b></label>
-    <input id="year" type="range" min="1500" max="2026" step="1" value="2026">
-    <span class="hint">Play or slide through the centuries: a language appears when it is first recorded or described, and turns into a ring once its last speakers are gone (years from Glottolog).</span>
+
+  <aside class="panel" id="panel" data-size="peek" aria-label="Languages">
+    <button class="handle" id="handle" aria-label="Expand or shrink the panel"></button>
+    <div class="phead">
+      <button id="pback" aria-label="Back" hidden>‹</button>
+      <h2 id="ptitle">ಲೋಡ್ ಆಗುತ್ತಿದೆ…</h2>
+    </div>
+    <div class="pbody" id="pbody" aria-live="polite"><p class="muted">Loading 8,000 languages…</p></div>
+  </aside>
+</main>
+
+<template id="about">
+  <div class="prose">
+    <p><b>Languages, places, families and status</b> come from <a href="https://glottolog.org" target="_blank" rel="noopener">Glottolog</a> (<span data-k="version"></span>, CC BY 4.0). Each point is Glottolog's location for the language: where it is or was spoken, not a boundary. Countries are Glottolog's list; the state or province is the one the point falls in (Natural Earth boundaries).</p>
+    <p><b>Line of descent.</b> "Origin" here is genealogy: the chain of families and branches Glottolog places a language in. Homeland theories are debated, so they are not drawn as facts.</p>
+    <p><b>Living or lost</b> is Glottolog's Agglomerated Endangerment Status (UNESCO, Ethnologue and ElCat combined). "Extinct" includes dormant languages. Each status links to the reference it rests on.</p>
+    <p><b>History.</b> The timeline uses the first and last years Glottolog records, or else the oldest grammar, dictionary or text it lists. That is when a language entered the written record, not when it began.</p>
+    <p><b>Scripts and native names</b> come from Wikidata (writing system, native label) and Unicode CLDR. <b>Recordings</b> come from Lingua Libre and Wikimedia Commons.</p>
+    <p><button class="pill" data-k="theme">◐ Light or dark</button></p>
+    <p class="cite"><b>Cite the data:</b> <span data-k="cite"></span></p>
+    <p><a href="https://github.com/sanchaya/bhashasanchaya/issues/new?template=finding.yml" target="_blank" rel="noopener">＋ ಹೊಸ ಮಾಹಿತಿ ಸೇರಿಸಿ · Suggest a source or correction</a> (needs a free GitHub account and a citable source)</p>
+    <p class="muted">Data: Glottolog (CC BY 4.0), Wikidata (CC0), Wikipedia (CC BY-SA), Unicode CLDR, Natural Earth · © <a href="https://sanchaya.org" target="_blank" rel="noopener">ಸಂಚಯ</a> ಮತ್ತು <a href="https://sanchifoundation.org" target="_blank" rel="noopener">ಸಂಚಿ ಫೌಂಡೇಶನ್</a></p>
   </div>
-  <p id="status" class="status" role="status" aria-live="polite">ಲೋಡ್ ಆಗುತ್ತಿದೆ… loading languages</p>
-</div>
-
-<article class="card detail" id="detail" hidden aria-live="polite"></article>
-</section>
-
-<section id="tab-news" hidden>
-<div class="card">
-  <h2>ಹೊಸ ಸಂಗತಿಗಳು · New findings</h2>
-  <p class="muted">Every night the map is rebuilt from the latest Glottolog release and Wikidata. Anything that changed shows up here: newly mapped languages, status changes, older sources and new Wikipedia articles.</p>
-  <ul id="news" class="news"></ul>
-</div>
-</section>
-
-<section id="tab-about" hidden>
-<div class="card prose">
-  <h2>ಮೂಲಗಳು · Where this comes from</h2>
-  <p><b>Languages, places, families and status</b> come from <a href="https://glottolog.org" target="_blank" rel="noopener">Glottolog</a> (<span id="gver">5.4</span>, CC BY 4.0), the open catalogue of the world's languages kept by the Max Planck Institute for Evolutionary Anthropology. Each point is Glottolog's location for the language; it marks where it is or was spoken, not an exact boundary.</p>
-  <p><b>Line of descent.</b> A language's "origin" here is its genealogy: the chain of families and branches Glottolog places it in, from the oldest ancestor down. Homeland theories are debated, so they are not drawn as facts.</p>
-  <p><b>Living or lost.</b> Status is Glottolog's Agglomerated Endangerment Status, which combines UNESCO, Ethnologue and ElCat. "Extinct" includes dormant languages with no speakers today. Each status links to the reference it rests on.</p>
-  <p><b>History.</b> "Oldest description" is the earliest grammar, dictionary or text Glottolog lists for the language, with its year. It is a lower bound on when the language was written about, not when it began.</p>
-  <p><b>Wikipedia, Wikidata and Archive.org.</b> Each language links to its Wikidata item through the Glottolog code (P1394), to its English and Kannada Wikipedia articles, and to a search of Archive.org's texts, so every claim can be checked and cited.</p>
-  <p class="cite"><b>Cite the data:</b> <span id="gcite">Hammarström, Harald &amp; Forkel, Robert &amp; Haspelmath, Martin &amp; Bank, Sebastian. 2026. Glottolog 5.4. Leipzig: Max Planck Institute for Evolutionary Anthropology.</span></p>
-  <p class="add"><a href="https://github.com/sanchaya/bhashasanchaya/issues/new?template=finding.yml" target="_blank" rel="noopener">＋ ಹೊಸ ಮಾಹಿತಿ ಸೇರಿಸಿ · Suggest a source or correction</a> <span>(needs a free GitHub account; please include a citable source)</span></p>
-</div>
-</section>
-
-</div>
-
-<footer>
-  <p>Data: Glottolog (CC BY 4.0), Wikidata (CC0), Wikipedia · © <a href="https://sanchaya.org" target="_blank" rel="noopener">ಸಂಚಯ</a> ಮತ್ತು <a href="https://sanchifoundation.org" target="_blank" rel="noopener">ಸಂಚಿ ಫೌಂಡೇಶನ್</a></p>
-</footer>
+</template>
 
 <script src="vendor/d3.min.js"></script>
 <script src="vendor/topojson-client.min.js"></script>
 <!-- data-cfasync: keep Cloudflare Rocket Loader from rewriting this; it breaks module scripts -->
-<script data-cfasync="false" src="app.js?v=2" type="module"></script>
+<script data-cfasync="false" src="app.js?v=3" type="module"></script>
 </body>
 </html>

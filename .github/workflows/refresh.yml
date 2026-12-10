@@ -18,12 +18,14 @@ jobs:
         run: |
           tag=$(curl -s https://api.github.com/repos/glottolog/glottolog-cldf/releases/latest | jq -r .tag_name)
           git clone -q --depth 1 --branch "$tag" https://github.com/glottolog/glottolog-cldf glottolog-cldf
+      - name: Fetch state and province boundaries (Natural Earth)
+        run: curl -sfL -o admin1.geojson https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_1_states_provinces.geojson
       - run: node test/langs.test.mjs
-      - run: node scripts/refresh.mjs glottolog-cldf
+      - run: node scripts/refresh.mjs glottolog-cldf admin1.geojson
       - name: Commit the data if it changed
         run: |
-          git diff --quiet languages.json sources.json changes.json && exit 0
+          git diff --quiet languages.json sources.json changes.json feed.xml && exit 0
           git config user.name "Om"
           git config user.email "115216+omshivaprakash@users.noreply.github.com"
-          git commit -m "Nightly language refresh" languages.json sources.json changes.json
+          git commit -m "Nightly language refresh" languages.json sources.json changes.json feed.xml
           git pull --rebase && git push

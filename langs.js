@@ -47,3 +47,71 @@ export function citation(l, data, x = {}) {
   parts.push(`Accessed via Bhasha Sanchaya, ${data.updated}.`);
   return parts.join('\n');
 }
+
+// Glottolog's macroareas, with the everyday names people type.
+export const MACRO = {
+  Africa: ['africa', 'african', 'ಆಫ್ರಿಕಾ'],
+  Eurasia: ['eurasia', 'asia', 'europe', 'asian', 'european', 'ಏಷ್ಯಾ', 'ಯುರೋಪ್'],
+  Papunesia: ['papunesia', 'oceania', 'pacific', 'new guinea', 'ಪೆಸಿಫಿಕ್'],
+  Australia: ['australia', 'australian', 'ಆಸ್ಟ್ರೇಲಿಯಾ'],
+  'North America': ['north america', 'north american', 'ಉತ್ತರ ಅಮೆರಿಕ'],
+  'South America': ['south america', 'south american', 'latin america', 'ದಕ್ಷಿಣ ಅಮೆರಿಕ'],
+};
+
+const STATUS_WORDS = [
+  [['nearly extinct', 'critically endangered', 'ಬಹುತೇಕ ಅಳಿದ'], [5]],
+  [['extinct', 'dead', 'lost', 'dormant', 'gone', 'ಅಳಿದ', 'ಅಳಿದುಹೋದ'], [6]],
+  [['endangered', 'dying', 'at risk', 'ಅಪಾಯ', 'ಅಳಿವಿನಂಚಿನ'], [2, 3, 4, 5]],
+  [['moribund', 'severely endangered'], [4]],
+  [['shifting'], [3]],
+  [['threatened', 'vulnerable'], [2]],
+  [['safe', 'not endangered', 'ಸುರಕ್ಷಿತ'], [1]],
+  [['living', 'alive', 'spoken', 'ಜೀವಂತ'], [0, 1, 2, 3, 4, 5]],
+];
+
+// Phrases the plain-language search understands, longest first, built from the data itself.
+export function vocabulary(data, countryName) {
+  const v = [];
+  const add = (phrase, f) => phrase && phrase.length > 2 && v.push([phrase.toLowerCase(), f]);
+  for (const [phrases, s] of STATUS_WORDS) for (const p of phrases) add(p, { status: s });
+  for (const [m, names] of Object.entries(MACRO)) for (const p of [m, ...names]) add(p, { macro: m });
+  const codes = new Set(), states = new Set();
+  for (const l of data.langs) { (l.c || '').split(';').forEach(c => c && codes.add(c)); if (l.st) states.add(l.st); }
+  for (const c of codes) add(countryName(c), { country: c });
+  for (const s of states) add(s, { state: s });
+  for (const [id, name] of Object.entries(data.groups)) add(name, { group: id });
+  for (const [code, [en, kn]] of Object.entries(data.scripts || {})) { add(en + ' script', { script: code }); add(kn, { script: code }); }
+  return v.sort((a, b) => b[0].length - a[0].length);
+}
+
+// "Dravidian languages extinct before 1900" -> { group, status, year }. Unknown words are ignored.
+export function parseQuery(q, vocab) {
+  let s = ' ' + q.toLowerCase().replace(/[^\p{L}\p{N}\p{M}\s-]/gu, ' ').replace(/\s+/g, ' ') + ' ';
+  const out = {};
+  const yr = s.match(/\b(?:before|by|until|ಮೊದಲು)\s+(\d{3,4})\b/) || s.match(/\b(\d{3,4})\s*(?:ಕ್ಕೂ ಮೊದಲು|ರ ಮೊದಲು)/);
+  if (yr) { out.year = +yr[1]; s = s.replace(yr[0], ' '); }
+  for (const [p, f] of vocab) {
+    const i = s.indexOf(' ' + p + ' ');
+    if (i < 0) continue;
+    for (const k in f) if (!(k in out)) out[k] = f[k];
+    s = s.slice(0, i) + ' ' + s.slice(i + p.length + 1);
+  }
+  return out;
+}
+
+// Nested tree of a family from the languages' classification paths, for the radial tree.
+export function familyTree(langs, rootId, groups) {
+  const root = { id: rootId, name: groups[rootId], children: [] };
+  const index = new Map([[rootId, root]]);
+  for (const l of langs) {
+    const i = l.cl.indexOf(rootId);
+    if (i < 0) continue;
+    let node = root;
+    for (const g of l.cl.slice(i + 1)) {
+      if (!index.has(g)) { const n = { id: g, name: groups[g], children: [] }; index.set(g, n); node.children.push(n); }
+      node = index.get(g);
+    }
+    node.children.push({ id: l.id, name: l.n, lang: l });
+  }
+  return root;
+}

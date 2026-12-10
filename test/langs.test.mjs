@@ -60,3 +60,24 @@ for (const story of JSON.parse(readFileSync(new URL('../stories.json', import.me
     assert.ok(step.src.length && step.src.every(([, u]) => u.startsWith('https://')), `${story.id}: cited`);
   }
 console.log('ok');
+{
+  const { parseQuery, vocabulary, familyTree } = await import('../langs.js');
+  const { inPolygon, addStates, rss } = await import('../scripts/refresh.mjs');
+  const data = { groups: { drav1251: 'Dravidian', indo1319: 'Indo-European' }, scripts: { Knda: ['Kannada', 'ಕನ್ನಡ'] },
+    langs: [{ id: 'a', n: 'A', c: 'IN', st: 'Karnataka', cl: ['drav1251', 'sout1'] }, { id: 'b', n: 'B', c: 'IN', cl: ['drav1251'] }] };
+  const v = vocabulary(data, c => ({ IN: 'India' }[c] || c));
+  assert.deepEqual(parseQuery('Dravidian languages extinct before 1900', v), { year: 1900, status: [6], group: 'drav1251' });
+  assert.deepEqual(parseQuery('endangered languages of Karnataka', v), { status: [2, 3, 4, 5], state: 'Karnataka' });
+  assert.deepEqual(parseQuery('nearly extinct languages in Asia', v), { status: [5], macro: 'Eurasia' });
+  assert.deepEqual(parseQuery('ಅಳಿದ ಭಾಷೆಗಳು India', v), { status: [6], country: 'IN' });
+  assert.deepEqual(parseQuery('Kannada script', v), { script: 'Knda' });
+  const t = familyTree(data.langs, 'drav1251', { drav1251: 'Dravidian', sout1: 'South' });
+  assert.deepEqual([t.children.length, t.children[0].name, t.children[0].children[0].name, t.children[1].name], [2, 'South', 'A', 'B']);
+  const sq = { type: 'Polygon', coordinates: [[[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]], [[4, 4], [6, 4], [6, 6], [4, 6], [4, 4]]] };
+  assert.ok(inPolygon(2, 2, sq) && !inPolygon(5, 5, sq) && !inPolygon(11, 5, sq), 'holes and outside');
+  const ls = [{ lo: 2, la: 2 }, { lo: 10.2, la: 5 }, { lo: 30, la: 30 }];
+  addStates(ls, { features: [{ properties: { name: 'Sq', iso_a2: 'XX' }, geometry: sq }] });
+  assert.deepEqual(ls.map(l => l.st), ['Sq', 'Sq', undefined], 'inside, just off the coast, far away');
+  assert.match(rss([{ d: '2026-12-10', id: 'x', n: 'A & B', t: 'added', v: 'new' }]), /<title>A &amp; B: added<\/title>/);
+  console.log('ok search, tree, states, feed');
+}

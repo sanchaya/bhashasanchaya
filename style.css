@@ -87,8 +87,6 @@ nav.tabs button{padding:8px 16px;}
 nav.tabs button:focus-visible,.btn:focus-visible,.chip:focus-visible,.detail a:focus-visible{outline:3px solid var(--primary);outline-offset:2px;}
 [hidden]{display:none !important;}
 footer{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 18px;padding:14px 16px 18px;}
-.sisters{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 12px;}
-.sisters a{text-decoration:none;font-weight:600;}
 footer p{margin:0;}
 .add{margin:14px 0 0;font-size:14px;}
 .add a{color:var(--primary);font-weight:600;}

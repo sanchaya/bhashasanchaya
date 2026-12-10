@@ -1,6 +1,6 @@
 # ಭಾಷಾ ಸಂಚಯ · Bhasha Sanchaya
 
-A map of the world's languages, living and lost: about 8,000 languages from [Glottolog](https://glottolog.org), coloured by endangerment status or by family, each with its line of descent, the oldest description on record, and citable links to Glottolog, Wikidata, Wikipedia (English and Kannada) and Archive.org. Static site for GitHub Pages; no backend. Sister site of [ಚಿತ್ರ ಸಂಚಯ](https://cinema.sanchaya.net), [ಟಿವಿ ಸಂಚಯ](https://tv.sanchaya.net) and [ರೇಡಿಯೋ ಸಂಚಯ](https://radio.sanchaya.net).
+A map of the world's languages, living and lost: about 8,000 languages from [Glottolog](https://glottolog.org), coloured by endangerment status or by family, each with its line of descent, the oldest description on record, and citable links to Glottolog, Wikidata, Wikipedia (English and Kannada) and Archive.org. Static site for GitHub Pages; no backend.
 
 **What is shown, and how far to trust it**
 - Every Glottolog languoid of level *language* with a location, except Glottolog's bookkeeping and unattested placeholders. The point is Glottolog's location for the language, not a boundary or a homeland.

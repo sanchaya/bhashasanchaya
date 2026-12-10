@@ -7,11 +7,22 @@
 <meta name="claude:search" content="A full-screen world map of about 8,000 languages, living, endangered and extinct, that can be filtered by continent, country, state, family, script and status, or by typing a plain question. Each language opens a card with its family tree, oldest description, recordings and citable links to Glottolog, Wikidata, Wikipedia and Archive.org. It also has a 3D globe, a playable timeline, guided story tours and a feed of new findings. A language atlas in the Sanchaya style.">
 <meta name="description" content="ಭಾಷಾ ಸಂಚಯ - a map of the world's languages, living and lost, by continent, country and state, with family trees, recordings and citable sources from Glottolog, Wikidata, Wikipedia and Archive.org. Refreshed nightly. By Sanchaya.">
 <meta name="author" content="ಸಂಚಯ (Sanchaya)">
+<link rel="artifact-thumbnail" href="img/og.png">
+<link rel="canonical" href="https://bhasha.sanchaya.net/">
 <meta property="og:title" content="ಭಾಷಾ ಸಂಚಯ - Languages of the World">
-<meta property="og:description" content="Every language on Earth, living or lost, on one map, with citable sources.">
+<meta property="og:description" content="8,000 languages of the world, living and lost, on one map: filter by continent, country and state, hear them, and cite every source.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://bhasha.sanchaya.net/">
 <meta property="og:site_name" content="ಸಂಚಯ (Sanchaya)">
+<meta property="og:image" content="https://bhasha.sanchaya.net/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="World map of 8,000 languages coloured by status · Bhasha Sanchaya">
 <meta property="og:locale" content="kn_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ಭಾಷಾ ಸಂಚಯ - Languages of the World">
+<meta name="twitter:description" content="8,000 languages of the world, living and lost, on one map with citable sources.">
+<meta name="twitter:image" content="https://bhasha.sanchaya.net/img/og.png">
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32x32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -20,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Kannada:wght@600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <script>try { const t = localStorage.getItem('bs-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
 <body>
@@ -32,7 +43,7 @@
     <button data-view="news">ಹೊಸತು<span>Findings</span></button>
     <button data-view="about">ಮೂಲ<span>Sources</span></button>
     <button id="install" hidden>ಸ್ಥಾಪಿಸಿ<span>Install</span></button>
-    <button id="theme" aria-label="Switch light or dark">◐</button>
+    <button id="theme">ಬಣ್ಣ<span>Themes</span></button>
   </nav>
 </header>
 
@@ -78,7 +89,6 @@
     <p><b>Living or lost</b> is Glottolog's Agglomerated Endangerment Status (UNESCO, Ethnologue and ElCat combined). "Extinct" includes dormant languages. Each status links to the reference it rests on.</p>
     <p><b>History.</b> The timeline uses the first and last years Glottolog records, or else the oldest grammar, dictionary or text it lists. That is when a language entered the written record, not when it began.</p>
     <p><b>Scripts and native names</b> come from Wikidata (writing system, native label) and Unicode CLDR. <b>Recordings</b> come from Lingua Libre and Wikimedia Commons.</p>
-    <p><button class="pill" data-k="theme">◐ Light or dark</button></p>
     <p class="cite"><b>Cite the data:</b> <span data-k="cite"></span></p>
     <p><a href="https://github.com/sanchaya/bhashasanchaya/issues/new?template=finding.yml" target="_blank" rel="noopener">＋ ಹೊಸ ಮಾಹಿತಿ ಸೇರಿಸಿ · Suggest a source or correction</a> (needs a free GitHub account and a citable source)</p>
     <p class="muted">Data: Glottolog (CC BY 4.0), Wikidata (CC0), Wikipedia (CC BY-SA), Unicode CLDR, Natural Earth · © <a href="https://sanchaya.org" target="_blank" rel="noopener">ಸಂಚಯ</a> ಮತ್ತು <a href="https://sanchifoundation.org" target="_blank" rel="noopener">ಸಂಚಿ ಫೌಂಡೇಶನ್</a></p>
@@ -88,6 +98,6 @@
 <script src="vendor/d3.min.js"></script>
 <script src="vendor/topojson-client.min.js"></script>
 <!-- data-cfasync: keep Cloudflare Rocket Loader from rewriting this; it breaks module scripts -->
-<script data-cfasync="false" src="app.js?v=3" type="module"></script>
+<script data-cfasync="false" src="app.js?v=4" type="module"></script>
 </body>
 </html>

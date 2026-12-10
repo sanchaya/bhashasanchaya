@@ -37,7 +37,7 @@ a{color:var(--primary)}
 .views button{background:none;border:0;border-radius:10px;padding:6px 10px;font-weight:600;font-size:14px;line-height:1.2;min-height:44px;color:var(--ink)}
 .views button span{display:block;font-family:'Inter',sans-serif;font-size:10.5px;font-weight:500;color:var(--ink-soft)}
 .views button:hover,.views button[aria-current=true]{background:var(--hover);color:var(--primary)}
-#theme{font-size:18px;width:44px}
+
 
 /* Map */
 .app{flex:1;min-height:0;display:flex;position:relative}
@@ -75,7 +75,6 @@ a{color:var(--primary)}
   .bar{padding:6px 10px;gap:8px}
   .bar h1 small,.views button span{display:none}
   .bar h1{font-size:16px;white-space:nowrap}
-  #theme{display:none}
   .views{gap:0}
   .brand-logo{height:30px}
   .views button{padding:4px 8px;font-size:13px}
@@ -152,3 +151,17 @@ a{color:var(--primary)}
 .news li button{border:0;background:none;color:var(--primary);font-weight:600;padding:0}
 .prose p{font-size:14.5px;line-height:1.6}
 .cite{background:var(--hover);padding:10px 12px;border-radius:10px}
+
+/* Themes: auto follows the device; the others are fixed. */
+:root[data-theme=palm]{color-scheme:light;--primary:#8a4b12;--primary-2:#6b3a0e;--grad:linear-gradient(135deg,#b5651d 0%,#6b3a0e 100%);--ink:#2b1d0e;--ink-soft:#6b5536;--bg:#f3e6c4;--card:#fbf3dc;--line:#e3d0a4;--hover:rgba(138,75,18,.1);--sea:#e6d2a0;--land:#fdf6e3;--border:#d3ba86}
+:root[data-theme=midnight]{color-scheme:dark;--primary:#7cc4ff;--primary-2:#a7d8ff;--grad:linear-gradient(135deg,#2b6cb0 0%,#4b3c9e 100%);--ink:#e6eefc;--ink-soft:#9fb0cf;--bg:#0b1630;--card:#12203f;--line:#25365e;--hover:rgba(124,196,255,.14);--sea:#07102a;--land:#1c2d55;--border:#2f4475}
+:root[data-theme=contrast]{color-scheme:dark;--primary:#ffd60a;--primary-2:#ffe866;--grad:linear-gradient(135deg,#ffd60a 0%,#ffd60a 100%);--ink:#ffffff;--ink-soft:#e0e0e0;--bg:#000;--card:#000;--line:#ffffff;--hover:rgba(255,214,10,.2);--sea:#000;--land:#2a2a2a;--border:#8a8a8a}
+:root[data-theme=contrast] .fbtn,:root[data-theme=contrast] .pill.solid,:root[data-theme=contrast] .timebar button,:root[data-theme=contrast] .zoom button[aria-pressed=true]{color:#000 !important}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.themes button{border:2px solid var(--line);border-radius:14px;padding:0;overflow:hidden;background:var(--card);text-align:left;min-height:44px}
+.themes button[aria-pressed=true]{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary)}
+.themes .sw{display:flex;height:54px}
+.themes .sw i{flex:1}
+.themes b{display:block;padding:6px 10px 0;font-size:14px}
+.themes small{display:block;padding:0 10px 8px;font-size:12px;color:var(--ink-soft)}
+@media (max-width:430px){.bar h1{display:none}.views{margin-left:auto}}

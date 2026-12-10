@@ -192,6 +192,7 @@ function open(name, push = true) {
   else if (name === 'news') renderNews(push);
   else if (name === 'about') renderAbout(push);
   else if (name === 'tree') renderTree(push);
+  else if (name === 'themes') renderThemes(push);
   else if (name === 'lang' && sel) card(sel, push);
   else renderList(push);
 }
@@ -307,10 +308,16 @@ function card(l, push = true) {
       <a class="pill" href="${esc(wikipediaUrl(l, 'en'))}" target="_blank" rel="noopener">Wikipedia ↗</a>
       ${l.kn ? `<a class="pill" href="${esc(wikipediaUrl(l, 'kn'))}" target="_blank" rel="noopener">ಕನ್ನಡ ವಿಕಿಪೀಡಿಯ ↗</a>` : ''}
       <a class="pill" href="${esc(archiveUrl(l))}" target="_blank" rel="noopener">Archive.org texts ↗</a>
+      <button class="pill solid" id="share">ಹಂಚಿ · Share</button>
       <button class="pill solid" id="cite">Copy citation</button>
     </div>`;
   show('lang', l.n, html, { push: push && view.name !== 'lang' });
   $('pbody').querySelector('[data-tree]')?.addEventListener('click', e => { treeRoot = e.currentTarget.dataset.tree; open('tree'); });
+  $('share').onclick = async e => {
+    const url = location.href.split('#')[0] + '#' + l.id, text = `${l.n}${l.nn ? ' (' + l.nn + ')' : ''}: ${s.en}. ಭಾಷಾ ಸಂಚಯ`;
+    try { if (navigator.share) { await navigator.share({ title: l.n + ' · ಭಾಷಾ ಸಂಚಯ', text, url }); return; } } catch (err) { if (err.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(url); e.target.textContent = 'Link copied'; } catch { e.target.textContent = url; }
+  };
   $('cite').onclick = async e => {
     try { await navigator.clipboard.writeText(citation(l, data, x)); e.target.textContent = 'Copied'; }
     catch { e.target.textContent = 'Copy blocked by the browser'; }
@@ -417,13 +424,25 @@ function search(q) {
 }
 
 /* theme and install */
-$('theme').onclick = () => {
-  const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  const next = cur === 'dark' ? 'light' : 'dark';
-  document.documentElement.dataset.theme = next;
-  try { localStorage.setItem('bs-theme', next); } catch { /* private mode */ }
-  draw();
-};
+const THEMES = [
+  ['', 'ಸ್ವಯಂ · Automatic', 'Follows your device, light by day, dark at night', ['#f8f9fa', '#6a3aa0', '#14121c', '#b996ee']],
+  ['light', 'ಸಂಚಯ · Sanchaya', 'The Sanchaya purple on white', ['#f8f9fa', '#e4e8f3', '#6a3aa0', '#b0327e']],
+  ['dark', 'ರಾತ್ರಿ · Night', 'Sanchaya colours after dark', ['#14121c', '#2a2638', '#b996ee', '#b0327e']],
+  ['palm', 'ತಾಳೆಗರಿ · Palm leaf', 'Warm manuscript tones', ['#f3e6c4', '#fdf6e3', '#8a4b12', '#b5651d']],
+  ['midnight', 'ನೀಲ · Midnight blue', 'Deep blue, easy on the eyes', ['#0b1630', '#1c2d55', '#7cc4ff', '#2b6cb0']],
+  ['contrast', 'ಸ್ಪಷ್ಟ · High contrast', 'Black, white and yellow for low vision', ['#000000', '#2a2a2a', '#ffd60a', '#ffffff']],
+];
+function setTheme(id) {
+  if (id) document.documentElement.dataset.theme = id; else delete document.documentElement.dataset.theme;
+  try { id ? localStorage.setItem('bs-theme', id) : localStorage.removeItem('bs-theme'); } catch { /* private mode */ }
+}
+function renderThemes(push = true) {
+  const cur = document.documentElement.dataset.theme || '';
+  show('themes', 'ಬಣ್ಣ · Themes', `<div class="themes">${THEMES.map(([id, name, note, sw]) => `<button data-theme-id="${id}" aria-pressed="${id === cur}">
+    <span class="sw">${sw.map(c => `<i style="background:${c}"></i>`).join('')}</span><b>${name}</b><small>${note}</small></button>`).join('')}</div>`, { push });
+  $('pbody').querySelectorAll('[data-theme-id]').forEach(b => b.onclick = () => { setTheme(b.dataset.themeId); renderThemes(false); });
+}
+$('theme').onclick = () => open('themes');
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', draw);
 new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 let installEvt = null;

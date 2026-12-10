@@ -190,14 +190,16 @@ export function diff(prev, next) {
   const d = today(), out = [];
   const old = Object.fromEntries((prev?.langs || []).map(l => [l.id, l]));
   if (!prev?.langs?.length) return out;
+  // The first run that reaches Wikidata or Commons would log every link as new; only log them once a baseline exists.
+  const had = k => prev.langs.some(l => l[k]?.length);
   for (const l of next.langs) {
     const o = old[l.id];
     if (!o) out.push({ d, id: l.id, n: l.n, t: 'added', v: 'new in ' + next.version });
     else {
       if (o.s !== l.s) out.push({ d, id: l.id, n: l.n, t: 'status', v: `${STATUS[o.s]} → ${STATUS[l.s]}` });
-      if (!o.wp && l.wp) out.push({ d, id: l.id, n: l.n, t: 'wikipedia', v: l.wp });
-      if (!o.kn && l.kn) out.push({ d, id: l.id, n: l.n, t: 'kn-wikipedia', v: l.kn });
-      if (l.au?.length && !o.au?.length) out.push({ d, id: l.id, n: l.n, t: 'recording', v: l.au[0] });
+      if (had('wp') && !o.wp && l.wp) out.push({ d, id: l.id, n: l.n, t: 'wikipedia', v: l.wp });
+      if (had('kn') && !o.kn && l.kn) out.push({ d, id: l.id, n: l.n, t: 'kn-wikipedia', v: l.kn });
+      if (had('au') && l.au?.length && !o.au?.length) out.push({ d, id: l.id, n: l.n, t: 'recording', v: l.au[0] });
       if (l.y && (!o.y || l.y < o.y)) out.push({ d, id: l.id, n: l.n, t: 'older source', v: `${l.y}: ${l.r.slice(0, 120)}` });
     }
     delete old[l.id];

@@ -29,9 +29,10 @@ assert.equal(d.count, 1, 'bookkeeping and unmapped languages are skipped');
 const k = d.langs[0];
 assert.deepEqual([k.n, k.s, k.sr, k.y, k.cl, d.groups.drav1251], ['Kannada', 1, '723916', 1604, ['drav1251'], 'Dravidian']);
 
-const prev = { langs: [{ ...k, s: 2 }, { id: 'gone1234', n: 'Gone', cl: [], s: 6 }] };
-const ch = diff(prev, { version: '5.5', langs: [{ ...k, wp: 'Kannada' }] }).map(c => c.t + ':' + c.n);
+const prev = { langs: [{ ...k, s: 2 }, { id: 'gone1234', n: 'Gone', cl: [], s: 6 }, { id: 'base1234', n: 'Base', cl: [], s: 1, wp: 'Base', au: ['b.wav'] }] };
+const ch = diff(prev, { version: '5.5', langs: [{ ...k, wp: 'Kannada' }, prev.langs[2]] }).map(c => c.t + ':' + c.n);
 assert.deepEqual(ch, ['status:Kannada', 'wikipedia:Kannada', 'removed:Gone']);
+assert.deepEqual(diff({ langs: [k] }, { version: '5.4', langs: [{ ...k, wp: 'Kannada' }] }), [], 'first Wikidata run is not a flood of findings');
 assert.deepEqual(diff(null, d), [], 'no log on the first build');
 
 const st = { status: new Set([1]), group: '', year: 9999 };
@@ -48,7 +49,7 @@ const ex = { s: 6, ly: 1974 };
 assert.ok(!silent(ex, 1900) && silent(ex, 1974) && silent(ex, 9999) && silent({ s: 6 }, 1500) && !silent({ s: 1 }, 9999));
 assert.equal(audioLabel('LL-Q33673 (kan)-Someone-ನಮಸ್ಕಾರ.wav'), 'ನಮಸ್ಕಾರ');
 assert.match(archiveUrl(k, 'audio'), /mediatype%3A%22audio%22/);
-assert.deepEqual(diff({ langs: [k] }, { version: '5.4', langs: [{ ...k, au: ['x.wav'] }] }).map(c => c.t), ['recording']);
+assert.deepEqual(diff({ langs: [k, { id: 'z', n: 'Z', cl: [], au: ['z.wav'] }] }, { version: '5.4', langs: [{ ...k, au: ['x.wav'] }, { id: 'z', n: 'Z', cl: [], au: ['z.wav'] }] }).map(c => c.t), ['recording']);
 
 // Every story step points at a language on the map and cites a source.
 const data = JSON.parse(readFileSync(new URL('../languages.json', import.meta.url)));

@@ -13,8 +13,19 @@ export const STATUS = [
 export const FAMILY_COLOURS = ['#6a3aa0', '#0f7c8c', '#c2410c', '#b0327e', '#2f7d32', '#a07a00', '#3355cc', '#8c4f2b', '#d06aa8', '#5b6b00'];
 
 export function visible(l, { status, group, year }) {
-  return status.has(l.s) && (!group || l.cl.includes(group)) && (year >= 9999 || (l.y && l.y <= year));
+  return status.has(l.s) && (!group || l.cl.includes(group)) && (year >= 9999 || firstYear(l) <= year);
 }
+
+// When a language enters the record: its first attestation, or else its oldest description.
+export const firstYear = l => Math.min(l.fy ?? Infinity, l.y ?? Infinity);
+
+// Extinct languages turn into rings once their last record is past (today: all of them).
+export const silent = (l, year) => l.s === 6 && (year >= 9999 || !l.ly || l.ly <= year);
+
+export const commonsFile = f => 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(f.replace(/ /g, '_'));
+export const commonsPage = f => 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(f.replace(/ /g, '_'));
+// Lingua Libre names files "LL-Q<lang> (<iso>)-<speaker>-<word>.wav": show the word.
+export const audioLabel = f => (f.match(/^LL-Q\d+ \([^)]*\)-[^-]+-(.+)\.\w+$/) || [, f.replace(/\.\w+$/, '')])[1];
 
 export const wikidataUrl = l => l.q ? `https://www.wikidata.org/wiki/${l.q}`
   : `https://www.wikidata.org/w/index.php?search=${encodeURIComponent('haswbstatement:P1394=' + l.id)}`;
@@ -25,7 +36,7 @@ export function wikipediaUrl(l, lang) {
     : `https://${lang}.wikipedia.org/w/index.php?search=${encodeURIComponent(l.n + ' language')}`;
 }
 
-export const archiveUrl = l => `https://archive.org/search?query=${encodeURIComponent(`"${l.n} language"${l.iso ? ` OR language:${l.iso}` : ''}`)}&and%5B%5D=mediatype%3A%22texts%22`;
+export const archiveUrl = (l, type = 'texts') => `https://archive.org/search?query=${encodeURIComponent(`"${l.n} language"${l.iso ? ` OR language:${l.iso}` : ''}`)}&and%5B%5D=${encodeURIComponent(`mediatype:"${type}"`)}`;
 
 export const glottologRef = id => `https://glottolog.org/resource/reference/id/${encodeURIComponent(id)}`;
 

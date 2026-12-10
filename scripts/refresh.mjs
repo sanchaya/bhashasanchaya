@@ -62,6 +62,9 @@ export function build(languages, values, version) {
       m: l.Macroarea, ...(l.Countries && { c: l.Countries }),
       ...(cat !== 'Spoken_L1_Language' && { k: cat.replace(/_/g, ' ') }),
       cl, ...(o && { y: o.y, r: o.r, rr: o.ref }),
+      // First and last year Glottolog records the language in use; the timeline uses them.
+      ...(+l.First_Year_Of_Documentation && (!o || +l.First_Year_Of_Documentation < o.y) && { fy: +l.First_Year_Of_Documentation }),
+      ...(+l.Last_Year_Of_Documentation && { ly: +l.Last_Year_Of_Documentation }),
     });
   }
   const groups = Object.fromEntries([...used].sort().map(c => [c, name[c] || c]));
@@ -70,7 +73,8 @@ export function build(languages, values, version) {
 
 // Wikidata: item, English and Kannada Wikipedia article for every item with a Glottolog code.
 export async function wikidata() {
-  const q = `SELECT ?gc ?item ?en ?kn WHERE { ?item wdt:P1394 ?gc .
+  const q = `SELECT ?gc ?item ?en ?kn ?audio WHERE { ?item wdt:P1394 ?gc .
+    OPTIONAL { ?item wdt:P51|wdt:P443 ?audio }
     OPTIONAL { ?en schema:about ?item; schema:isPartOf <https://en.wikipedia.org/> }
     OPTIONAL { ?kn schema:about ?item; schema:isPartOf <https://kn.wikipedia.org/> } }`;
   const r = await fetch('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q), {
@@ -82,11 +86,41 @@ export async function wikidata() {
     const o = out[b.gc.value] ||= { q: b.item.value.split('/').pop() };
     if (b.en && !o.wp) o.wp = title(b.en);
     if (b.kn && !o.kn) o.kn = title(b.kn);
+    if (b.audio) (o.au ||= []).includes(fileName(b.audio.value)) || o.au.push(fileName(b.audio.value));
   }
   return out;
 }
 
 const SRC = ['sr', 'sc', 'r', 'rr'];
+const UA = { 'User-Agent': 'BhashaSanchaya/1.0 (https://github.com/sanchaya; language map)' };
+export const fileName = u => decodeURIComponent(u.split(/Special:FilePath\/|File:/).pop()).replace(/_/g, ' ');
+
+async function commons(params) {
+  const r = await fetch('https://commons.wikimedia.org/w/api.php?' + new URLSearchParams({ action: 'query', format: 'json', ...params }), { headers: UA });
+  if (!r.ok) throw new Error('Commons ' + r.status);
+  return r.json();
+}
+
+// Lingua Libre recordings on Wikimedia Commons, by ISO 639-3 code: a few files per language.
+// shortcut: takes the first 5 files of each language category; pick by word list if people want specific words
+export async function linguaLibre(isos, per = 5) {
+  const cats = [];
+  let cont = {};
+  do {
+    const d = await commons({ list: 'categorymembers', cmtitle: 'Category:Lingua Libre pronunciation by language', cmtype: 'subcat', cmlimit: 500, ...cont });
+    cats.push(...d.query.categorymembers.map(c => c.title));
+    cont = d.continue || null;
+  } while (cont);
+  const out = {};
+  for (const c of cats) {
+    const iso = (c.match(/pronunciation-([a-z]{3})$/) || [])[1];
+    if (!iso || !isos.has(iso)) continue;
+    const d = await commons({ list: 'categorymembers', cmtitle: c, cmtype: 'file', cmlimit: per });
+    out[iso] = d.query.categorymembers.map(f => f.title.replace(/^File:/, ''));
+  }
+  return out;
+}
+
 const STATUS = ['unknown', 'not endangered', 'threatened', 'shifting', 'moribund', 'nearly extinct', 'extinct'];
 
 // What changed between two builds, as dated log entries.
@@ -101,6 +135,7 @@ export function diff(prev, next) {
       if (o.s !== l.s) out.push({ d, id: l.id, n: l.n, t: 'status', v: `${STATUS[o.s]} → ${STATUS[l.s]}` });
       if (!o.wp && l.wp) out.push({ d, id: l.id, n: l.n, t: 'wikipedia', v: l.wp });
       if (!o.kn && l.kn) out.push({ d, id: l.id, n: l.n, t: 'kn-wikipedia', v: l.kn });
+      if (l.au?.length && !o.au?.length) out.push({ d, id: l.id, n: l.n, t: 'recording', v: l.au[0] });
       if (l.y && (!o.y || l.y < o.y)) out.push({ d, id: l.id, n: l.n, t: 'older source', v: `${l.y}: ${l.r.slice(0, 120)}` });
     }
     delete old[l.id];
@@ -119,12 +154,17 @@ async function main(dir) {
   let wd;
   try { wd = await wikidata(); console.log('wikidata items', Object.keys(wd).length); }
   catch (e) { console.log('Wikidata unreachable, keeping yesterday\'s links:', e.message); }
+  let ll;
+  try { ll = await linguaLibre(new Set(data.langs.map(l => l.iso).filter(Boolean))); console.log('Lingua Libre languages', Object.keys(ll).length); }
+  catch (e) { console.log('Commons unreachable, keeping yesterday\'s recordings:', e.message); }
   const keep = Object.fromEntries((prev?.langs || []).map(l => [l.id, l]));
   for (const l of data.langs) {
     const w = wd ? wd[l.id] : keep[l.id];
     if (w?.q) l.q = w.q;
     if (w?.wp) l.wp = w.wp;
     if (w?.kn) l.kn = w.kn;
+    const au = [...new Set([...(wd ? w?.au || [] : []), ...(ll ? ll[l.iso] || [] : []), ...(!wd || !ll ? keep[l.id]?.au || [] : [])])];
+    if (au.length) l.au = au.slice(0, 6);
   }
   const log = await readJSON('changes.json', []);
   const fresh = diff(prev, data);

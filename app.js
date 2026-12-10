@@ -1,5 +1,5 @@
 // ಭಾಷಾ ಸಂಚಯ: draws every language in languages.json on a canvas world map; a click opens its card with sources.
-import { STATUS, FAMILY_COLOURS, visible, wikidataUrl, wikipediaUrl, archiveUrl, glottologRef, citation } from './langs.js';
+import { STATUS, FAMILY_COLOURS, visible, firstYear, silent, commonsFile, commonsPage, audioLabel, wikidataUrl, wikipediaUrl, archiveUrl, glottologRef, citation } from './langs.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -41,9 +41,9 @@ function draw() {
   ctx.restore();
   const r = Math.max(1.6, Math.min(5, 1.8 * Math.sqrt(t.k)));
   let n = 0;
-  // Extinct languages are drawn last as dark rings so living ones never hide them.
+  // Silent (extinct) languages are drawn last as dark rings so living ones never hide them.
   for (const pass of [false, true]) for (const l of langs) {
-    if ((l.s === 6) !== pass || !l.on) continue;
+    if (silent(l, state.year) !== pass || !l.on) continue;
     const x = t.applyX(l.x), y = t.applyY(l.y0);
     if (x < -5 || y < -5 || x > W + 5 || y > H + 5) continue;
     n++;
@@ -59,8 +59,11 @@ function draw() {
 }
 
 function applyFilters() {
-  let n = 0;
-  for (const l of langs) if ((l.on = visible(l, state))) n++;
+  let n = 0, gone = 0;
+  for (const l of langs) if ((l.on = visible(l, state))) { n++; if (silent(l, state.year)) gone++; }
+  const big = $('bigyear');
+  big.hidden = state.year >= 9999;
+  if (!big.hidden) big.innerHTML = `${state.year}<small>${n.toLocaleString()} on record · ${gone.toLocaleString()} fallen silent</small>`;
   const yr = state.year < 9999 ? ` documented by ${state.year}` : '';
   const grp = state.group ? ` in ${data.groups[state.group]}` : '';
   $('status').textContent = `${n.toLocaleString()} of ${langs.length.toLocaleString()} languages${grp}${yr} · Glottolog ${data.version} · refreshed ${data.updated}`;
@@ -92,9 +95,25 @@ function setGroup(id) {
 }
 $('family').onchange = e => setGroup(e.target.value);
 $('colour').onchange = e => { state.colour = e.target.value; applyFilters(); };
-$('year').oninput = e => {
-  const y = +e.target.value; state.year = y >= +e.target.max ? 9999 : y;
+function setYear(y) {
+  $('year').value = y; state.year = y >= +$('year').max ? 9999 : y;
   $('yearOut').textContent = state.year === 9999 ? 'today' : y; applyFilters();
+}
+$('year').oninput = e => { stop(); setYear(+e.target.value); };
+
+// Time travel: the timeline plays from 1500 to today, about 14 seconds.
+let timer = null;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function stop() { clearInterval(timer); timer = null; $('play').textContent = '▶ ಕಾಲಯಾನ · Time travel'; }
+$('play').onclick = () => {
+  if (timer) return stop();
+  let y = state.year >= 9999 ? +$('year').min : state.year;
+  $('play').textContent = '❚❚ ನಿಲ್ಲಿಸಿ · Pause';
+  timer = setInterval(() => {
+    y = Math.min(y + (reduced ? 25 : 4), +$('year').max);
+    setYear(y);
+    if (y >= +$('year').max) stop();
+  }, reduced ? 600 : 100);
 };
 
 // Zoom and pan
@@ -137,7 +156,7 @@ $('filter').addEventListener('change', e => {
 function select(l, fly) {
   state.sel = l;
   if (location.hash.slice(1) !== l.id) history.replaceState(null, '', '#' + l.id);
-  if (!l.on) { state.status.add(l.s); state.group = ''; $('family').value = ''; state.year = 9999; $('year').value = $('year').max; $('yearOut').textContent = 'today'; applyFilters(); }
+  if (!l.on) { stop(); state.status.add(l.s); if (!l.cl.includes(state.group)) { state.group = ''; $('family').value = ''; } setYear(+$('year').max); }
   if (fly) { const k = Math.max(t.k, 6); d3.select(canvas).transition().duration(700).call(zoom.transform, d3.zoomIdentity.translate(W / 2 - l.x * k, H / 2 - l.y0 * k).scale(k)); }
   draw(); card(l);
 }
@@ -162,6 +181,10 @@ async function card(l) {
         ${l.y ? `<p><b>${l.y}</b>${x.r ? ' · ' + esc(x.r) : ''}</p>${x.rr ? `<p><a href="${glottologRef(x.rr)}" target="_blank" rel="noopener">Reference in Glottolog ↗</a></p>` : ''}`
           : '<p class="muted">Glottolog lists no grammar, dictionary or text for this language yet.</p>'}</section>
     </div>
+    <section class="facts-one"><h3 class="muted">ಕೇಳಿ · Hear it</h3>
+      ${l.au?.length ? `<div class="hear">${l.au.map(f => `<figure><audio controls preload="none" src="${esc(commonsFile(f))}"></audio><figcaption>${esc(audioLabel(f))} · <a href="${esc(commonsPage(f))}" target="_blank" rel="noopener">Commons ↗</a></figcaption></figure>`).join('')}</div>`
+        : `<p class="muted">No recording linked yet. Record one on <a href="https://lingualibre.org" target="_blank" rel="noopener">Lingua Libre</a>; it will show up here after the nightly refresh.</p>`}
+      <p><a href="${esc(archiveUrl(l, 'audio'))}" target="_blank" rel="noopener">Recordings on Archive.org ↗</a></p></section>
     <p class="wiki" id="wiki"></p>
     <div class="links">
       <a href="https://glottolog.org/resource/languoid/id/${esc(l.id)}" target="_blank" rel="noopener">Glottolog ↗</a>
@@ -200,6 +223,27 @@ $('news').addEventListener('click', e => {
   if (l) { document.querySelector('[data-tab=map]').click(); select(l, true); }
 });
 
+// Story mode: guided, cited tours from stories.json
+let stories = [], tour = null;
+function showStep() {
+  const st = stories.find(s => s.id === tour.id), step = st.steps[tour.i], box = $('story');
+  document.querySelectorAll('#stories button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === tour.id));
+  box.hidden = false;
+  box.innerHTML = `<h3>${esc(st.title)}</h3><p>${esc(step.text)}</p>
+    <p class="src">Source: ${step.src.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join(' · ')}</p>
+    <nav><button class="btn" id="sPrev" ${tour.i ? '' : 'disabled'}>‹ ಹಿಂದೆ</button><span>${tour.i + 1} / ${st.steps.length}</span>
+    ${tour.i < st.steps.length - 1 ? '<button class="btn" id="sNext">ಮುಂದೆ ›</button>' : '<button class="btn" id="sEnd">ಮುಗಿಸಿ · Done</button>'}</nav>`;
+  $('sPrev').onclick = () => { tour.i--; showStep(); };
+  if ($('sNext')) $('sNext').onclick = () => { tour.i++; showStep(); };
+  if ($('sEnd')) $('sEnd').onclick = endTour;
+  stop(); setGroup(step.g || ''); setYear(+$('year').max);
+  const l = langs.find(x => x.id === step.at);
+  if (l) { state.sel = l; card(l); const k = step.k || 6;
+    d3.select(canvas).transition().duration(reduced ? 0 : 1200).call(zoom.transform, d3.zoomIdentity.translate(W / 2 - l.x * k, H / 2 - l.y0 * k).scale(k)); }
+}
+function endTour() { tour = null; $('story').hidden = true; document.querySelectorAll('#stories button').forEach(b => b.setAttribute('aria-pressed', false)); setGroup(''); }
+$('stories').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { tour = { id: b.dataset.id, i: 0 }; showStep(); } });
+
 async function main() {
   try {
     const [w, d] = await Promise.all([get('world.json'), get('languages.json')]);
@@ -220,6 +264,7 @@ async function main() {
   const pick = langs.find(l => l.id === location.hash.slice(1));
   if (pick) select(pick, true);
   get('changes.json').then(news, () => news([]));
+  get('stories.json').then(s => { stories = s; $('stories').insertAdjacentHTML('beforeend', s.map(x => `<button data-id="${esc(x.id)}" aria-pressed="false">${esc(x.title)}</button>`).join('')); }, () => { $('stories').hidden = true; });
   get('sources.json').then(s => { src = s; if (state.sel) card(state.sel); }, () => {});
 }
 addEventListener('hashchange', () => { const l = langs.find(x => x.id === location.hash.slice(1)); if (l && l !== state.sel) select(l, true); });

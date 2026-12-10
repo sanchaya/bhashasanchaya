@@ -1,0 +1,219 @@
+[
+ {
+  "id": "kannada",
+  "title": "ಕನ್ನಡದ ಪಯಣ · The journey of Kannada",
+  "steps": [
+   {
+    "g": "drav1251",
+    "k": 3,
+    "at": "nucl1305",
+    "text": "Kannada belongs to the Dravidian family. Every dot lit up here is a Dravidian language Glottolog has mapped, from Brahui in Pakistan to the Nilgiris.",
+    "src": [
+     [
+      "Dravidian languages, Wikipedia",
+      "https://en.wikipedia.org/wiki/Dravidian_languages"
+     ]
+    ]
+   },
+   {
+    "at": "oldk1250",
+    "k": 7,
+    "text": "The Halmidi inscription, usually dated to about 450 CE, is often cited as the oldest known inscription in Kannada. Its language is what Glottolog calls Old Kannada.",
+    "src": [
+     [
+      "Halmidi inscription, Wikipedia",
+      "https://en.wikipedia.org/wiki/Halmidi_inscription"
+     ]
+    ],
+    "g": "drav1251"
+   },
+   {
+    "at": "oldk1250",
+    "k": 7,
+    "text": "Kavirajamarga, written around 850 CE at the Rashtrakuta court of Amoghavarsha I, is the oldest surviving literary work in Kannada: a treatise on poetics.",
+    "src": [
+     [
+      "Kavirajamarga, Wikipedia",
+      "https://en.wikipedia.org/wiki/Kavirajamarga"
+     ]
+    ],
+    "g": "drav1251"
+   },
+   {
+    "at": "nucl1305",
+    "k": 7,
+    "text": "Bhaṭṭākaḷaṅka's Karṇāṭaka Śabdānuśāsana of 1604 is the oldest grammar of Kannada that Glottolog lists. Ferdinand Kittel's Kannada–English dictionary followed in 1894.",
+    "src": [
+     [
+      "Glottolog reference 547444",
+      "https://glottolog.org/resource/reference/id/547444"
+     ],
+     [
+      "Ferdinand Kittel, Wikipedia",
+      "https://en.wikipedia.org/wiki/Ferdinand_Kittel"
+     ]
+    ],
+    "g": "drav1251"
+   },
+   {
+    "at": "nucl1305",
+    "k": 7,
+    "text": "In 2008 the Government of India declared Kannada a classical language. Today it is not endangered, but most of its Dravidian neighbours on this map are smaller and many are shifting.",
+    "src": [
+     [
+      "Classical languages of India, Wikipedia",
+      "https://en.wikipedia.org/wiki/Classical_languages_of_India"
+     ]
+    ],
+    "g": "drav1251"
+   }
+  ]
+ },
+ {
+  "id": "andaman",
+  "title": "ಅಂಡಮಾನಿನ ಕಳೆದುಹೋದ ಭಾಷೆಗಳು · Lost languages of the Andaman Islands",
+  "steps": [
+   {
+    "g": "grea1241",
+    "k": 14,
+    "at": "akab1248",
+    "text": "The Great Andamanese languages were once spoken across the Great Andaman islands, one for each tribe. Almost every dot here is now a ring: extinct.",
+    "src": [
+     [
+      "Great Andamanese languages, Wikipedia",
+      "https://en.wikipedia.org/wiki/Great_Andamanese_languages"
+     ]
+    ]
+   },
+   {
+    "at": "akab1248",
+    "k": 18,
+    "text": "Boa Sr, thought to be the last fluent speaker of Aka-Bo, died in 2010.",
+    "src": [
+     [
+      "Boa Sr, Wikipedia",
+      "https://en.wikipedia.org/wiki/Boa_Sr"
+     ]
+    ],
+    "g": "grea1241"
+   },
+   {
+    "at": "akaj1239",
+    "k": 18,
+    "text": "Jeru lives on, barely, inside Present Great Andamanese, a mixed variety spoken by a handful of people on Strait Island.",
+    "src": [
+     [
+      "Great Andamanese languages, Wikipedia",
+      "https://en.wikipedia.org/wiki/Great_Andamanese_languages"
+     ]
+    ],
+    "g": "grea1241"
+   },
+   {
+    "at": "jara1245",
+    "k": 14,
+    "text": "The Ongan languages, Jarawa and Önge, are not related to Great Andamanese and are still spoken, though by small communities.",
+    "src": [
+     [
+      "Ongan languages, Wikipedia",
+      "https://en.wikipedia.org/wiki/Ongan_languages"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "first-writing",
+  "title": "ಮೊದಲ ಲಿಖಿತ ಭಾಷೆಗಳು · The first written languages",
+  "steps": [
+   {
+    "at": "sume1241",
+    "k": 6,
+    "text": "Sumerian, a language isolate with no known relatives, is among the earliest languages ever written, in cuneiform in southern Mesopotamia from the late fourth millennium BCE. It survived as a language of learning and ritual long after people stopped speaking it.",
+    "src": [
+     [
+      "Sumerian language, Wikipedia",
+      "https://en.wikipedia.org/wiki/Sumerian_language"
+     ]
+    ]
+   },
+   {
+    "at": "akka1240",
+    "k": 6,
+    "text": "Akkadian, a Semitic language written in the same cuneiform script, took over from Sumerian as the spoken language of Mesopotamia.",
+    "src": [
+     [
+      "Akkadian language, Wikipedia",
+      "https://en.wikipedia.org/wiki/Akkadian_language"
+     ]
+    ]
+   },
+   {
+    "at": "hitt1242",
+    "k": 6,
+    "text": "Hittite, deciphered by Bedřich Hrozný in 1915, is among the oldest recorded Indo-European languages, a distant relative of Sanskrit and English.",
+    "src": [
+     [
+      "Hittite language, Wikipedia",
+      "https://en.wikipedia.org/wiki/Hittite_language"
+     ]
+    ]
+   },
+   {
+    "g": "egyp1245",
+    "at": "copt1239",
+    "k": 6,
+    "text": "Egyptian was written for more than four thousand years. Its last stage, Coptic, is no longer spoken at home but is still used in the liturgy of the Coptic Church.",
+    "src": [
+     [
+      "Egyptian language, Wikipedia",
+      "https://en.wikipedia.org/wiki/Egyptian_language"
+     ],
+     [
+      "Coptic language, Wikipedia",
+      "https://en.wikipedia.org/wiki/Coptic_language"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "revival",
+  "title": "ಮಲಗಿದ್ದ ಭಾಷೆಗಳು ಎಚ್ಚರ · Sleeping, not gone",
+  "steps": [
+   {
+    "at": "manx1243",
+    "k": 10,
+    "text": "Ned Maddrell, remembered as the last native speaker of Manx, died in 1974. Manx is taught again on the Isle of Man, which is why Glottolog counts extinct languages as dormant, not dead.",
+    "src": [
+     [
+      "Manx language, Wikipedia",
+      "https://en.wikipedia.org/wiki/Manx_language"
+     ]
+    ]
+   },
+   {
+    "at": "corn1251",
+    "k": 10,
+    "text": "Cornish stopped being a community language around the end of the eighteenth century and was revived in the twentieth from old texts.",
+    "src": [
+     [
+      "Cornish language, Wikipedia",
+      "https://en.wikipedia.org/wiki/Cornish_language"
+     ]
+    ]
+   },
+   {
+    "at": "hebr1245",
+    "k": 8,
+    "text": "Hebrew is the best-known revival: used for prayer and scholarship for centuries, it became an everyday spoken language again from the late nineteenth century.",
+    "src": [
+     [
+      "Revival of the Hebrew language, Wikipedia",
+      "https://en.wikipedia.org/wiki/Revival_of_the_Hebrew_language"
+     ]
+    ]
+   }
+  ]
+ }
+]

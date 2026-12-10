@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { parseCSV, oldest, build, diff } from '../scripts/refresh.mjs';
-import { visible, wikidataUrl, wikipediaUrl, citation } from '../langs.js';
+import { visible, wikidataUrl, wikipediaUrl, citation, silent, firstYear, audioLabel, archiveUrl } from '../langs.js';
+import { readFileSync } from 'node:fs';
 
 assert.deepEqual(parseCSV('a,b\n1,"x, ""y""\nz"\n2,\n'), [{ a: '1', b: 'x, "y"\nz' }, { a: '2', b: '' }]);
 assert.deepEqual(parseCSV('a,b\r\n1,2'), [{ a: '1', b: '2' }], 'CRLF and no final newline');
@@ -41,4 +42,21 @@ assert.ok(!visible(k, { ...st, group: 'indo1319' }));
 assert.equal(wikidataUrl(k), 'https://www.wikidata.org/w/index.php?search=haswbstatement%3AP1394%3Dnucl1305');
 assert.equal(wikipediaUrl({ ...k, kn: 'ಕನ್ನಡ' }, 'kn'), 'https://kn.wikipedia.org/wiki/' + encodeURIComponent('ಕನ್ನಡ'));
 assert.match(citation({ ...k, q: 'Q33673' }, { version: '5.4', updated: '2026-12-10' }), /Q33673/);
+assert.equal(firstYear({ y: 1604, fy: 450 }), 450);
+assert.ok(!visible({ ...k, fy: 1500 }, { ...st, year: 1400 }));
+const ex = { s: 6, ly: 1974 };
+assert.ok(!silent(ex, 1900) && silent(ex, 1974) && silent(ex, 9999) && silent({ s: 6 }, 1500) && !silent({ s: 1 }, 9999));
+assert.equal(audioLabel('LL-Q33673 (kan)-Someone-ನಮಸ್ಕಾರ.wav'), 'ನಮಸ್ಕಾರ');
+assert.match(archiveUrl(k, 'audio'), /mediatype%3A%22audio%22/);
+assert.deepEqual(diff({ langs: [k] }, { version: '5.4', langs: [{ ...k, au: ['x.wav'] }] }).map(c => c.t), ['recording']);
+
+// Every story step points at a language on the map and cites a source.
+const data = JSON.parse(readFileSync(new URL('../languages.json', import.meta.url)));
+const ids = new Set(data.langs.map(l => l.id));
+for (const story of JSON.parse(readFileSync(new URL('../stories.json', import.meta.url))))
+  for (const step of story.steps) {
+    assert.ok(ids.has(step.at), `${story.id}: ${step.at} is on the map`);
+    assert.ok(!step.g || data.groups[step.g], `${story.id}: group ${step.g} exists`);
+    assert.ok(step.src.length && step.src.every(([, u]) => u.startsWith('https://')), `${story.id}: cited`);
+  }
 console.log('ok');

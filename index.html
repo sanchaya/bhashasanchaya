@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Kannada:wght@600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <div class="lattice"></div>
@@ -52,6 +52,7 @@
     </select>
   </div>
   <div class="legend" id="legend" aria-label="Status filter"></div>
+  <div class="stories" id="stories"><span>ಕಥೆಗಳು · Stories</span></div>
   <div class="mapbox">
     <canvas id="map" aria-label="World map of languages. Use search to pick a language."></canvas>
     <div class="zoom">
@@ -60,11 +61,14 @@
       <button class="btn" id="zreset" aria-label="Show whole world">⟲</button>
     </div>
     <div id="tip" class="tip" hidden></div>
+    <div id="bigyear" class="bigyear" aria-hidden="true" hidden></div>
+    <aside id="story" class="story" hidden aria-live="polite"></aside>
   </div>
   <div class="years">
+    <button class="btn primary" id="play" aria-label="Play the timeline">▶ ಕಾಲಯಾನ · Time travel</button>
     <label for="year">ದಾಖಲಾದ ವರ್ಷ · Documented by <b id="yearOut">today</b></label>
     <input id="year" type="range" min="1500" max="2026" step="1" value="2026">
-    <span class="hint">Slide back to see which languages had a written description by that year (oldest work Glottolog lists).</span>
+    <span class="hint">Play or slide through the centuries: a language appears when it is first recorded or described, and turns into a ring once its last speakers are gone (years from Glottolog).</span>
   </div>
   <p id="status" class="status" role="status" aria-live="polite">ಲೋಡ್ ಆಗುತ್ತಿದೆ… loading languages</p>
 </div>
@@ -102,6 +106,6 @@
 <script src="vendor/d3.min.js"></script>
 <script src="vendor/topojson-client.min.js"></script>
 <!-- data-cfasync: keep Cloudflare Rocket Loader from rewriting this; it breaks module scripts -->
-<script data-cfasync="false" src="app.js?v=1" type="module"></script>
+<script data-cfasync="false" src="app.js?v=2" type="module"></script>
 </body>
 </html>

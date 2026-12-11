@@ -1,0 +1,34 @@
+# Architecture
+
+A static site: GitHub Pages serves the files as they are. There is no server, database or build step. A nightly GitHub Action rebuilds the data files and commits them.
+
+## Files
+
+| File | Role |
+|---|---|
+| `index.html` | Page shell: header and icon menu, map canvas, search and filters, zoom and globe buttons, time bar, side panel (`#panel` with `#pbody` and the pinned footer `#pfoot`), and the About template. Share-preview (Open Graph) tags point at `img/og.png`. |
+| `style.css` | All styles. Sanchaya colours as CSS variables using `light-dark()`; themes via `html[data-theme=…]`; the panel becomes a bottom sheet below 760 px. |
+| `app.js` | The application (ES module). See below. |
+| `langs.js` | Pure helpers shared by the app and the tests: status labels and colours, filters, URLs, citation text, plain-language query parser, family tree builder. |
+| `i18n.js` | Interface translations and `translate()` (see [TRANSLATING.md](TRANSLATING.md)). |
+| `sw.js` | Service worker for offline use and install. Registered only on `*.sanchaya.net` and `*.github.io`. |
+| `manifest.webmanifest` | Installable app (PWA) settings. |
+| `vendor/` | d3 7.9 and topojson-client 3.1, vendored so the site never depends on a CDN. |
+| `world.json` | World outline (Natural Earth via world-atlas, TopoJSON). |
+| `languages.json`, `sources.json`, `changes.json`, `feed.xml`, `stages.json` | Generated nightly. See [DATA.md](DATA.md). |
+| `stories.json`, `migrations.json`, `data/*.json` | Curated, cited, edited by hand. |
+| `scripts/refresh.mjs` | The nightly data build. |
+| `test/langs.test.mjs` | Tests for helpers, the refresh pipeline and every curated file. |
+
+## How `app.js` is organised
+
+1. **Start-up.** Waits for d3 and topojson (they load as classic scripts), reads the saved interface language and theme, loads `world.json` and `languages.json`, then the rest in the background (sources, stories, migrations, stages, census, findings).
+2. **State and filtering.** `state` holds the filters (status set, family, continent, country, state, script, year). `matches()` decides if a language is shown; `apply()` recomputes, recolours (`paint()` gives colours to the biggest families or scripts *among the languages shown*) and redraws.
+3. **Map.** One `<canvas>`, drawn with d3-geo: Equal Earth (flat, zoomable) or orthographic (globe). `draw()` paints sea, land, borders, then dots (extinct languages as rings), census bubbles, overlay lines and labels. CSS colours are resolved through a hidden probe element because canvas can't read `light-dark()`.
+4. **Overlays.** `play(o)` animates line overlays: `descent()` (a family branching from its point to its branches to its languages, optionally coloured by main branch), `routes()` (migration theories), story pins.
+5. **Panel views.** `show(name, title, html)` renders into `#pbody` and keeps a back stack. Views: list, filters, language card, family tree, stories and story steps, India, fun facts, origins and migrations, findings, about, themes, language. `open(name)` routes the menu.
+6. **Interface language.** When the language isn't Kannada, a `MutationObserver` passes every new text node through `translate()`. Changing language reloads the page.
+
+## Mobile
+
+Below 760 px the panel is a bottom sheet with three sizes (peek, half, full; tap the handle). The menu shows icons only. The credit, licence and install button stay pinned at the panel's foot.

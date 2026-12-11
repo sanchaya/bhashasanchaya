@@ -1,27 +1,54 @@
 # ಭಾಷಾ ಸಂಚಯ · Bhasha Sanchaya
 
-A map of the world's languages, living and lost: about 8,000 languages from [Glottolog](https://glottolog.org), coloured by endangerment status or by family, each with its line of descent, the oldest description on record, and citable links to Glottolog, Wikidata, Wikipedia (English and Kannada) and Archive.org. Static site for GitHub Pages; no backend.
+**A map of the world's languages, living and lost.** About 8,000 languages on one map, with their families, history, scripts, speakers, recordings and official records, every fact linked to a citable source. Kannada first, in six interface languages, refreshed every night.
 
-**What is shown, and how far to trust it**
-- Every Glottolog languoid of level *language* with a location, except Glottolog's bookkeeping and unattested placeholders. The point is Glottolog's location for the language, not a boundary or a homeland.
-- *Line of descent* is Glottolog's genealogical classification. Homeland theories are debated and are not drawn.
-- *Living or lost* is Glottolog's Agglomerated Endangerment Status (UNESCO, Ethnologue, ElCat combined), linked to the reference it rests on. *Extinct* includes dormant languages.
-- *Oldest description* is the earliest work in Glottolog's "descriptive status over time" for that language. It is a lower bound for when the language was written about, and sometimes a misattributed reference: report those.
-
-**How it stays up to date:** `.github/workflows/refresh.yml` runs every night at 02:30 IST. It clones the latest Glottolog CLDF release, runs `scripts/refresh.mjs`, which rebuilds `languages.json` (map) and `sources.json` (citations), and links each language to its Wikidata item and Wikipedia articles through Wikidata's Glottolog code (P1394). Everything that changed since the last run (new languages, status changes, older sources, new Wikipedia articles) is prepended to `changes.json`, shown on the site as *New findings*. If Wikidata is unreachable, yesterday's links are kept.
-
-**Suggest a finding:** the site links to an issue form that asks for a citable source. A maintainer checks it; corrections to the underlying data go upstream to Glottolog or Wikidata, so the nightly refresh picks them up.
-
-Run locally: `python3 -m http.server` and open http://localhost:8000. Test: `node test/langs.test.mjs`. Rebuild data: `git clone --depth 1 https://github.com/glottolog/glottolog-cldf && node scripts/refresh.mjs glottolog-cldf`.
-
-Data: Glottolog (CC BY 4.0), Wikidata (CC0), Wikipedia (CC BY-SA). World outline: Natural Earth via world-atlas.
+**Live:** https://bhasha.sanchaya.net
 
 ಪರಿಕಲ್ಪನೆ ಮತ್ತು ಅಭಿವೃದ್ಧಿ: ಓಂಶಿವಪ್ರಕಾಶ್ · Conceived and developed by [Omshivaprakash](https://omshivaprakash.github.io)
+
+## What you can do on the site
+
+| Menu | What it shows |
+|---|---|
+| Map and list (home) | Every language as a dot, coloured by status, family or script. Filter by continent, country, state, family, status and script. Search by name or ask a plain question ("extinct languages of Karnataka"). The list loads as you scroll. |
+| Time travel (bottom bar) | Slide from 1500 to today and watch languages enter the written record and fall silent. |
+| ಭಾರತ · India | India's 486 mapped languages; Census of India speaker counts for the 22 scheduled languages, 1971–2011, as a chart and as circles on the map; endangered India by state; the Brahmi script tree; India tours. |
+| ಸ್ವಾರಸ್ಯ · Fun facts | Cited records (oldest writing, most speakers, designed scripts…) and facts worked out from the data (country with the most languages, largest family…). |
+| ಮೂಲ · Origins | Families branching across the map, and competing homeland theories (Indo-European, Austronesian, Bantu, Dravidian, Dene-Yeniseian) drawn side by side. |
+| ಕಥೆಗಳು · Stories | Guided tours, told in Kannada and English: the Constitution and languages, where language families meet, from Brahmi to today's scripts, the journey of Kannada, the Andaman Islands, the first written languages, dormant languages. |
+| ಹೊಸತು · Findings | What changed in each nightly refresh, also as an RSS feed (`feed.xml`). |
+| ಆಧಾರ · Sources | Where every piece of data comes from, how to cite, licences. |
+| ಭಾಷೆ · Language | Interface in Kannada, Hindi, English, Tamil, Telugu or Malayalam. |
+| ಬಣ್ಣ · Themes | Six colour themes, including dark and high contrast. |
+
+Each **language card** shows: name in its own script; status with the reference it rests on; line of descent and a collapsible family tree; a branch layer on the map; older and newer stages (Old Kannada → Kannada); speakers today and over time; official status (Unicode CLDR, Indian Constitution, classical status, state languages); finders for gazettes, census reports, Constituent Assembly debates and books; scripts; recordings from Lingua Libre; the oldest description on record; a Wikipedia summary; share and copy-citation buttons.
+
+## Documentation
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): files, how the page is built, how the map and panels work.
+- [docs/DATA.md](docs/DATA.md): every data source, the nightly refresh, the fields in each JSON file, curated data and how far to trust it.
+- [docs/TRANSLATING.md](docs/TRANSLATING.md): interface languages and how to add one.
+- [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md): stories, curated data, tests, style rules, commit rules.
+- [docs/DEPLOY.md](docs/DEPLOY.md): GitHub Pages, the domain, Cloudflare, the service worker.
+- [CHANGELOG.md](CHANGELOG.md): what changed and when.
+
+## Quick start
+
+```sh
+python3 -m http.server 8000          # then open http://localhost:8000
+node test/langs.test.mjs             # tests (no dependencies)
+git clone --depth 1 https://github.com/glottolog/glottolog-cldf
+node scripts/refresh.mjs glottolog-cldf   # rebuild the data (needs internet for Wikidata and Commons)
+```
+
+No build step and no npm packages: plain HTML, CSS and ES modules, with d3 and topojson-client vendored in `vendor/`.
 
 ## Licence and citation
 
 Data, stories and text: [CC BY-SA 4.0](LICENSE-DATA.md). Code: [MIT](LICENSE). Reuse must credit:
 
 > [Omshivaprakash](https://omshivaprakash.github.io). *Bhasha Sanchaya (ಭಾಷಾ ಸಂಚಯ): world language map.* [ಸಂಚಯ (Sanchaya)](https://sanchaya.org), 2026. https://bhasha.sanchaya.net
+
+GitHub's "Cite this repository" button uses [CITATION.cff](CITATION.cff). Upstream sources keep their own licences: Glottolog (CC BY 4.0), Wikidata (CC0), Wikipedia (CC BY-SA), Unicode CLDR (Unicode License), Natural Earth (public domain), Lingua Libre / Wikimedia Commons (per file).
 
 © [ಸಂಚಯ](https://sanchaya.org) ಮತ್ತು [ಸಂಚಿ ಫೌಂಡೇಶನ್](https://sanchifoundation.org)

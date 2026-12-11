@@ -321,6 +321,7 @@ function open(name, push = true) {
   else if (name === 'themes') renderThemes(push);
   else if (name === 'origins') renderOrigins(push);
   else if (name === 'india') renderIndia(push);
+  else if (name === 'facts') renderFacts(push);
   else if (name === 'langs') renderLangs(push);
   else if (name === 'lang' && sel) card(sel, push);
   else renderList(push);
@@ -410,11 +411,31 @@ function select(l, fly) {
   if (fly) flyTo(l); else draw();
   card(l);
 }
+// Speakers today and over time: the Census of India for scheduled languages, Wikidata (P1098) for the rest.
+const compact = n => n.toLocaleString('en', { notation: 'compact', maximumFractionDigits: 1 });
+function speakerSeries(l) {
+  const c = census?.langs[l.id];
+  if (c) return { pts: census.years.map((y, i) => [y, c.v[i]]).filter(p => p[1]), src: ['Census of India', census.url], kind: 'mother tongue' };
+  const pts = (l.sp || []).filter(p => p[2] !== 'L2');
+  return pts.length ? { pts, src: ['Wikidata ' + l.q, wikidataUrl(l)], kind: pts.at(-1)[2] === 'L1' ? 'first language' : '' } : null;
+}
+function speakersHtml(l) {
+  const sr = speakerSeries(l), l2 = (l.sp || []).filter(p => p[2] === 'L2').at(-1);
+  if (!sr && !l2) return '';
+  const dated = sr?.pts.filter(p => p[0]) || [], max = d3.max(dated, p => p[1]) || 1, last = sr?.pts.at(-1);
+  return `<div class="sec"><h3>ಮಾತನಾಡುವವರು · Speakers</h3>
+    ${last ? `<p><b class="big">${num(last[1])}</b> ${sr.kind ? esc(sr.kind) + ' ' : ''}speakers${last[0] ? ` in ${last[0]}` : ''}</p>` : ''}
+    ${l2 ? `<p class="muted">Plus ${num(l2[1])} second-language speakers${l2[0] ? ` (${l2[0]})` : ''}.</p>` : ''}
+    ${dated.length > 1 ? `<div class="spark" role="img" aria-label="Speakers over time">${dated.map(([y, n]) => `<span title="${y}: ${num(n)}"><i style="height:${Math.max(3, n / max * 100)}%"></i><small>${y}</small><em>${compact(n)}</em></span>`).join('')}</div>` : ''}
+    <p class="muted">Source: <a href="${esc(sr ? sr.src[1] : wikidataUrl(l))}" target="_blank" rel="noopener">${esc(sr ? sr.src[0] : 'Wikidata')} ↗</a>. Counts depend on how each census or survey asked, so compare with care.</p></div>`;
+}
 function card(l, push = true) {
   const s = STATUS[l.s], x = src?.[l.id] || {};
   const where = [l.st, ...(l.c || '').split(';').filter(Boolean).map(countryName), l.m].filter(Boolean);
   const html = `
     ${l.nn ? `<p class="native" lang="${esc(l.iso || '')}">${esc(l.nn)}</p>` : ''}
+    ${(() => { const sr = speakerSeries(l), last = sr?.pts.at(-1), w = (l.w || []).map(c => data.scripts[c]?.[0] || c);
+      return last || w.length ? `<p class="glance">${last ? `<span><b>${compact(last[1])}</b> speakers${last[0] ? ' · ' + last[0] : ''}</span>` : ''}${w.length ? `<span>${esc(w.slice(0, 3).join(', '))} script${w.length > 1 ? 's' : ''}</span>` : ''}</p>` : ''; })()}
     <p><span class="badge" style="background:${s.c}">${s.kn} · ${s.en}</span></p>
     <p class="sub">${esc([...new Set(where)].join(' · '))}${l.iso ? ` · ISO 639-3 <b>${esc(l.iso)}</b>` : ''}${l.k ? ' · ' + esc(l.k) : ''}</p>
     <div class="sec"><h3>ವಂಶಾವಳಿ · Line of descent</h3>
@@ -426,6 +447,7 @@ function card(l, push = true) {
       ${l.ly ? `<p class="muted">Last recorded in use: ${l.ly < 0 ? -l.ly + ' BCE' : l.ly} (Glottolog)</p>` : ''}</div>
     <div class="sec"><h3>ಹಳೆಯ ದಾಖಲೆ · Oldest description</h3>
       ${l.y ? `<p><b>${l.y}</b>${x.r ? ' · ' + esc(x.r) : ''}</p>${x.rr ? `<p><a href="${glottologRef(x.rr)}" target="_blank" rel="noopener">Reference in Glottolog ↗</a></p>` : ''}` : '<p class="muted">Glottolog lists no grammar, dictionary or text yet.</p>'}</div>
+    ${speakersHtml(l)}
     ${recordsHtml(l)}
     <div class="sec"><h3>ಲಿಪಿ · Script</h3><p>${l.w?.length ? l.w.map(c => esc(data.scripts[c]?.[0] || c) + (data.scripts[c]?.[1] ? ' · ' + esc(data.scripts[c][1]) : '')).join(', ') : '<span class="muted">No script recorded: many languages are mainly spoken.</span>'}</p></div>
     <div class="sec"><h3>ಕೇಳಿ · Hear it</h3>
@@ -594,6 +616,48 @@ function renderMigration(id, pick = -1) {
   setTimeout(() => play(routes(ths)), reduced ? 0 : 750);
 }
 
+/* fun facts: a few cited records, and some worked out from the map itself */
+const WP = t => ['Wikipedia: ' + t, 'https://en.wikipedia.org/wiki/' + t.replace(/ /g, '_')];
+const FACTS = [
+  { k: 'ಮೊದಲ ಬರಹ', big: 'c. 3200 BCE', id: 'sume1241', t: 'Sumerian and Egyptian are the oldest languages we can read, written from around 3200 BCE. No one can know the first language ever spoken: speech leaves no trace, and it is far older than writing.', src: WP('History of writing') },
+  { k: 'ಹೆಚ್ಚು ಮಾತೃಭಾಷಿಕರು', big: '≈ 940 million', id: 'mand1415', t: 'Mandarin Chinese has the most native speakers of any language.', src: WP('List of languages by number of native speakers') },
+  { k: 'ಹೆಚ್ಚು ಕಲಿತ ಭಾಷೆ', big: '≈ 1.5 billion', id: 'stan1293', t: 'English has the most speakers in total, because most of them learned it as a second language.', src: WP('List of languages by total number of speakers') },
+  { k: 'ರೂಪಿಸಿದ ಲಿಪಿ', big: '1443', id: 'kore1280', t: 'Hangul, the Korean alphabet, was designed on purpose by King Sejong and his scholars, and announced in 1446. Few scripts have a known inventor and date.', src: WP('Hangul') },
+  { k: 'ಬಂಧುಗಳಿಲ್ಲದ ಭಾಷೆ', big: 'Basque', id: 'basq1248', t: 'Basque, spoken in the Pyrenees, is related to no other living language. It was there before the Indo-European languages spread across Europe.', src: WP('Basque language') },
+  { k: 'ಸಂಸ್ಕೃತ ಇಂದು', big: '24,821', id: 'sans1269', t: 'In the 2011 Census, 24,821 people in India gave Sanskrit as their mother tongue.', src: ['Census of India 2011, Statement 5', 'https://cdn.downtoearth.org.in/library/0.58521300_1530794876_census-of-india-2011.pdf'] },
+  { k: 'ಹೊಸ ಲಿಪಿ', big: '1925', id: 'sant1410', t: 'Ol Chiki, the script of Santali, was created by Raghunath Murmu in 1925. It is one of the youngest scripts used for a language in India\'s Constitution.', src: WP('Ol Chiki script') },
+];
+function computedFacts() {
+  const out = [], G = 'Glottolog ' + data.version, GL = [G, 'https://glottolog.org'];
+  const byCountry = d3.rollup(langs.flatMap(l => (l.c || '').split(';').filter(Boolean)), v => v.length, c => c);
+  const [tc, tn] = d3.greatest(byCountry, ([, n]) => n);
+  out.push({ k: 'ಹೆಚ್ಚು ಭಾಷೆಗಳ ದೇಶ', big: num(tn), act: () => indiaLike({ country: tc }), t: `${countryName(tc)} has more languages than any other country: ${num(tn)} on this map.`, src: GL });
+  const fam = d3.rollup(langs.filter(l => l.cl[0]), v => v.length, l => l.cl[0]), [tf, tfn] = d3.greatest(fam, ([, n]) => n);
+  out.push({ k: 'ಅತಿ ದೊಡ್ಡ ಕುಟುಂಬ', big: num(tfn), act: () => indiaLike({ group: tf }), t: `${data.groups[tf]} is the largest language family by number of languages: ${num(tfn)}.`, src: GL });
+  const iso = langs.filter(l => !l.cl.length).length;
+  out.push({ k: 'ಏಕಾಂಗಿ ಭಾಷೆಗಳು', big: num(iso), t: `${num(iso)} languages are isolates: Glottolog relates them to no other language.`, src: GL });
+  const gone = langs.filter(l => l.s === 6).length;
+  out.push({ k: 'ಅಳಿದ ಭಾಷೆಗಳು', big: num(gone), act: () => indiaLike({ status: new Set([6]) }), t: `${num(gone)} languages on the map have no speakers left. Some are dormant and being revived.`, src: GL });
+  const inSt = d3.rollup(langs.filter(l => (l.c || '').split(';').includes('IN') && l.st), v => v.length, l => l.st), [ts, tsn] = d3.greatest(inSt, ([, n]) => n);
+  out.push({ k: 'ಭಾರತದ ಬಹುಭಾಷಾ ರಾಜ್ಯ', big: num(tsn), act: () => indiaLike({ country: 'IN', state: ts }), t: `${ts} has the most languages of any Indian state on this map: ${num(tsn)}.`, src: GL });
+  const ms = d3.greatest(langs.filter(l => l.w), l => l.w.length);
+  if (ms) out.push({ k: 'ಹೆಚ್ಚು ಲಿಪಿಗಳು', big: num(ms.w.length), id: ms.id, t: `${ms.n} is written in ${ms.w.length} scripts: ${ms.w.map(c => data.scripts[c]?.[0] || c).join(', ')}.`, src: ['Wikidata and Unicode CLDR', 'https://cldr.unicode.org'] });
+  return out;
+}
+function indiaLike(f) { tour = null; pins = []; stop(); state = { ...F0(), ...f }; setYear(9999, false); apply({ fit: true }); open('list'); }
+let facts = [];
+function renderFacts(push = true) {
+  facts = [...FACTS.slice(0, 1), ...computedFacts(), ...FACTS.slice(1)];
+  show('facts', 'ಸ್ವಾರಸ್ಯ · Did you know?', `<div class="facts-grid">${facts.map((f, i) => `<button class="fact" data-fact="${i}">
+    <small>${esc(f.k)}</small><b>${esc(f.big)}</b><span>${esc(f.t)}</span><em>${esc(f.src[0])}</em></button>`).join('')}</div>
+    <p class="muted">Tap a fact to see it on the map. Every number links back to its source on the language's card or in the sources page.</p>`, { push });
+  $('pbody').querySelectorAll('[data-fact]').forEach(b => b.onclick = () => {
+    const f = facts[+b.dataset.fact];
+    if (f.act) return f.act();
+    const l = byId.get(f.id); if (l) select(l, true);
+  });
+}
+
 /* India: one tap to the subcontinent, its Constitution, Census, scripts and endangered languages */
 // Brahmi's descendants among India's scheduled-language scripts. Source: Brahmic scripts, Wikipedia.
 const BRAHMI = ['Brahmi · ಬ್ರಾಹ್ಮಿ (c. 3rd century BCE)', [
@@ -750,6 +814,7 @@ async function main() {
   get('sources.json').then(s => { src = s; if (sel && view.name === 'lang') card(sel, false); }, () => {});
   get('changes.json').then(c => { log = c; }, () => {});
   get('stories.json').then(s => { stories = s; }, () => {});
+  get('data/census.json').then(c => { census ||= c; if (sel && view.name === 'lang') card(sel, false); }, () => {});
   get('migrations.json').then(m => { migrations = m; }, () => {});
   get('stages.json').then(s => { stages = s.filter(x => byId.has(x.from) && byId.has(x.to)); if (sel && view.name === 'lang') card(sel, false); }, () => {});
 }

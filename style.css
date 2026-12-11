@@ -205,3 +205,17 @@ html[lang=en] .fbtn span{display:none}
 .btree summary .pill{padding:3px 10px;min-height:30px;font-size:12px}
 .btree li>button{display:flex;align-items:center;gap:8px;background:none;border:0;padding:5px 0;text-align:left;width:100%;min-height:36px}
 .btree li>button i{width:9px;height:9px;border-radius:50%;flex:none}
+.glance{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.glance span{background:var(--hover);border-radius:999px;padding:3px 10px;font-size:13px}
+.big{font-size:22px;color:var(--primary)}
+.spark{display:flex;align-items:flex-end;gap:6px;height:110px;margin:8px 0 4px;padding-bottom:30px}
+.spark span{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;min-width:0}
+.spark i{display:block;width:100%;max-width:34px;border-radius:5px 5px 0 0;background:linear-gradient(180deg,#b0327e,#4b3c9e)}
+.spark small{position:absolute;bottom:-17px;font-size:11px;color:var(--ink-soft)}
+.spark em{position:absolute;bottom:-30px;font-style:normal;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink-soft)}
+.facts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.fact{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px;box-shadow:var(--shadow)}
+.fact:hover{border-color:var(--primary)}
+.fact small{font-weight:600;color:var(--ink-soft);font-size:12px}
+.fact b{font-family:'Noto Serif Kannada',serif;font-size:24px;line-height:1.35;padding-top:2px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fact span{font-size:13.5px;line-height:1.45}
+.fact em{font-style:normal;font-size:11px;color:var(--ink-soft)}

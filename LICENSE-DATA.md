@@ -1,6 +1,6 @@
 # Data licence · ದತ್ತಾಂಶ ಪರವಾನಗಿ
 
-Bhasha Sanchaya (ಭಾಷಾ ಸಂಚಯ) was conceived and developed by **Omshivaprakash**.
+Bhasha Sanchaya (ಭಾಷಾ ಸಂಚಯ) was conceived and developed by **[Omshivaprakash](https://omshivaprakash.github.io)**.
 
 The compiled data, stories and text in this repository (`languages.json`, `sources.json`,
 `changes.json`, `feed.xml`, `stages.json`, `stories.json`, `migrations.json`, `data/`)
@@ -11,7 +11,7 @@ are licensed under the
 
 Any copy, adaptation, publication or research that uses this work must credit:
 
-> Omshivaprakash. *Bhasha Sanchaya (ಭಾಷಾ ಸಂಚಯ): world language map.* ಸಂಚಯ (Sanchaya), 2026. https://bhasha.sanchaya.net
+> [Omshivaprakash](https://omshivaprakash.github.io). *Bhasha Sanchaya (ಭಾಷಾ ಸಂಚಯ): world language map.* [ಸಂಚಯ (Sanchaya)](https://sanchaya.org), 2026. https://bhasha.sanchaya.net
 
 and share adaptations under the same licence. `CITATION.cff` has the same citation in machine-readable form.
 

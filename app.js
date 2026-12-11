@@ -295,6 +295,9 @@ const view = { name: 'list', stack: [] };
 const panel = $('panel');
 function size(s) { panel.dataset.size = s; }
 $('handle').onclick = () => size({ peek: 'half', half: 'full', full: 'peek' }[panel.dataset.size]);
+// Credit and licence under every panel, so they show on phones too.
+const FOOT = `<p class="foot" translate="no">ಪರಿಕಲ್ಪನೆ ಮತ್ತು ಅಭಿವೃದ್ಧಿ: <a href="https://omshivaprakash.github.io" target="_blank" rel="noopener">ಓಂಶಿವಪ್ರಕಾಶ್</a> · Conceived and developed by <a href="https://omshivaprakash.github.io" target="_blank" rel="noopener">Omshivaprakash</a><br>
+  Data <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> · Code <a href="https://github.com/sanchaya/bhashasanchaya/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a> · <button data-act="about">How to cite</button> · © <a href="https://sanchaya.org" target="_blank" rel="noopener">ಸಂಚಯ</a></p>`;
 function show(name, title, html, { push = true, open = 'half' } = {}) {
   if (push && view.name !== name) view.stack.push(view.name);
   if (name === 'list') view.stack = [];
@@ -302,7 +305,7 @@ function show(name, title, html, { push = true, open = 'half' } = {}) {
   if ((name !== 'story' && pins.length) || (name !== 'india' && bubbles.length)) { if (name !== 'story') pins = []; if (name !== 'india') bubbles = []; requestAnimationFrame(draw); }
   $('pback').hidden = !view.stack.length;
   $('ptitle').textContent = title;
-  $('pbody').innerHTML = html; $('pbody').scrollTop = 0;
+  $('pbody').innerHTML = html + (name === 'about' ? '' : FOOT); $('pbody').scrollTop = 0;
   document.querySelectorAll('.views [data-view]').forEach(b => b.setAttribute('aria-current', b.dataset.view === name || (name === 'story' && b.dataset.view === 'stories')));
   if (narrow() && open && panel.dataset.size === 'peek') size(open);
 }

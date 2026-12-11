@@ -675,7 +675,6 @@ function renderNews(push = true) {
 }
 function renderAbout(push = true) {
   const n = $('about').content.cloneNode(true);
-  n.querySelector('[data-k=theme]').onclick = () => $('theme').click();
   n.querySelector('[data-k=version]').textContent = data.version;
   n.querySelector('[data-k=cite]').textContent = data.cite || '';
   show('about', 'ಮೂಲಗಳು · Where this comes from', '', { push });

@@ -201,7 +201,7 @@ function play(o) {
 function clearOverlay() { cancelAnimationFrame(anim); overlay = null; draw(); }
 const DEPTH_COLOURS = ['#b0327e', '#8a3a9e', '#6a3aa0', '#4b3c9e', '#3355cc', '#0f7c8c'];
 // A family drawn as it branches: from the family's point to each branch's point, down to today's languages.
-function descent(rootId, only) {
+function descent(rootId, only, colours) {
   const lines = [], seen = new Set();
   let depth = 0;
   for (const l of langs) {
@@ -211,10 +211,11 @@ function descent(rootId, only) {
       if (!i) return;
       const key = chain[i - 1] + '>' + id; if (seen.has(key)) return; seen.add(key);
       const a = data.gp[chain[i - 1]], b = id === l.id ? [l.lo, l.la] : data.gp[id];
-      if (a && b) { lines.push({ a, b, d: i - 1, colour: DEPTH_COLOURS[Math.min(i - 1, 5)], w: Math.max(0.8, 3 - i * 0.4) }); depth = Math.max(depth, i); }
+      if (a && b) { lines.push({ a, b, d: i - 1, colour: colours?.get(chain[1]) || DEPTH_COLOURS[Math.min(i - 1, 5)], w: Math.max(0.8, 3 - i * 0.4) }); depth = Math.max(depth, i); }
     });
   }
   const labels = [[...data.gp[rootId], data.groups[rootId], '#b0327e', 0]];
+  if (colours) for (const [g, c] of colours) if (data.gp[g]) labels.push([...data.gp[g], data.groups[g] || byId.get(g)?.n, c, 1]);
   if (only) only.cl.slice(only.cl.indexOf(rootId) + 1).forEach((g, i) => data.gp[g] && labels.push([...data.gp[g], data.groups[g], DEPTH_COLOURS[Math.min(i + 1, 5)], i + 1]));
   return { lines, labels, depth: Math.max(1, depth) };
 }
@@ -498,37 +499,32 @@ function stageHtml(l) {
 }
 
 /* radial family tree, collapsible, linked to the map */
-let treeRoot = '';
+let treeRoot = '', treeLayer = false;
+// The tree as nested, collapsible rows: one colour per main branch, the same colours as the branch layer on the map.
+const leafCount = n => n.lang ? 1 : (n.n ??= n.children.reduce((t, c) => t + leafCount(c), 0));
+function branchRows(n, depth, colour) {
+  const kids = [...n.children].sort((a, b) => !a.lang - !b.lang || leafCount(b) - leafCount(a) || a.name.localeCompare(b.name));
+  return kids.map(c => {
+    const col = colour || c.colour;
+    if (c.lang) return `<li><button data-id="${esc(c.id)}"><i style="background:${STATUS[c.lang.s].c}"></i>${esc(c.name)}</button></li>`;
+    return `<li><details ${depth < 1 ? 'open' : ''} style="--c:${col}"><summary><b>${esc(c.name)}</b><small>${num(leafCount(c))}</small><button class="pill" data-map="${esc(c.id)}">ನಕ್ಷೆ · Map</button></summary>
+      <ul>${branchRows(c, depth + 1, col)}</ul></details></li>`;
+  }).join('');
+}
 function renderTree(push = false) {
   const rootId = treeRoot || state.group || sel?.cl[0];
   if (!rootId) return renderList();
-  const h = d3.hierarchy(familyTree(langs, rootId, data.groups));
-  h.descendants().forEach(d => { if (d.depth >= 2 && d.children) { d._c = d.children; d.children = null; } });
-  show('tree', `ವಂಶವೃಕ್ಷ · ${data.groups[rootId]}`, `<p class="muted">${num(h.leaves().length)} branches and languages shown. Tap a branch to open it and map its languages; tap a language to see its card.</p><svg class="tree" id="tree" role="img" aria-label="Family tree of ${esc(data.groups[rootId])}"></svg>`, { push });
-  const svg = d3.select('#tree');
-  const paint = () => {
-    const w = $('tree').clientWidth || 340, R = w / 2 - 70;
-    svg.attr('viewBox', [-w / 2, -w / 2, w, w]);
-    const leaves = h.leaves().length;
-    d3.cluster().size([2 * Math.PI, R]).separation((a, b) => (a.parent === b.parent ? 1 : 2) / a.depth)(h);
-    svg.selectAll('*').remove();
-    svg.append('g').selectAll('path').data(h.links()).join('path').attr('class', 'link')
-      .attr('d', d3.linkRadial().angle(d => d.x).radius(d => d.y));
-    const g = svg.append('g').selectAll('g').data(h.descendants()).join('g')
-      .attr('transform', d => `rotate(${d.x * 180 / Math.PI - 90}) translate(${d.y},0)`);
-    g.append('circle').attr('r', d => d.data.lang ? 3.5 : d._c ? 5 : 3)
-      .attr('fill', d => d.data.lang ? STATUS[d.data.lang.s].c : d._c ? '#b0327e' : css('--primary'))
-      .on('click', (e, d) => {
-        if (d.data.lang) return select(d.data.lang, true);
-        if (d._c) { d.children = d._c; d._c = null; } else if (d.children && d.depth) { d._c = d.children; d.children = null; }
-        state.group = d.data.id; apply({ fit: true }); paint();
-      }).append('title').text(d => d.data.name + (d._c ? ` (${d._c.length} more)` : ''));
-    if (leaves <= 160) g.append('text').attr('dy', '0.31em')
-      .attr('x', d => d.x < Math.PI === !d.children ? 7 : -7).attr('text-anchor', d => d.x < Math.PI === !d.children ? 'start' : 'end')
-      .attr('transform', d => d.x >= Math.PI ? 'rotate(180)' : null).text(d => d.data.name.length > 18 ? d.data.name.slice(0, 17) + '…' : d.data.name);
-  };
-  paint();
+  const root = familyTree(langs, rootId, data.groups);
+  root.children.filter(c => !c.lang).sort((a, b) => leafCount(b) - leafCount(a)).forEach((c, i) => { c.colour = FAMILY_COLOURS[i % FAMILY_COLOURS.length]; });
+  const colours = new Map(root.children.filter(c => c.colour).map(c => [c.id, c.colour]));
+  const layer = () => { if (treeLayer) { if (narrow()) size('peek'); play(descent(state.group || rootId, null, state.group === rootId || !state.group ? colours : null)); } else clearOverlay(); };
+  show('tree', `ವಂಶವೃಕ್ಷ · ${data.groups[rootId]}`, `<p class="muted">${num(leafCount(root))} languages in ${num(root.children.filter(c => !c.lang).length)} main branches. Open a branch to see what grew from it; tap ನಕ್ಷೆ to show it on the map.</p>
+    <div class="row"><button class="pill ${treeLayer ? 'solid' : ''}" id="tLayer" aria-pressed="${treeLayer}">ಶಾಖೆಗಳು ನಕ್ಷೆಯಲ್ಲಿ · Branches on the map</button></div>
+    <ul class="btree">${branchRows(root, 0, '')}</ul>`, { push });
+  $('tLayer').onclick = () => { treeLayer = !treeLayer; $('tLayer').classList.toggle('solid', treeLayer); $('tLayer').setAttribute('aria-pressed', treeLayer); layer(); };
+  $('pbody').querySelectorAll('[data-map]').forEach(b => b.onclick = e => { e.preventDefault(); state.group = b.dataset.map; apply({ fit: true }); layer(); });
   if (!state.group) { state.group = rootId; apply({ fit: true }); }
+  if (treeLayer) setTimeout(layer, reduced ? 0 : 750);
 }
 
 /* stories */

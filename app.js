@@ -1,5 +1,6 @@
 // ಭಾಷಾ ಸಂಚಯ: every language in languages.json on a full-screen map (flat or globe). Filters, search, the list,
 // a language's card, its family tree, stories and findings all live in one panel beside or below the map.
+import { LANGS, translate } from './i18n.js';
 import { STATUS, FAMILY_COLOURS, MACRO, visible, firstYear, silent, commonsFile, commonsPage, audioLabel,
   wikidataUrl, wikipediaUrl, archiveUrl, glottologRef, citation, vocabulary, parseQuery, familyTree } from './langs.js';
 
@@ -20,9 +21,47 @@ const canvas = $('map'), ctx = canvas.getContext('2d');
 const F0 = () => ({ status: new Set([0, 1, 2, 3, 4, 5, 6]), group: '', macro: '', country: '', state: '', script: '', year: 9999 });
 let state = F0();
 let colourBy = 'status', sel = null, data, langs = [], world, src, stories = [], vocab = [];
+let pins = [], bubbles = [], census = null;
+// Interface language. Kannada is the source text; other languages are swapped in as the page renders.
+let lang = 'kn';
+try { lang = localStorage.getItem('bs-lang') || 'kn'; } catch { /* private mode */ }
+if (!LANGS.some(([c]) => c === lang)) lang = 'kn';
+document.documentElement.lang = lang;
+function localise(root) {
+  if (root.nodeType === 3) { const v = translate(root.data, lang); if (v !== root.data) root.data = v; return; }
+  if (root.nodeType !== 1 || (lang === 'en' && root.closest('[translate=no]'))) return;
+  for (const a of ['placeholder', 'aria-label', 'title']) { const v = root.getAttribute(a); if (v) { const t2 = translate(v, lang); if (t2 !== v) root.setAttribute(a, t2); } }
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    if (n.nodeType === 3) { if (!(lang === 'en' && n.parentElement.closest('[translate=no]'))) { const v = translate(n.data, lang); if (v !== n.data) n.data = v; } }
+    else if (n.hasAttribute('placeholder') || n.hasAttribute('aria-label')) for (const a of ['placeholder', 'aria-label']) { const v = n.getAttribute(a); if (v) { const t2 = translate(v, lang); if (t2 !== v) n.setAttribute(a, t2); } }
+  }
+}
+if (lang !== 'kn') {
+  localise(document.body);
+  new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') localise(m.target); else m.addedNodes.forEach(localise); } })
+    .observe(document.body, { subtree: true, childList: true, characterData: true });
+}
+function renderLangs(push = true) {
+  show('langs', 'ಭಾಷೆ · Language', `<div class="themes">${LANGS.map(([c, n]) => `<button data-lang="${c}" aria-pressed="${c === lang}" lang="${c}"><b>${n}</b></button>`).join('')}</div>
+    <p class="muted">The interface is written in Kannada and English. Hindi, Tamil, Telugu and Malayalam are first drafts and still need review by native speakers. Stories are told in Kannada and English. More scheduled languages will follow.</p>
+    <p><a href="https://github.com/sanchaya/bhashasanchaya/issues/new?template=finding.yml" target="_blank" rel="noopener">＋ Suggest a better translation</a></p>`, { push });
+  $('pbody').querySelectorAll('[data-lang]').forEach(b => b.onclick = () => {
+    try { localStorage.setItem('bs-lang', b.dataset.lang); } catch { /* private mode */ }
+    location.reload(); // the page renders in Kannada first, so a reload is the clean way back from another language
+  });
+}
 let t = d3.zoomIdentity, W = 0, H = 0, globe = false, rot = [-78, -15], shown = [];
 const flat = d3.geoEqualEarth(), ortho = d3.geoOrthographic().clipAngle(90);
-let famColour = () => '#999', scriptColour = () => '#999';
+let famColour = () => '#999', scriptColour = () => '#999', famTop = [], scriptTop = [];
+// Colours go to the biggest families and scripts among the languages shown, so India's own families get colours of their own.
+function paint(list) {
+  const top = key => [...d3.rollup(list, v => v.length, key)].filter(([k]) => k).sort((a, b) => b[1] - a[1]).slice(0, FAMILY_COLOURS.length).map(([k]) => k);
+  famTop = top(l => l.cl[0]); scriptTop = top(l => l.w?.[0]);
+  const fi = new Map(famTop.map((f, i) => [f, FAMILY_COLOURS[i]])), si = new Map(scriptTop.map((x, i) => [x, FAMILY_COLOURS[i]]));
+  famColour = l => fi.get(l.cl[0]) || (l.cl.length ? '#b9b4c4' : '#3d3550');
+  scriptColour = l => si.get(l.w?.[0]) || '#b9b4c4';
+}
 
 /* ---------- filtering ---------- */
 const matches = (l, f = state) => visible(l, f) && (!f.macro || l.m === f.macro) && (!f.country || (l.c || '').split(';').includes(f.country))
@@ -35,6 +74,7 @@ const colourOf = l => colourBy === 'family' ? famColour(l) : colourBy === 'scrip
 function apply({ fit = false } = {}) {
   let n = 0, gone = 0;
   for (const l of langs) if ((l.on = matches(l))) { n++; if (silent(l, state.year)) gone++; }
+  paint(langs.filter(l => l.on));
   const big = $('bigyear');
   big.hidden = state.year >= 9999;
   if (!big.hidden) big.innerHTML = `${state.year}<small>${num(n)} on record · ${num(gone)} fallen silent</small>`;
@@ -96,7 +136,7 @@ function draw() {
     ctx.beginPath(); path(world.land); ctx.fillStyle = css('--land'); ctx.fill();
     ctx.beginPath(); path(world.borders); ctx.strokeStyle = css('--border'); ctx.lineWidth = 0.7 * lw; ctx.stroke();
   }
-  const labels = overlay ? drawOverlay(path, lw) : [];
+  const labels = [...(overlay ? drawOverlay(path, lw) : []), ...pins];
   ctx.restore();
   const r = Math.max(1.8, Math.min(5.5, 2 * Math.sqrt(t.k)));
   const ink = css('--ink');
@@ -110,6 +150,14 @@ function draw() {
     if (pass && colourBy === 'status') { ctx.strokeStyle = ink; ctx.lineWidth = 1.4; ctx.stroke(); }
     else { ctx.fillStyle = colourOf(l); ctx.globalAlpha = 0.88; ctx.fill(); ctx.globalAlpha = 1; }
   }
+  // Census bubbles: area proportional to speakers.
+  ctx.font = '600 11px Inter, sans-serif'; ctx.textAlign = 'center';
+  for (const [l, rad, name] of bubbles) {
+    const p = project(l); if (!p) continue;
+    ctx.beginPath(); ctx.arc(p[0], p[1], rad, 0, 7); ctx.fillStyle = '#b0327e'; ctx.globalAlpha = 0.22; ctx.fill(); ctx.globalAlpha = 0.9; ctx.strokeStyle = '#b0327e'; ctx.lineWidth = 1.2; ctx.stroke();
+    if (rad > 14) { ctx.fillStyle = ink; ctx.fillText(name, p[0], p[1] + rad + 11); }
+  }
+  ctx.globalAlpha = 1; ctx.textAlign = 'start';
   if (sel) { const p = project(sel); if (p) { ctx.beginPath(); ctx.arc(p[0], p[1], r + 7, 0, 7); ctx.strokeStyle = '#b0327e'; ctx.lineWidth = 3; ctx.stroke(); } }
   // Route labels last, on top of the dots, each on its own light plate.
   ctx.font = '600 12px Inter, sans-serif'; ctx.textBaseline = 'middle';
@@ -251,6 +299,7 @@ function show(name, title, html, { push = true, open = 'half' } = {}) {
   if (push && view.name !== name) view.stack.push(view.name);
   if (name === 'list') view.stack = [];
   view.name = name;
+  if ((name !== 'story' && pins.length) || (name !== 'india' && bubbles.length)) { if (name !== 'story') pins = []; if (name !== 'india') bubbles = []; requestAnimationFrame(draw); }
   $('pback').hidden = !view.stack.length;
   $('ptitle').textContent = title;
   $('pbody').innerHTML = html; $('pbody').scrollTop = 0;
@@ -267,6 +316,8 @@ function open(name, push = true) {
   else if (name === 'tree') renderTree(push);
   else if (name === 'themes') renderThemes(push);
   else if (name === 'origins') renderOrigins(push);
+  else if (name === 'india') renderIndia(push);
+  else if (name === 'langs') renderLangs(push);
   else if (name === 'lang' && sel) card(sel, push);
   else renderList(push);
 }
@@ -299,8 +350,8 @@ function renderList(push = false) {
   $('colourBy').onchange = e => { colourBy = e.target.value; apply(); };
 }
 function legendFor(kind) {
-  if (kind === 'family') return data.top.slice(0, FAMILY_COLOURS.length).map((f, i) => `<span style="--c:${FAMILY_COLOURS[i]}">${esc(data.groups[f])}</span>`).join('') + '<span style="--c:#b9b4c4">other</span>';
-  return data.topScripts.map((s, i) => `<span style="--c:${FAMILY_COLOURS[i]}">${esc(data.scripts[s][0])}</span>`).join('') + '<span style="--c:#b9b4c4">other or unknown</span>';
+  if (kind === 'family') return famTop.map((f, i) => `<span style="--c:${FAMILY_COLOURS[i]}">${esc(data.groups[f])}</span>`).join('') + '<span style="--c:#b9b4c4">other</span>';
+  return scriptTop.map((s, i) => `<span style="--c:${FAMILY_COLOURS[i]}">${esc(data.scripts[s][0])}</span>`).join('') + '<span style="--c:#b9b4c4">other or unknown</span>';
 }
 $('pbody').addEventListener('click', e => {
   const b = e.target.closest('button,[data-id]'); if (!b) return;
@@ -482,22 +533,31 @@ let tour = null;
 function renderStories(push = true) {
   show('stories', 'ಕಥೆಗಳು · Stories', `<p class="muted">Guided tours across the map. Every stop cites its source.</p>
     <div class="row" style="flex-direction:column">${stories.map(s => `<button class="pill" data-story="${esc(s.id)}">${esc(s.title)} · ${s.steps.length} stops</button>`).join('')}</div>`, { push });
-  $('pbody').querySelectorAll('[data-story]').forEach(b => b.onclick = () => { tour = { id: b.dataset.story, i: 0 }; step(); });
+  $('pbody').querySelectorAll('[data-story]').forEach(b => b.onclick = () => startTour(b.dataset.story));
 }
+const place = (lo, la) => { const [x, y0] = flat([lo, la]); return { lo, la, x, y0 }; };
+function endTour() { tour = null; pins = []; colourBy = 'status'; state = F0(); apply({ fit: true }); }
 function step() {
   const st = stories.find(s => s.id === tour.id), s = st.steps[tour.i];
-  stop(); state = { ...F0(), group: s.g || '' }; setYear(9999, false); apply();
+  stop(); state = { ...F0(), group: s.g || '', country: s.c || '' }; colourBy = s.col || 'status'; setYear(9999, false);
+  pins = s.ll ? [[s.ll[0], s.ll[1], s.ll[2], '#b0327e']] : [];
+  apply();
   const l = byId.get(s.at);
-  show('story', st.title, `<div class="story"><p class="steps">${tour.i + 1} / ${st.steps.length}${l ? ' · ' + esc(l.n) : ''}</p><p>${esc(s.text)}</p>
+  const local = lang === 'en' ? '' : s[lang] || '';
+  show('story', st.title, `<div class="story"><p class="steps">${tour.i + 1} / ${st.steps.length}${s.ll ? ' · ' + esc(s.ll[2]) : l ? ' · ' + esc(l.n) : ''}</p>
+    ${local ? `<p lang="${lang}">${esc(local)}</p><p class="muted" lang="en">${esc(s.text)}</p>` : `<p>${esc(s.text)}</p>`}
+    ${colourBy !== 'status' ? `<div class="counts">${legendFor(colourBy)}</div>` : ''}
     <p class="muted">Source: ${s.src.map(([tt, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(tt)} ↗</a>`).join(' · ')}</p>
     <div class="row"><button class="pill" id="sPrev" ${tour.i ? '' : 'disabled'}>‹ ಹಿಂದೆ</button>
     ${tour.i < st.steps.length - 1 ? '<button class="pill solid" id="sNext">ಮುಂದೆ · Next ›</button>' : '<button class="pill solid" id="sEnd">ಮುಗಿಸಿ · Done</button>'}
     ${l ? `<button class="pill" data-id="${esc(l.id)}">Open ${esc(l.n)}</button>` : ''}</div></div>`, { push: view.name !== 'story' });
   $('sPrev').onclick = () => { tour.i--; step(); };
   if ($('sNext')) $('sNext').onclick = () => { tour.i++; step(); };
-  if ($('sEnd')) $('sEnd').onclick = () => { tour = null; state = F0(); apply({ fit: true }); open('stories', false); };
-  if (l) { sel = l; flyTo(l, s.k || 6); }
+  if ($('sEnd')) $('sEnd').onclick = () => { endTour(); open(st.india ? 'india' : 'stories', false); };
+  if (s.ll) { sel = null; flyTo(place(s.ll[0], s.ll[1]), s.k || 6); }
+  else if (l) { sel = l; flyTo(l, s.k || 6); }
 }
+function startTour(id) { tour = { id, i: 0 }; step(); }
 
 /* origins: how families branched, and where they may have come from */
 let migrations = [], stages = [];
@@ -533,6 +593,76 @@ function renderMigration(id, pick = -1) {
   if (globe) { const c = d3.geoCentroid({ type: 'MultiPoint', coordinates: pts.map(p => p.slice(0, 2)) }); rot = [-c[0], -c[1]]; }
   else fitTo(pts.map(p => { const [x, y0] = flat(p.slice(0, 2)); return { x, y0 }; }));
   setTimeout(() => play(routes(ths)), reduced ? 0 : 750);
+}
+
+/* India: one tap to the subcontinent, its Constitution, Census, scripts and endangered languages */
+// Brahmi's descendants among India's scheduled-language scripts. Source: Brahmic scripts, Wikipedia.
+const BRAHMI = ['Brahmi · ಬ್ರಾಹ್ಮಿ (c. 3rd century BCE)', [
+  ['Tamil-Brahmi', [['Vatteluttu']]],
+  ['Gupta', [['Siddham', [['Nagari', [['Devanagari: Hindi, Marathi, Sanskrit, Nepali, Konkani, Bodo, Dogri, Maithili'], ['Gujarati']]],
+    ['Eastern Nagari', [['Bengali–Assamese: Bengali, Assamese, Manipuri']]], ['Odia']]],
+    ['Sharada', [['Landa', [['Gurmukhi: Punjabi']]]]]]],
+  ['Kadamba', [['Kannada'], ['Telugu']]],
+  ['Pallava', [['Grantha', [['Malayalam']]], ['Tamil']]]]];
+const tree = ([n, kids = []]) => `<li>${esc(n)}${kids.length ? `<ul>${kids.map(tree).join('')}</ul>` : ''}</li>`;
+const joined = l => +((l.in || []).find(x => x.k === 'constitution')?.t.match(/\d{4}/)?.[0] || 0);
+const inIndia = l => (l.c || '').split(';').includes('IN');
+let cYear = 4, cTimer = null;
+function censusBars() {
+  const i = cYear, rows = Object.entries(census.langs).map(([id, x]) => ({ id, n: x.n, v: x.v[i], l: byId.get(id) })).sort((a, b) => (b.v || 0) - (a.v || 0));
+  const max = d3.max(rows, r => r.v) || 1, top = rows[0].v;
+  bubbles = rows.filter(r => r.v && r.l).map(r => [r.l, Math.max(3, Math.sqrt(r.v / top) * 46), r.n]);
+  draw();
+  const yr = census.years[i];
+  return `<div class="chips" id="cYears">${census.years.map((y, j) => `<button data-y="${j}" aria-pressed="${j === i}">${y}</button>`).join('')}<button id="cPlay">${cTimer ? '❚❚' : '▶'}</button></div>
+    ${census.notes[yr] ? `<p class="muted">${esc(census.notes[yr])}</p>` : ''}
+    <ul class="bars">${rows.map(r => `<li><button data-id="${r.id}"><b>${esc(r.n)}</b><i style="width:${(r.v || 0) / max * 100}%"></i><span>${r.v ? num(r.v) : 'not counted'}</span><small>${r.l && joined(r.l) ? 'Schedule since ' + joined(r.l) : ''}</small></button></li>`).join('')}</ul>
+    <p class="muted">Source: <a href="${esc(census.url)}" target="_blank" rel="noopener">${esc(census.title)} ↗</a></p>`;
+}
+function wireCensus() {
+  $('cYears').onclick = e => { const b = e.target.closest('[data-y]'); if (b) { stopCensus(); cYear = +b.dataset.y; $('census').innerHTML = censusBars(); wireCensus(); } };
+  $('cPlay').onclick = () => {
+    if (cTimer) return stopCensus();
+    cYear = 0; cTimer = setInterval(() => { if (view.name !== 'india' || cYear >= census.years.length - 1) return stopCensus(); cYear++; $('census').innerHTML = censusBars(); wireCensus(); }, reduced ? 2000 : 1300);
+    $('census').innerHTML = censusBars(); wireCensus();
+  };
+}
+function stopCensus() { clearInterval(cTimer); cTimer = null; if ($('cPlay')) $('cPlay').textContent = '▶'; }
+function indiaMap(extra = {}) { tour = null; pins = []; stop(); state = { ...F0(), country: 'IN', ...extra }; setYear(9999, false); apply({ fit: true }); }
+async function renderIndia(push = true) {
+  census ||= await get('data/census.json').catch(() => null);
+  const ind = langs.filter(inIndia), by = d3.rollup(ind, v => v.length, l => l.s);
+  const endangered = ind.filter(l => l.s >= 2 && l.s <= 5);
+  const states = d3.sort(d3.rollup(endangered.filter(l => l.st), v => v.length, l => l.st), ([, n]) => -n).slice(0, 8);
+  const tours = stories.filter(x => x.india || x.id === 'kannada' || x.id === 'andaman');
+  show('india', 'ಭಾರತ · India', `
+    <p>${esc(num(ind.length))} languages on this map are spoken in India, in four big families and a few isolates.</p>
+    ${census ? `<ul class="facts">${census.facts.map(f => `<li>${esc(f.t)} <a href="${esc(f.src[1])}" target="_blank" rel="noopener" title="${esc(f.src[0])}">↗</a></li>`).join('')}</ul>` : ''}
+    <div class="row"><button class="pill solid" id="iMap">ಭಾರತದ ನಕ್ಷೆ · Show India</button><button class="pill" id="iFam">ಕುಟುಂಬವಾರು · By family</button><button class="pill" id="iScript">ಲಿಪಿವಾರು · By script</button></div>
+    <div class="sec"><h3>ಕಥೆಗಳು · Stories of India</h3>
+      ${tours.map(x => `<button class="pill" data-story="${esc(x.id)}" style="margin:4px 0;width:100%;justify-content:flex-start">${esc(x.title)} · ${x.steps.length}</button>`).join('')}</div>
+    <div class="sec"><h3>ಜನಗಣತಿ · Census through time</h3>
+      <p class="muted">Mother-tongue speakers of the 22 scheduled languages at each Census. The circles on the map grow and shrink with them.</p>
+      <div id="census">${census ? censusBars() : '<p class="muted">Census data could not be loaded.</p>'}</div></div>
+    <div class="sec"><h3>ಅಪಾಯದಲ್ಲಿರುವ ಭಾರತ · Endangered India</h3>
+      <div class="counts">${[1, 2, 3, 4, 5, 6, 0].filter(s => by.get(s)).map(s => `<span style="--c:${STATUS[s].c}">${num(by.get(s))} ${STATUS[s].en}</span>`).join('')}</div>
+      <p>${num(endangered.length)} languages of India are threatened or worse, and ${num(by.get(6) || 0)} have fallen silent. Most are tribal languages of the Northeast, the central hills and the Andaman Islands.</p>
+      <ul class="bars">${states.map(([st, n]) => `<li><button data-st="${esc(st)}"><b>${esc(st)}</b><i style="width:${n / states[0][1] * 100}%"></i><span>${n}</span></button></li>`).join('')}</ul>
+      <div class="row"><button class="pill solid" id="iEnd">ಅಪಾಯದಲ್ಲಿರುವ ಭಾಷೆಗಳು · Show them</button><button class="pill" id="iGone">ಅಳಿದ ಭಾಷೆಗಳು · Fallen silent</button></div>
+      <p class="muted">Status: Glottolog's endangerment status, combining UNESCO, Ethnologue and ElCat.</p></div>
+    <div class="sec"><h3>ಲಿಪಿಗಳು · Scripts from Brahmi</h3>
+      <ul class="stree">${tree(BRAHMI)}</ul>
+      <p class="muted">Not from Brahmi: Perso-Arabic (Urdu, Kashmiri, Sindhi), Ol Chiki (Santali, 1925), Latin (English). Source: <a href="https://en.wikipedia.org/wiki/Brahmic_scripts" target="_blank" rel="noopener">Brahmic scripts, Wikipedia ↗</a></p>
+      <button class="pill solid" data-story="brahmi">▶ ಶಾಸನಗಳ ಪಯಣ · Tour the inscriptions</button></div>`, { push });
+  if (census) wireCensus();
+  $('iMap').onclick = () => { colourBy = 'status'; indiaMap(); };
+  $('iFam').onclick = () => { colourBy = 'family'; indiaMap(); };
+  $('iScript').onclick = () => { colourBy = 'script'; indiaMap(); };
+  $('iEnd').onclick = () => { indiaMap({ status: new Set([2, 3, 4, 5]) }); open('list'); };
+  $('iGone').onclick = () => { indiaMap({ status: new Set([6]) }); open('list'); };
+  $('pbody').querySelectorAll('[data-st]').forEach(b => b.onclick = () => { indiaMap({ status: new Set([2, 3, 4, 5]), state: b.dataset.st }); open('list'); });
+  $('pbody').querySelectorAll('[data-story]').forEach(b => b.onclick = () => startTour(b.dataset.story));
+  if (push) { colourBy = 'status'; indiaMap(); }
 }
 
 /* findings, by week, with RSS */
@@ -611,11 +741,6 @@ async function main() {
   } catch (e) { $('ptitle').textContent = 'Could not load the map data'; $('pbody').textContent = e.message; return; }
   const fam = d3.rollup(langs, v => v.length, l => l.cl[0] || '');
   data.top = [...fam].filter(([k]) => k).sort((a, b) => b[1] - a[1]).map(([k]) => k);
-  const fi = new Map(data.top.slice(0, FAMILY_COLOURS.length).map((f, i) => [f, FAMILY_COLOURS[i]]));
-  famColour = l => fi.get(l.cl[0]) || (l.cl.length ? '#b9b4c4' : '#3d3550');
-  data.topScripts = [...d3.rollup(langs.filter(l => l.w), v => v.length, l => l.w[0])].sort((a, b) => b[1] - a[1]).slice(0, FAMILY_COLOURS.length).map(([s]) => s);
-  const si = new Map(data.topScripts.map((s, i) => [s, FAMILY_COLOURS[i]]));
-  scriptColour = l => si.get(l.w?.[0]) || '#b9b4c4';
   data.scripts ||= {};
   for (const l of langs) { l.on = true; byName.set(l.n.toLowerCase(), l); byId.set(l.id, l); }
   $('names').innerHTML = langs.map(l => `<option value="${esc(l.n)}">`).join('');

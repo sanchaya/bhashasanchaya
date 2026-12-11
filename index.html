@@ -29,8 +29,8 @@
 <meta name="theme-color" content="#6a3aa0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Kannada:wght@600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Kannada:wght@600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Telugu:wght@400;600&family=Noto+Sans+Malayalam:wght@400;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=7">
 <script data-cfasync="false">try { const t = localStorage.getItem('bs-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
 <body>
@@ -38,11 +38,13 @@
   <a class="brand" href="./" aria-label="ಭಾಷಾ ಸಂಚಯ home"><img src="img/sanchaya-logo.png" alt="" class="brand-logo"></a>
   <h1>ಭಾಷಾ ಸಂಚಯ<small>Languages of the world, living and lost</small></h1>
   <nav class="views" aria-label="Sections">
+    <button data-view="india">ಭಾರತ<span>India</span></button>
     <button data-view="origins">ಮೂಲ<span>Origins</span></button>
     <button data-view="stories">ಕಥೆಗಳು<span>Stories</span></button>
     <button data-view="news">ಹೊಸತು<span>Findings</span></button>
     <button data-view="about">ಆಧಾರ<span>Sources</span></button>
     <button id="install" hidden>ಸ್ಥಾಪಿಸಿ<span>Install</span></button>
+    <button data-view="langs">ಭಾಷೆ<span>Language</span></button>
     <button id="theme">ಬಣ್ಣ<span>Themes</span></button>
   </nav>
 </header>
@@ -84,7 +86,7 @@
 
 <template id="about">
   <div class="prose">
-    <p class="credit">ಪರಿಕಲ್ಪನೆ ಮತ್ತು ಅಭಿವೃದ್ಧಿ: <a href="https://omshivaprakash.github.io" target="_blank" rel="noopener">ಓಂಶಿವಪ್ರಕಾಶ್</a> · Conceived and developed by <a href="https://omshivaprakash.github.io" target="_blank" rel="noopener">Omshivaprakash</a></p>
+    <p class="credit" translate="no">ಪರಿಕಲ್ಪನೆ ಮತ್ತು ಅಭಿವೃದ್ಧಿ: <a href="https://omshivaprakash.github.io" target="_blank" rel="noopener">ಓಂಶಿವಪ್ರಕಾಶ್</a> · Conceived and developed by <a href="https://omshivaprakash.github.io" target="_blank" rel="noopener">Omshivaprakash</a></p>
     <p><b>Languages, places, families and status</b> come from <a href="https://glottolog.org" target="_blank" rel="noopener">Glottolog</a> (<span data-k="version"></span>, CC BY 4.0). Each point is Glottolog's location for the language: where it is or was spoken, not a boundary. Countries are Glottolog's list; the state or province is the one the point falls in (Natural Earth boundaries).</p>
     <p><b>Line of descent.</b> "Origin" here is genealogy: the chain of families and branches Glottolog places a language in. Homeland theories are debated, so they are not drawn as facts.</p>
     <p><b>Living or lost</b> is Glottolog's Agglomerated Endangerment Status (UNESCO, Ethnologue and ElCat combined). "Extinct" includes dormant languages. Each status links to the reference it rests on.</p>
@@ -101,6 +103,6 @@
 <script data-cfasync="false" src="vendor/d3.min.js"></script>
 <script data-cfasync="false" src="vendor/topojson-client.min.js"></script>
 <!-- data-cfasync: keep Cloudflare Rocket Loader from delaying these; app.js needs d3 and topojson loaded first -->
-<script data-cfasync="false" src="app.js?v=7" type="module"></script>
+<script data-cfasync="false" src="app.js?v=8" type="module"></script>
 </body>
 </html>

@@ -1,0 +1,267 @@
+{
+"title": "Census of India 2011, Paper 1 of 2018: Language (Table C-16), Statement 5: Comparative speakers' strength of scheduled languages, 1971–2011. Office of the Registrar General, India.",
+"url": "https://cdn.downtoearth.org.in/library/0.58521300_1530794876_census-of-india-2011.pdf",
+"years": [
+1971,
+1981,
+1991,
+2001,
+2011
+],
+"notes": {
+"1981": "No census in Assam in 1981, so Assamese, Bodo and Tamil totals were not published for that year.",
+"1991": "No census in Jammu and Kashmir in 1991, so Kashmiri and Dogri totals were not published for that year."
+},
+"facts": [
+{
+"t": "19,569 raw mother-tongue names were returned in the 2011 Census. After scrutiny they were rationalised into 1,369 mother tongues.",
+"src": [
+"Languages of India, Wikipedia",
+"https://en.wikipedia.org/wiki/Languages_of_India"
+]
+},
+{
+"t": "Those mother tongues were grouped into 121 languages: 22 in the Eighth Schedule and 99 others.",
+"src": [
+"Languages of India, Wikipedia",
+"https://en.wikipedia.org/wiki/Languages_of_India"
+]
+},
+{
+"t": "In 1961 the Census counted 1,652 mother tongues.",
+"src": [
+"Languages of India, Wikipedia",
+"https://en.wikipedia.org/wiki/Languages_of_India"
+]
+},
+{
+"t": "By family, in 2011: Indo-European (mostly Indo-Aryan) 78.07%, Dravidian 19.64%, Austroasiatic 1.11%, Sino-Tibetan 1.01% of the population.",
+"src": [
+"Languages of India, Wikipedia",
+"https://en.wikipedia.org/wiki/Languages_of_India"
+]
+}
+],
+"langs": {
+"hind1269": {
+"n": "Hindi",
+"v": [
+202767971,
+257749009,
+329518087,
+422048642,
+528347193
+]
+},
+"beng1280": {
+"n": "Bengali",
+"v": [
+44792312,
+51298319,
+69595738,
+83369769,
+97237669
+]
+},
+"mara1378": {
+"n": "Marathi",
+"v": [
+41765190,
+49452922,
+62481681,
+71936894,
+83026680
+]
+},
+"telu1262": {
+"n": "Telugu",
+"v": [
+44756923,
+50624611,
+66017615,
+74002856,
+81127740
+]
+},
+"tami1289": {
+"n": "Tamil",
+"v": [
+37690106,
+null,
+53006368,
+60793814,
+69026881
+]
+},
+"guja1252": {
+"n": "Gujarati",
+"v": [
+25865012,
+33063267,
+40673814,
+46091617,
+55492554
+]
+},
+"urdu1245": {
+"n": "Urdu",
+"v": [
+28620895,
+34941435,
+43406932,
+51536111,
+50772631
+]
+},
+"nucl1305": {
+"n": "Kannada",
+"v": [
+21710649,
+25697146,
+32753676,
+37924011,
+43706512
+]
+},
+"oriy1255": {
+"n": "Odia",
+"v": [
+19863198,
+23021528,
+28061313,
+33017446,
+37521324
+]
+},
+"mala1464": {
+"n": "Malayalam",
+"v": [
+21938760,
+25700705,
+30377176,
+33066392,
+34838819
+]
+},
+"panj1256": {
+"n": "Punjabi",
+"v": [
+14108443,
+19611199,
+23378744,
+29102477,
+33124726
+]
+},
+"assa1263": {
+"n": "Assamese",
+"v": [
+8959558,
+null,
+13079696,
+13168484,
+15311351
+]
+},
+"mait1250": {
+"n": "Maithili",
+"v": [
+6130026,
+7522265,
+7766921,
+12179122,
+13583464
+]
+},
+"sant1410": {
+"n": "Santali",
+"v": [
+3786899,
+4332511,
+5216325,
+6469600,
+7368192
+]
+},
+"kash1277": {
+"n": "Kashmiri",
+"v": [
+2495487,
+3176975,
+null,
+5527698,
+6797587
+]
+},
+"nepa1254": {
+"n": "Nepali",
+"v": [
+1419835,
+1360636,
+2076645,
+2871749,
+2926168
+]
+},
+"sind1272": {
+"n": "Sindhi",
+"v": [
+1676875,
+2044389,
+2122848,
+2535485,
+2772264
+]
+},
+"dogr1250": {
+"n": "Dogri",
+"v": [
+1299143,
+1530616,
+null,
+2282589,
+2596767
+]
+},
+"goan1235": {
+"n": "Konkani",
+"v": [
+1508432,
+1570108,
+1760607,
+2489015,
+2256502
+]
+},
+"mani1292": {
+"n": "Manipuri",
+"v": [
+791714,
+901407,
+1270216,
+1466705,
+1761079
+]
+},
+"bodo1269": {
+"n": "Bodo",
+"v": [
+556576,
+null,
+1221881,
+1350478,
+1482929
+]
+},
+"sans1269": {
+"n": "Sanskrit",
+"v": [
+2212,
+6106,
+49736,
+14135,
+24821
+]
+}
+}
+}

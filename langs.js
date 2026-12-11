@@ -60,7 +60,7 @@ export const MACRO = {
 
 const STATUS_WORDS = [
   [['nearly extinct', 'critically endangered', 'ಬಹುತೇಕ ಅಳಿದ'], [5]],
-  [['extinct', 'dead', 'lost', 'dormant', 'gone', 'ಅಳಿದ', 'ಅಳಿದುಹೋದ'], [6]],
+  [['extinct', 'dead', 'lost', 'dormant', 'gone', 'ಅಳಿದ', 'ಅಳಿದುಹೋದ', 'ಸುಪ್ತ'], [6]],
   [['endangered', 'dying', 'at risk', 'ಅಪಾಯ', 'ಅಳಿವಿನಂಚಿನ'], [2, 3, 4, 5]],
   [['moribund', 'severely endangered'], [4]],
   [['shifting'], [3]],

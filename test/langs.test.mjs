@@ -100,3 +100,16 @@ console.log('ok');
   assert.ok(Object.keys(data.gp).length > 1000, 'branch points');
   console.log('ok stages, migrations');
 }
+{
+  const data = JSON.parse(readFileSync(new URL('../languages.json', import.meta.url)));
+  const ids = new Set(data.langs.map(l => l.id));
+  const india = JSON.parse(readFileSync(new URL('../data/india.json', import.meta.url)));
+  for (const [id, recs] of Object.entries(india)) {
+    assert.ok(ids.has(id), `india: ${id} is mapped`);
+    for (const x of recs) assert.ok(x.t && x.src[1].startsWith('https://'), `india: ${id} cited`);
+  }
+  assert.equal(Object.values(india).flat().filter(x => x.k === 'constitution').length, 22, 'all 22 Eighth Schedule languages');
+  const kn = data.langs.find(l => l.id === 'nucl1305');
+  assert.ok(kn.in.some(x => x.k === 'classical') && kn.of.some(([c]) => c === 'IN'));
+  console.log('ok official records');
+}

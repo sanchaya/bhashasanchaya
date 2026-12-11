@@ -371,6 +371,7 @@ function card(l, push = true) {
       ${l.ly ? `<p class="muted">Last recorded in use: ${l.ly < 0 ? -l.ly + ' BCE' : l.ly} (Glottolog)</p>` : ''}</div>
     <div class="sec"><h3>ಹಳೆಯ ದಾಖಲೆ · Oldest description</h3>
       ${l.y ? `<p><b>${l.y}</b>${x.r ? ' · ' + esc(x.r) : ''}</p>${x.rr ? `<p><a href="${glottologRef(x.rr)}" target="_blank" rel="noopener">Reference in Glottolog ↗</a></p>` : ''}` : '<p class="muted">Glottolog lists no grammar, dictionary or text yet.</p>'}</div>
+    ${recordsHtml(l)}
     <div class="sec"><h3>ಲಿಪಿ · Script</h3><p>${l.w?.length ? l.w.map(c => esc(data.scripts[c]?.[0] || c) + (data.scripts[c]?.[1] ? ' · ' + esc(data.scripts[c][1]) : '')).join(', ') : '<span class="muted">No script recorded: many languages are mainly spoken.</span>'}</p></div>
     <div class="sec"><h3>ಕೇಳಿ · Hear it</h3>
       ${l.au?.length ? `<div class="hear">${l.au.map(f => `<figure><audio controls preload="none" src="${esc(commonsFile(f))}"></audio><figcaption>${esc(audioLabel(f))} · <a href="${esc(commonsPage(f))}" target="_blank" rel="noopener">Commons ↗</a></figcaption></figure>`).join('')}</div>`
@@ -411,6 +412,27 @@ function card(l, push = true) {
   };
   if (l.wp) fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(l.wp)}`).then(r => r.ok ? r.json() : null)
     .then(w => { if (w?.extract && sel === l && $('wiki')) $('wiki').textContent = w.extract + ' (Wikipedia, CC BY-SA)'; }).catch(() => {});
+}
+
+// Official status (CLDR by country; curated and cited for India) and finders for official records and books.
+const OFFICIAL = { official: 'official language', de_facto_official: 'official in practice', official_regional: 'official in a region' };
+const IN_KIND = { constitution: 'ಸಂವಿಧಾನ · Constitution', classical: 'ಅಭಿಜಾತ · Classical', union: 'ಒಕ್ಕೂಟ · Union', state: 'ರಾಜ್ಯ · State', debate: 'ಸಂವಿಧಾನ ಸಭೆ · Constituent Assembly' };
+const ia = q => `https://archive.org/search?query=${encodeURIComponent(q)}&and%5B%5D=${encodeURIComponent('mediatype:"texts"')}`;
+function recordsHtml(l) {
+  const n = l.n.replace(/ \(.*\)$/, '');
+  const inIndia = (l.c || '').split(';').includes('IN');
+  const finders = [
+    ['Gazette notifications', ia(`"gazette" AND "${n}"`)],
+    ...(inIndia ? [['Constituent Assembly Debates', ia(`"Constituent Assembly" debates "${n}"`)], ['Census of India', ia(`"Census of India" "${n}"`)], ['Linguistic Survey of India', ia(`"Linguistic Survey of India" "${n}"`)]] : []),
+    ['Census and official reports', ia(`(census OR report OR commission) "${n} language"`)],
+    ['Books about it (Open Library)', `https://openlibrary.org/search?q=${encodeURIComponent(`subject:"${n} language"`)}`],
+    ['Grammars and dictionaries (Glottolog)', `https://glottolog.org/resource/languoid/id/${l.id}#refs`],
+  ];
+  return `<div class="sec"><h3>ದಾಖಲೆಗಳು · Official status and records</h3>
+    ${l.of?.length ? `<p>${l.of.map(([c, st]) => `${esc(countryName(c))}: ${OFFICIAL[st] || esc(st)}`).join(' · ')} <span class="muted">(Unicode CLDR)</span></p>` : '<p class="muted">Not an official language of any country in Unicode CLDR.</p>'}
+    ${l.in?.length ? `<ul class="news">${l.in.map(x => `<li><b>${IN_KIND[x.k] || ''}</b> · ${esc(x.t)} <a href="${esc(x.src[1])}" target="_blank" rel="noopener">${esc(x.src[0])} ↗</a></li>`).join('')}</ul>` : ''}
+    <p class="muted">Find official records and books (searches of public archives):</p>
+    <div class="row">${finders.map(([t, u]) => `<a class="pill" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('')}</div></div>`;
 }
 
 function stageHtml(l) {

@@ -1,7 +1,7 @@
 // Makes the site installable and lets the page shell open offline.
 // Network first, so a new deploy shows up on the next load; the cache is only a fallback.
-const CACHE = 'bhashasanchaya-v6';
-const SHELL = ['./', 'index.html', 'style.css?v=6', 'app.js?v=6', 'langs.js', 'languages.json', 'stories.json', 'migrations.json', 'stages.json', 'world.json', 'img/sanchaya-logo.png', 'vendor/d3.min.js', 'vendor/topojson-client.min.js'];
+const CACHE = 'bhashasanchaya-v7';
+const SHELL = ['./', 'index.html', 'style.css?v=6', 'app.js?v=7', 'langs.js', 'languages.json', 'stories.json', 'migrations.json', 'stages.json', 'world.json', 'img/sanchaya-logo.png', 'vendor/d3.min.js', 'vendor/topojson-client.min.js'];
 
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => clients.claim())));

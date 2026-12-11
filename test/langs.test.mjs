@@ -139,3 +139,4 @@ console.log('ok');
   assert.equal(s.x, undefined);
   console.log('ok speakers');
 }
+{ const { translate } = await import('../i18n.js'); assert.equal(translate('ಭಾಷಾ ಸಂಚಯ', 'hi'), 'भाषा संचय'); assert.equal(translate('ಭಾಷಾ ಸಂಚಯ', 'en'), 'Bhasha Sanchaya'); console.log('ok brand'); }

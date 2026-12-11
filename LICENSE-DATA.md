@@ -1,0 +1,27 @@
+# Data licence · ದತ್ತಾಂಶ ಪರವಾನಗಿ
+
+Bhasha Sanchaya (ಭಾಷಾ ಸಂಚಯ) was conceived and developed by **Omshivaprakash**.
+
+The compiled data, stories and text in this repository (`languages.json`, `sources.json`,
+`changes.json`, `feed.xml`, `stages.json`, `stories.json`, `migrations.json`, `data/`)
+are licensed under the
+[Creative Commons Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0)](https://creativecommons.org/licenses/by-sa/4.0/).
+
+## Required credit
+
+Any copy, adaptation, publication or research that uses this work must credit:
+
+> Omshivaprakash. *Bhasha Sanchaya (ಭಾಷಾ ಸಂಚಯ): world language map.* ಸಂಚಯ (Sanchaya), 2026. https://bhasha.sanchaya.net
+
+and share adaptations under the same licence. `CITATION.cff` has the same citation in machine-readable form.
+
+## Upstream sources
+
+This work builds on sources that keep their own licences and must be credited as well:
+
+- Glottolog (CC BY 4.0): languages, families, endangerment, references
+- Wikidata (CC0): links, scripts, native names
+- Wikipedia (CC BY-SA): sources for stories and official records
+- Unicode CLDR (Unicode License): official status by country, script names
+- Natural Earth (public domain): state and province boundaries
+- Lingua Libre and Wikimedia Commons (per-file licences, mostly CC BY-SA): recordings

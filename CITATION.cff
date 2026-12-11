@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this work or its data, please cite it as below."
+title: "Bhasha Sanchaya (ಭಾಷಾ ಸಂಚಯ): world language map"
+authors:
+  - name: "Omshivaprakash"
+    alias: "omshivaprakash"
+    website: "https://github.com/omshivaprakash"
+publisher:
+  name: "ಸಂಚಯ (Sanchaya)"
+date-released: 2026-12-10
+url: "https://bhasha.sanchaya.net"
+repository-code: "https://github.com/sanchaya/bhashasanchaya"
+license: CC-BY-SA-4.0
+type: dataset
+keywords:
+  - languages
+  - linguistics
+  - India
+  - Kannada
+  - Glottolog

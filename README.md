@@ -18,4 +18,10 @@ Data: Glottolog (CC BY 4.0), Wikidata (CC0), Wikipedia (CC BY-SA). World outline
 
 ಪರಿಕಲ್ಪನೆ ಮತ್ತು ಅಭಿವೃದ್ಧಿ: ಓಂಶಿವಪ್ರಕಾಶ್ · Conceived and developed by [Omshivaprakash](https://github.com/omshivaprakash)
 
+## Licence and citation
+
+Data, stories and text: [CC BY-SA 4.0](LICENSE-DATA.md). Code: [MIT](LICENSE). Reuse must credit:
+
+> Omshivaprakash. *Bhasha Sanchaya (ಭಾಷಾ ಸಂಚಯ): world language map.* ಸಂಚಯ (Sanchaya), 2026. https://bhasha.sanchaya.net
+
 © [ಸಂಚಯ](https://sanchaya.org) ಮತ್ತು [ಸಂಚಿ ಫೌಂಡೇಶನ್](https://sanchifoundation.org)

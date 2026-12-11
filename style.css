@@ -170,3 +170,4 @@ a{color:var(--primary)}
 .theory h3{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:13.5px}
 .theory h3 i{width:22px;height:4px;border-radius:2px;background:var(--c);flex:none}
 .theory em{font-style:normal;color:var(--ink-soft);font-weight:500}
+.credit{font-weight:600}

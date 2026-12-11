@@ -1,5 +1,504 @@
 [
  {
+  "id": "constitution",
+  "india": 1,
+  "title": "ಸಂವಿಧಾನ ಮತ್ತು ಭಾಷೆ · Languages and the Constitution",
+  "steps": [
+   {
+    "at": "hind1269",
+    "k": 4,
+    "text": "On 14 September 1949 the Constituent Assembly adopted the Munshi–Ayyangar formula: Hindi in the Devanagari script would be the official language of the Union, with English continuing for fifteen years. The day is marked as Hindi Diwas.",
+    "kn": "1949ರ ಸೆಪ್ಟೆಂಬರ್ 14ರಂದು ಸಂವಿಧಾನ ರಚನಾ ಸಭೆ ಮುನ್ಷಿ–ಅಯ್ಯಂಗಾರ್ ಸೂತ್ರವನ್ನು ಅಂಗೀಕರಿಸಿತು: ದೇವನಾಗರಿ ಲಿಪಿಯ ಹಿಂದಿ ಒಕ್ಕೂಟದ ಅಧಿಕೃತ ಭಾಷೆ, ಇಂಗ್ಲಿಷ್ ಇನ್ನೂ ಹದಿನೈದು ವರ್ಷ ಮುಂದುವರಿಯುತ್ತದೆ. ಆ ದಿನವನ್ನು ಹಿಂದಿ ದಿವಸ ಎಂದು ಆಚರಿಸಲಾಗುತ್ತದೆ.",
+    "src": [
+     [
+      "Hindi Diwas, Wikipedia",
+      "https://en.wikipedia.org/wiki/Hindi_Diwas"
+     ],
+     [
+      "Constituent Assembly of India, Wikipedia",
+      "https://en.wikipedia.org/wiki/Constituent_Assembly_of_India"
+     ]
+    ],
+    "c": "IN"
+   },
+   {
+    "at": "telu1262",
+    "k": 6,
+    "text": "Potti Sriramulu fasted for a Telugu-speaking state and died on 15 December 1952. Andhra State was formed on 1 October 1953, the first state drawn on linguistic lines.",
+    "kn": "ತೆಲುಗು ಭಾಷಿಕರ ರಾಜ್ಯಕ್ಕಾಗಿ ಉಪವಾಸ ಕೈಗೊಂಡ ಪೊಟ್ಟಿ ಶ್ರೀರಾಮುಲು 1952ರ ಡಿಸೆಂಬರ್ 15ರಂದು ನಿಧನರಾದರು. 1953ರ ಅಕ್ಟೋಬರ್ 1ರಂದು ಆಂಧ್ರ ರಾಜ್ಯ ರಚನೆಯಾಯಿತು: ಭಾಷೆಯ ಆಧಾರದ ಮೇಲೆ ರೂಪುಗೊಂಡ ಮೊದಲ ರಾಜ್ಯ.",
+    "src": [
+     [
+      "Potti Sriramulu, Wikipedia",
+      "https://en.wikipedia.org/wiki/Potti_Sriramulu"
+     ],
+     [
+      "Andhra State, Wikipedia",
+      "https://en.wikipedia.org/wiki/Andhra_State"
+     ]
+    ],
+    "c": "IN"
+   },
+   {
+    "at": "nucl1305",
+    "k": 6,
+    "text": "The States Reorganisation Act, 1956 redrew India's states largely along language lines. On 1 November 1956 the Kannada-speaking regions were united as Mysore State, renamed Karnataka in 1973. The day is celebrated as Karnataka Rajyotsava.",
+    "kn": "1956ರ ರಾಜ್ಯಗಳ ಪುನರ್ವಿಂಗಡಣಾ ಕಾಯ್ದೆ ಭಾರತದ ರಾಜ್ಯಗಳನ್ನು ಬಹುಮಟ್ಟಿಗೆ ಭಾಷೆಯ ಆಧಾರದ ಮೇಲೆ ಮರುರೂಪಿಸಿತು. 1956ರ ನವೆಂಬರ್ 1ರಂದು ಕನ್ನಡ ಮಾತನಾಡುವ ಪ್ರದೇಶಗಳು ಮೈಸೂರು ರಾಜ್ಯವಾಗಿ ಒಂದಾದವು; 1973ರಲ್ಲಿ ಅದು ಕರ್ನಾಟಕ ಎಂದು ಮರುನಾಮಕರಣಗೊಂಡಿತು. ಆ ದಿನವನ್ನು ಕರ್ನಾಟಕ ರಾಜ್ಯೋತ್ಸವವಾಗಿ ಆಚರಿಸಲಾಗುತ್ತದೆ.",
+    "src": [
+     [
+      "States Reorganisation Act, 1956, Wikipedia",
+      "https://en.wikipedia.org/wiki/States_Reorganisation_Act,_1956"
+     ],
+     [
+      "Karnataka Rajyotsava, Wikipedia",
+      "https://en.wikipedia.org/wiki/Karnataka_Rajyotsava"
+     ]
+    ],
+    "c": "IN"
+   },
+   {
+    "at": "mara1378",
+    "k": 6,
+    "text": "After the Samyukta Maharashtra movement, the Bombay Reorganisation Act split Bombay State into Marathi-speaking Maharashtra and Gujarati-speaking Gujarat on 1 May 1960.",
+    "kn": "ಸಂಯುಕ್ತ ಮಹಾರಾಷ್ಟ್ರ ಚಳವಳಿಯ ನಂತರ, ಬಾಂಬೆ ಪುನರ್ವಿಂಗಡಣಾ ಕಾಯ್ದೆ 1960ರ ಮೇ 1ರಂದು ಬಾಂಬೆ ರಾಜ್ಯವನ್ನು ಮರಾಠಿ ಮಾತನಾಡುವ ಮಹಾರಾಷ್ಟ್ರ ಮತ್ತು ಗುಜರಾತಿ ಮಾತನಾಡುವ ಗುಜರಾತ್ ಎಂದು ವಿಭಜಿಸಿತು.",
+    "src": [
+     [
+      "Samyukta Maharashtra Movement, Wikipedia",
+      "https://en.wikipedia.org/wiki/Samyukta_Maharashtra_Movement"
+     ],
+     [
+      "Bombay Reorganisation Act, 1960, Wikipedia",
+      "https://en.wikipedia.org/wiki/Bombay_Reorganisation_Act,_1960"
+     ]
+    ],
+    "c": "IN"
+   },
+   {
+    "at": "tami1289",
+    "k": 6,
+    "text": "As the fifteen years ran out, protests against Hindi as the sole official language swept Madras State in 1965. The Official Languages Act of 1963, amended in 1967, kept English in use alongside Hindi indefinitely.",
+    "kn": "ಹದಿನೈದು ವರ್ಷದ ಗಡುವು ಮುಗಿಯುತ್ತಿದ್ದಂತೆ, ಹಿಂದಿಯೊಂದೇ ಅಧಿಕೃತ ಭಾಷೆಯಾಗುವುದರ ವಿರುದ್ಧ 1965ರಲ್ಲಿ ಮದ್ರಾಸ್ ರಾಜ್ಯದಾದ್ಯಂತ ಪ್ರತಿಭಟನೆಗಳು ಭುಗಿಲೆದ್ದವು. 1967ರಲ್ಲಿ ತಿದ್ದುಪಡಿಯಾದ 1963ರ ಅಧಿಕೃತ ಭಾಷೆಗಳ ಕಾಯ್ದೆ, ಹಿಂದಿಯ ಜೊತೆಗೆ ಇಂಗ್ಲಿಷ್ ಬಳಕೆಯನ್ನು ಅನಿರ್ದಿಷ್ಟ ಕಾಲ ಮುಂದುವರಿಸಿತು.",
+    "src": [
+     [
+      "Anti-Hindi agitations of Tamil Nadu, Wikipedia",
+      "https://en.wikipedia.org/wiki/Anti-Hindi_agitations_of_Tamil_Nadu"
+     ],
+     [
+      "Official Languages Act, 1963, Wikipedia",
+      "https://en.wikipedia.org/wiki/Official_Languages_Act,_1963"
+     ]
+    ],
+    "c": "IN"
+   },
+   {
+    "at": "panj1256",
+    "k": 6,
+    "text": "The Punjabi Suba movement led to the Punjab Reorganisation Act, 1966: a Punjabi-majority Punjab, with Hindi-majority Haryana carved out as a new state.",
+    "kn": "ಪಂಜಾಬಿ ಸುಬಾ ಚಳವಳಿಯ ಫಲವಾಗಿ 1966ರ ಪಂಜಾಬ್ ಪುನರ್ವಿಂಗಡಣಾ ಕಾಯ್ದೆ ಬಂದಿತು: ಪಂಜಾಬಿ ಬಹುಸಂಖ್ಯಾತ ಪಂಜಾಬ್, ಮತ್ತು ಹಿಂದಿ ಬಹುಸಂಖ್ಯಾತ ಹರಿಯಾಣ ಹೊಸ ರಾಜ್ಯವಾಗಿ.",
+    "src": [
+     [
+      "Punjabi Suba movement, Wikipedia",
+      "https://en.wikipedia.org/wiki/Punjabi_Suba_movement"
+     ]
+    ],
+    "c": "IN"
+   },
+   {
+    "at": "nucl1305",
+    "k": 6,
+    "text": "In 1982 the Gokak agitation, led by writers and joined by the actor Rajkumar, won Kannada its place as the first language in Karnataka's schools.",
+    "kn": "1982ರಲ್ಲಿ ಸಾಹಿತಿಗಳ ನೇತೃತ್ವದಲ್ಲಿ ನಡೆದು, ನಟ ಡಾ. ರಾಜ್‌ಕುಮಾರ್ ಅವರೂ ಸೇರಿಕೊಂಡ ಗೋಕಾಕ್ ಚಳವಳಿ, ಕರ್ನಾಟಕದ ಶಾಲೆಗಳಲ್ಲಿ ಕನ್ನಡಕ್ಕೆ ಪ್ರಥಮ ಭಾಷೆಯ ಸ್ಥಾನ ದೊರಕಿಸಿತು.",
+    "src": [
+     [
+      "Gokak agitation, Wikipedia",
+      "https://en.wikipedia.org/wiki/Gokak_agitation"
+     ]
+    ],
+    "c": "IN"
+   },
+   {
+    "at": "sind1272",
+    "k": 5,
+    "text": "The Eighth Schedule began with 14 languages in 1950. The 21st Amendment added Sindhi in 1967, a language with no state of its own in India.",
+    "kn": "1950ರಲ್ಲಿ ಎಂಟನೇ ಅನುಸೂಚಿಯಲ್ಲಿ 14 ಭಾಷೆಗಳಿದ್ದವು. 1967ರ 21ನೇ ತಿದ್ದುಪಡಿ ಸಿಂಧಿಯನ್ನು ಸೇರಿಸಿತು; ಭಾರತದಲ್ಲಿ ಸಿಂಧಿಗೆ ತನ್ನದೇ ಆದ ರಾಜ್ಯವಿಲ್ಲ.",
+    "src": [
+     [
+      "Eighth Schedule to the Constitution of India, Wikipedia",
+      "https://en.wikipedia.org/wiki/Eighth_Schedule_to_the_Constitution_of_India"
+     ]
+    ]
+   },
+   {
+    "at": "goan1235",
+    "k": 7,
+    "text": "The 71st Amendment of 1992 added Konkani, Manipuri and Nepali. Goa had already made Konkani its official language in 1987, after the Konkani agitation.",
+    "kn": "1992ರ 71ನೇ ತಿದ್ದುಪಡಿ ಕೊಂಕಣಿ, ಮಣಿಪುರಿ ಮತ್ತು ನೇಪಾಳಿಯನ್ನು ಸೇರಿಸಿತು. ಕೊಂಕಣಿ ಚಳವಳಿಯ ನಂತರ 1987ರಲ್ಲೇ ಗೋವಾ ಕೊಂಕಣಿಯನ್ನು ತನ್ನ ಅಧಿಕೃತ ಭಾಷೆಯಾಗಿಸಿತ್ತು.",
+    "src": [
+     [
+      "Eighth Schedule to the Constitution of India, Wikipedia",
+      "https://en.wikipedia.org/wiki/Eighth_Schedule_to_the_Constitution_of_India"
+     ],
+     [
+      "Konkani language agitation, Wikipedia",
+      "https://en.wikipedia.org/wiki/Konkani_language_agitation"
+     ]
+    ],
+    "c": "IN"
+   },
+   {
+    "at": "sant1410",
+    "k": 6,
+    "text": "The 92nd Amendment of 2003 added Bodo, Dogri, Maithili and Santali, bringing the list to 22. Santali is written in Ol Chiki, a script Raghunath Murmu created in 1925.",
+    "kn": "2003ರ 92ನೇ ತಿದ್ದುಪಡಿ ಬೋಡೊ, ಡೋಗ್ರಿ, ಮೈಥಿಲಿ ಮತ್ತು ಸಂತಾಲಿಯನ್ನು ಸೇರಿಸಿ ಪಟ್ಟಿಯನ್ನು 22ಕ್ಕೆ ಏರಿಸಿತು. ಸಂತಾಲಿಯನ್ನು 1925ರಲ್ಲಿ ರಘುನಾಥ್ ಮುರ್ಮು ರೂಪಿಸಿದ ಓಲ್ ಚಿಕಿ ಲಿಪಿಯಲ್ಲಿ ಬರೆಯಲಾಗುತ್ತದೆ.",
+    "src": [
+     [
+      "Eighth Schedule to the Constitution of India, Wikipedia",
+      "https://en.wikipedia.org/wiki/Eighth_Schedule_to_the_Constitution_of_India"
+     ],
+     [
+      "Ol Chiki script, Wikipedia",
+      "https://en.wikipedia.org/wiki/Ol_Chiki_script"
+     ]
+    ],
+    "c": "IN"
+   },
+   {
+    "at": "tami1289",
+    "k": 5,
+    "text": "In 2004 Tamil became the first language the Government of India declared classical. Sanskrit, Kannada, Telugu, Malayalam and Odia followed, then in 2024 Marathi, Pali, Prakrit, Assamese and Bengali, making eleven.",
+    "kn": "2004ರಲ್ಲಿ ಭಾರತ ಸರ್ಕಾರ ಅಭಿಜಾತ ಭಾಷೆ ಎಂದು ಘೋಷಿಸಿದ ಮೊದಲ ಭಾಷೆ ತಮಿಳು. ನಂತರ ಸಂಸ್ಕೃತ, ಕನ್ನಡ, ತೆಲುಗು, ಮಲಯಾಳಂ ಮತ್ತು ಒಡಿಯಾ; 2024ರಲ್ಲಿ ಮರಾಠಿ, ಪಾಳಿ, ಪ್ರಾಕೃತ, ಅಸ್ಸಾಮಿ ಮತ್ತು ಬಂಗಾಳಿ. ಒಟ್ಟು ಹನ್ನೊಂದು.",
+    "src": [
+     [
+      "Classical languages of India, Wikipedia",
+      "https://en.wikipedia.org/wiki/Classical_languages_of_India"
+     ]
+    ],
+    "c": "IN"
+   }
+  ]
+ },
+ {
+  "id": "contact",
+  "india": 1,
+  "title": "ಭಾಷೆಗಳ ಸಂಗಮ · Where language families meet",
+  "steps": [
+   {
+    "at": "hind1269",
+    "k": 3,
+    "text": "Four big families share India: Indo-Aryan, Dravidian, Austroasiatic and Tibeto-Burman. Coloured by family, you can see where they meet. Centuries of contact made them alike in ways that have nothing to do with ancestry, which is why linguists call South Asia a linguistic area.",
+    "kn": "ಭಾರತದಲ್ಲಿ ನಾಲ್ಕು ದೊಡ್ಡ ಭಾಷಾ ಕುಟುಂಬಗಳಿವೆ: ಇಂಡೋ-ಆರ್ಯನ್, ದ್ರಾವಿಡ, ಆಸ್ಟ್ರೋಏಷಿಯಾಟಿಕ್ ಮತ್ತು ಟಿಬೆಟೋ-ಬರ್ಮನ್. ಕುಟುಂಬವಾರು ಬಣ್ಣದಲ್ಲಿ ಅವು ಎಲ್ಲಿ ಸಂಧಿಸುತ್ತವೆ ಎಂಬುದು ಕಾಣುತ್ತದೆ. ಶತಮಾನಗಳ ಒಡನಾಟ ಅವುಗಳನ್ನು ವಂಶಕ್ಕೆ ಸಂಬಂಧವಿಲ್ಲದ ರೀತಿಗಳಲ್ಲಿ ಒಂದೇ ತರಹ ಮಾಡಿದೆ; ಆದ್ದರಿಂದಲೇ ಭಾಷಾವಿಜ್ಞಾನಿಗಳು ದಕ್ಷಿಣ ಏಷ್ಯಾವನ್ನು ಒಂದು 'ಭಾಷಾ ವಲಯ' ಎನ್ನುತ್ತಾರೆ.",
+    "src": [
+     [
+      "Indian subcontinent linguistic area, Wikipedia",
+      "https://en.wikipedia.org/wiki/Indian_subcontinent_linguistic_area"
+     ]
+    ],
+    "c": "IN",
+    "col": "family"
+   },
+   {
+    "at": "nucl1305",
+    "k": 5,
+    "text": "Shared traits include retroflex sounds such as ṭ, ḍ and ṇ, the verb at the end of the sentence, and echo words that mean 'and the like': Kannada ಪುಸ್ತಕ-ಗಿಸ್ತಕ (books and such), Hindi chāy-vāy (tea and such).",
+    "kn": "ಹಂಚಿಕೊಂಡ ಲಕ್ಷಣಗಳು: ಟ, ಡ, ಣದಂತಹ ಮೂರ್ಧನ್ಯ ಧ್ವನಿಗಳು, ವಾಕ್ಯದ ಕೊನೆಯಲ್ಲಿ ಕ್ರಿಯಾಪದ, ಮತ್ತು 'ಇತ್ಯಾದಿ' ಎಂಬ ಅರ್ಥದ ಪ್ರತಿಧ್ವನಿ ಪದಗಳು: ಕನ್ನಡದ ಪುಸ್ತಕ-ಗಿಸ್ತಕ, ಹಿಂದಿಯ ಚಾಯ್-ವಾಯ್.",
+    "src": [
+     [
+      "Indian subcontinent linguistic area, Wikipedia",
+      "https://en.wikipedia.org/wiki/Indian_subcontinent_linguistic_area"
+     ],
+     [
+      "Echo reduplication, Wikipedia",
+      "https://en.wikipedia.org/wiki/Echo_reduplication"
+     ]
+    ],
+    "c": "IN",
+    "col": "family"
+   },
+   {
+    "at": "nucl1305",
+    "k": 6,
+    "text": "Words travel too. Kannada takes Sanskrit words as they are (tatsama, like ಆಕಾಶ ākāśa, sky) or reshaped (tadbhava, like ರಕ್ಕಸ from rākṣasa, demon).",
+    "kn": "ಪದಗಳೂ ಪಯಣಿಸುತ್ತವೆ. ಕನ್ನಡ ಸಂಸ್ಕೃತ ಪದಗಳನ್ನು ಇದ್ದಂತೆಯೇ (ತತ್ಸಮ, ಉದಾ: ಆಕಾಶ) ಅಥವಾ ರೂಪ ಬದಲಿಸಿ (ತದ್ಭವ, ಉದಾ: ರಾಕ್ಷಸ → ರಕ್ಕಸ) ಸ್ವೀಕರಿಸುತ್ತದೆ.",
+    "src": [
+     [
+      "Tatsama, Wikipedia",
+      "https://en.wikipedia.org/wiki/Tatsama"
+     ],
+     [
+      "Tadbhava, Wikipedia",
+      "https://en.wikipedia.org/wiki/Tadbhava"
+     ]
+    ],
+    "c": "IN",
+    "col": "family"
+   },
+   {
+    "at": "brah1256",
+    "k": 5,
+    "text": "Brahui is a Dravidian language spoken in Balochistan, Pakistan, about 1,500 km from its nearest Dravidian relatives, surrounded by Balochi and other Iranian languages.",
+    "kn": "ಬ್ರಾಹುಯಿ ಪಾಕಿಸ್ತಾನದ ಬಲೂಚಿಸ್ತಾನದಲ್ಲಿ ಆಡುವ ದ್ರಾವಿಡ ಭಾಷೆ; ಹತ್ತಿರದ ದ್ರಾವಿಡ ಬಂಧುಗಳಿಂದ ಸುಮಾರು 1,500 ಕಿ.ಮೀ. ದೂರದಲ್ಲಿ, ಬಲೂಚಿ ಮತ್ತು ಇತರ ಇರಾನಿ ಭಾಷೆಗಳ ನಡುವೆ.",
+    "src": [
+     [
+      "Brahui language, Wikipedia",
+      "https://en.wikipedia.org/wiki/Brahui_language"
+     ]
+    ],
+    "col": "family"
+   },
+   {
+    "at": "kuru1301",
+    "k": 7,
+    "text": "Kurukh and Malto (Sauria Paharia) are northern Dravidian languages of Jharkhand and nearby states, spoken alongside Munda languages and Indo-Aryan Sadri.",
+    "kn": "ಕುರುಖ್ ಮತ್ತು ಮಾಲ್ಟೊ (ಸೌರಿಯಾ ಪಹಾರಿಯಾ) ಜಾರ್ಖಂಡ್ ಮತ್ತು ಸುತ್ತಲ ರಾಜ್ಯಗಳ ಉತ್ತರ ದ್ರಾವಿಡ ಭಾಷೆಗಳು; ಮುಂಡಾ ಭಾಷೆಗಳು ಮತ್ತು ಇಂಡೋ-ಆರ್ಯನ್ ಸಾದ್ರಿಯ ಜೊತೆಜೊತೆಗೆ ಬಳಕೆಯಲ್ಲಿವೆ.",
+    "src": [
+     [
+      "Kurukh language, Wikipedia",
+      "https://en.wikipedia.org/wiki/Kurukh_language"
+     ]
+    ],
+    "c": "IN",
+    "col": "family"
+   },
+   {
+    "at": "sant1410",
+    "k": 6,
+    "text": "Santali and Mundari belong to the Munda branch of Austroasiatic, the family of Khmer and Vietnamese. In India they are spoken mostly on the eastern hills and plateaus.",
+    "kn": "ಸಂತಾಲಿ ಮತ್ತು ಮುಂಡಾರಿ, ಖ್ಮೇರ್ ಮತ್ತು ವಿಯೆಟ್ನಾಮೀಸ್ ಭಾಷೆಗಳ ಕುಟುಂಬವಾದ ಆಸ್ಟ್ರೋಏಷಿಯಾಟಿಕ್‌ನ ಮುಂಡಾ ಶಾಖೆಗೆ ಸೇರಿವೆ. ಭಾರತದಲ್ಲಿ ಇವು ಹೆಚ್ಚಾಗಿ ಪೂರ್ವದ ಬೆಟ್ಟ ಮತ್ತು ಪ್ರಸ್ಥಭೂಮಿಗಳಲ್ಲಿ ಬಳಕೆಯಲ್ಲಿವೆ.",
+    "src": [
+     [
+      "Munda languages, Wikipedia",
+      "https://en.wikipedia.org/wiki/Munda_languages"
+     ]
+    ],
+    "c": "IN",
+    "col": "family"
+   },
+   {
+    "at": "khas1269",
+    "k": 7,
+    "text": "Khasi in Meghalaya is Austroasiatic too, an island among Tibeto-Burman neighbours.",
+    "kn": "ಮೇಘಾಲಯದ ಖಾಸಿ ಕೂಡ ಆಸ್ಟ್ರೋಏಷಿಯಾಟಿಕ್; ಟಿಬೆಟೋ-ಬರ್ಮನ್ ನೆರೆಹೊರೆಯ ನಡುವೆ ಒಂದು ದ್ವೀಪದಂತೆ.",
+    "src": [
+     [
+      "Khasi language, Wikipedia",
+      "https://en.wikipedia.org/wiki/Khasi_language"
+     ]
+    ],
+    "c": "IN",
+    "col": "family"
+   },
+   {
+    "at": "naga1394",
+    "k": 7,
+    "text": "In Nagaland, home to dozens of Tibeto-Burman languages, people from different communities talk to each other in Nagamese, a creole based on Assamese.",
+    "kn": "ಹತ್ತಾರು ಟಿಬೆಟೋ-ಬರ್ಮನ್ ಭಾಷೆಗಳಿರುವ ನಾಗಾಲ್ಯಾಂಡ್‌ನಲ್ಲಿ, ಬೇರೆ ಬೇರೆ ಸಮುದಾಯಗಳ ಜನರು ಅಸ್ಸಾಮಿ ಆಧಾರಿತ ಕ್ರಿಯೋಲ್ ಆದ ನಾಗಾಮೀಸ್‌ನಲ್ಲಿ ಪರಸ್ಪರ ಮಾತನಾಡುತ್ತಾರೆ.",
+    "src": [
+     [
+      "Nagamese creole, Wikipedia",
+      "https://en.wikipedia.org/wiki/Nagamese_creole"
+     ]
+    ],
+    "c": "IN",
+    "col": "family"
+   }
+  ]
+ },
+ {
+  "id": "brahmi",
+  "india": 1,
+  "title": "ಬ್ರಾಹ್ಮಿಯಿಂದ · From Brahmi to today's scripts",
+  "steps": [
+   {
+    "k": 6,
+    "text": "Around 250 BCE Emperor Ashoka had edicts carved across his empire, most in Prakrit in the Brahmi script, like this rock at Girnar in Gujarat. Brahmi is the ancestor of almost every script of South and Southeast Asia.",
+    "kn": "ಸುಮಾರು ಕ್ರಿ.ಪೂ. 250ರಲ್ಲಿ ಸಾಮ್ರಾಟ ಅಶೋಕ ತನ್ನ ಸಾಮ್ರಾಜ್ಯದಾದ್ಯಂತ ಶಾಸನಗಳನ್ನು ಕೆತ್ತಿಸಿದ; ಬಹುತೇಕವು ಬ್ರಾಹ್ಮಿ ಲಿಪಿಯಲ್ಲಿ, ಪ್ರಾಕೃತದಲ್ಲಿವೆ, ಗುಜರಾತಿನ ಗಿರ್ನಾರ್ ಬಂಡೆಯಂತೆ. ದಕ್ಷಿಣ ಮತ್ತು ಆಗ್ನೇಯ ಏಷ್ಯಾದ ಬಹುತೇಕ ಎಲ್ಲ ಲಿಪಿಗಳ ಮೂಲ ಬ್ರಾಹ್ಮಿ.",
+    "src": [
+     [
+      "Edicts of Ashoka, Wikipedia",
+      "https://en.wikipedia.org/wiki/Edicts_of_Ashoka"
+     ],
+     [
+      "Brahmi script, Wikipedia",
+      "https://en.wikipedia.org/wiki/Brahmi_script"
+     ]
+    ],
+    "ll": [
+     70.5,
+     21.52,
+     "Girnar · c. 250 BCE"
+    ],
+    "c": "IN"
+   },
+   {
+    "k": 7,
+    "text": "Ashoka's edicts reach Karnataka too: Brahmagiri, Siddapura and Jatinga-Rameshwara in Chitradurga district carry his minor rock edicts.",
+    "kn": "ಅಶೋಕನ ಶಾಸನಗಳು ಕರ್ನಾಟಕಕ್ಕೂ ತಲುಪಿವೆ: ಚಿತ್ರದುರ್ಗ ಜಿಲ್ಲೆಯ ಬ್ರಹ್ಮಗಿರಿ, ಸಿದ್ದಾಪುರ ಮತ್ತು ಜಟಿಂಗ-ರಾಮೇಶ್ವರಗಳಲ್ಲಿ ಅವನ ಕಿರು ಬಂಡೆ ಶಾಸನಗಳಿವೆ.",
+    "src": [
+     [
+      "Minor Rock Edicts, Wikipedia",
+      "https://en.wikipedia.org/wiki/Minor_Rock_Edicts"
+     ]
+    ],
+    "ll": [
+     76.81,
+     14.82,
+     "Brahmagiri · c. 250 BCE"
+    ],
+    "c": "IN"
+   },
+   {
+    "at": "oldt1248",
+    "k": 7,
+    "text": "Tamil-Brahmi, an early form of Brahmi adapted to the sounds of Tamil, is found in cave inscriptions around Madurai such as Mangulam, usually dated to about the 2nd century BCE.",
+    "kn": "ತಮಿಳು ಧ್ವನಿಗಳಿಗೆ ಹೊಂದಿಸಿದ ಬ್ರಾಹ್ಮಿಯ ಆರಂಭಿಕ ರೂಪವಾದ ತಮಿಳು-ಬ್ರಾಹ್ಮಿ, ಮಧುರೈ ಸುತ್ತಲಿನ ಮಾಂಗುಳಂನಂತಹ ಗುಹಾ ಶಾಸನಗಳಲ್ಲಿ ಕಾಣಸಿಗುತ್ತದೆ; ಸಾಮಾನ್ಯವಾಗಿ ಸುಮಾರು ಕ್ರಿ.ಪೂ. 2ನೇ ಶತಮಾನದ್ದೆಂದು ಕಾಲನಿರ್ಣಯ.",
+    "src": [
+     [
+      "Tamil-Brahmi, Wikipedia",
+      "https://en.wikipedia.org/wiki/Tamil-Brahmi"
+     ]
+    ],
+    "ll": [
+     78.3,
+     10.05,
+     "Mangulam · c. 2nd c. BCE"
+    ],
+    "c": "IN"
+   },
+   {
+    "k": 7,
+    "text": "At Bhattiprolu in Andhra Pradesh, inscriptions on a Buddhist relic casket use a variant of Brahmi with its own way of writing vowels, dated to about the 3rd or 2nd century BCE.",
+    "kn": "ಆಂಧ್ರಪ್ರದೇಶದ ಭಟ್ಟಿಪ್ರೋಲುವಿನಲ್ಲಿ ಬೌದ್ಧ ಅವಶೇಷ ಪೆಟ್ಟಿಗೆಯ ಮೇಲಿನ ಶಾಸನಗಳು, ಸ್ವರಗಳನ್ನು ತನ್ನದೇ ರೀತಿಯಲ್ಲಿ ಬರೆಯುವ ಬ್ರಾಹ್ಮಿಯ ಒಂದು ರೂಪವನ್ನು ಬಳಸುತ್ತವೆ; ಸುಮಾರು ಕ್ರಿ.ಪೂ. 3ನೇ ಅಥವಾ 2ನೇ ಶತಮಾನದವು.",
+    "src": [
+     [
+      "Bhattiprolu script, Wikipedia",
+      "https://en.wikipedia.org/wiki/Bhattiprolu_script"
+     ]
+    ],
+    "ll": [
+     80.78,
+     16.1,
+     "Bhattiprolu · c. 200 BCE"
+    ],
+    "c": "IN"
+   },
+   {
+    "at": "nucl1305",
+    "k": 7,
+    "text": "The Talagunda pillar of the Kadamba king Shantivarma, from about 455 CE, is in Sanskrit, carved in a style of Brahmi from which the Kadamba script and later the Kannada and Telugu scripts grew.",
+    "kn": "ಕದಂಬ ದೊರೆ ಶಾಂತಿವರ್ಮನ ತಾಳಗುಂದ ಸ್ತಂಭ ಶಾಸನ (ಸುಮಾರು ಕ್ರಿ.ಶ. 455) ಸಂಸ್ಕೃತದಲ್ಲಿದೆ; ಅದನ್ನು ಕೆತ್ತಿರುವ ಬ್ರಾಹ್ಮಿ ಶೈಲಿಯಿಂದಲೇ ಕದಂಬ ಲಿಪಿ, ಮುಂದೆ ಕನ್ನಡ ಮತ್ತು ತೆಲುಗು ಲಿಪಿಗಳು ಬೆಳೆದವು.",
+    "src": [
+     [
+      "Talagunda, Wikipedia",
+      "https://en.wikipedia.org/wiki/Talagunda"
+     ],
+     [
+      "Kadamba script, Wikipedia",
+      "https://en.wikipedia.org/wiki/Kadamba_script"
+     ]
+    ],
+    "ll": [
+     75.25,
+     14.42,
+     "Talagunda · c. 455 CE"
+    ],
+    "c": "IN"
+   },
+   {
+    "at": "oldk1250",
+    "k": 8,
+    "text": "The Halmidi inscription, from about 450 CE, is the oldest known inscription in Kannada, written in the Kadamba form of the script.",
+    "kn": "ಸುಮಾರು ಕ್ರಿ.ಶ. 450ರ ಹಲ್ಮಿಡಿ ಶಾಸನ ಕನ್ನಡದ ಅತ್ಯಂತ ಹಳೆಯ ಶಾಸನ; ಲಿಪಿಯ ಕದಂಬ ರೂಪದಲ್ಲಿದೆ.",
+    "src": [
+     [
+      "Halmidi inscription, Wikipedia",
+      "https://en.wikipedia.org/wiki/Halmidi_inscription"
+     ]
+    ],
+    "ll": [
+     75.95,
+     13.08,
+     "Halmidi · c. 450 CE"
+    ],
+    "c": "IN"
+   },
+   {
+    "at": "oldt1249",
+    "k": 7,
+    "text": "The Kalamalla inscription in Kadapa district, from about 575 CE, is usually cited as the earliest inscription in Telugu.",
+    "kn": "ಕಡಪ ಜಿಲ್ಲೆಯ ಕಲಮಲ್ಲ ಶಾಸನವನ್ನು (ಸುಮಾರು ಕ್ರಿ.ಶ. 575) ಸಾಮಾನ್ಯವಾಗಿ ತೆಲುಗಿನ ಅತ್ಯಂತ ಹಳೆಯ ಶಾಸನವೆಂದು ಉಲ್ಲೇಖಿಸಲಾಗುತ್ತದೆ.",
+    "src": [
+     [
+      "Telugu language, Wikipedia",
+      "https://en.wikipedia.org/wiki/Telugu_language"
+     ]
+    ],
+    "ll": [
+     78.57,
+     14.82,
+     "Kalamalla · c. 575 CE"
+    ],
+    "c": "IN"
+   },
+   {
+    "at": "mala1464",
+    "k": 7,
+    "text": "The Vazhappally copper plate, from about 830 CE, is often called the oldest inscription in Malayalam. It is written in Vatteluttu; the modern Malayalam script grew from Grantha.",
+    "kn": "ಸುಮಾರು ಕ್ರಿ.ಶ. 830ರ ವಾಳಪ್ಪಳ್ಳಿ ತಾಮ್ರಪಟವನ್ನು ಮಲಯಾಳಂನ ಅತ್ಯಂತ ಹಳೆಯ ಶಾಸನವೆಂದು ಹೆಚ್ಚಾಗಿ ಹೇಳಲಾಗುತ್ತದೆ. ಅದು ವಟ್ಟೆಳುತ್ತು ಲಿಪಿಯಲ್ಲಿದೆ; ಇಂದಿನ ಮಲಯಾಳಂ ಲಿಪಿ ಗ್ರಂಥ ಲಿಪಿಯಿಂದ ಬೆಳೆಯಿತು.",
+    "src": [
+     [
+      "Vazhappally inscription, Wikipedia",
+      "https://en.wikipedia.org/wiki/Vazhappally_inscription"
+     ],
+     [
+      "Malayalam script, Wikipedia",
+      "https://en.wikipedia.org/wiki/Malayalam_script"
+     ]
+    ],
+    "ll": [
+     76.53,
+     9.45,
+     "Vazhappally · c. 830 CE"
+    ],
+    "c": "IN"
+   },
+   {
+    "at": "hind1269",
+    "k": 4,
+    "text": "In the north, Brahmi became the Gupta script, then Siddham and Nagari, which grew into Devanagari, now used for Hindi, Marathi, Sanskrit, Nepali and more. Eastern Nagari became the Bengali–Assamese script, and Odia took its own rounded form.",
+    "kn": "ಉತ್ತರದಲ್ಲಿ ಬ್ರಾಹ್ಮಿ ಗುಪ್ತ ಲಿಪಿಯಾಗಿ, ನಂತರ ಸಿದ್ಧಮ್ ಮತ್ತು ನಾಗರಿಯಾಗಿ, ದೇವನಾಗರಿಯಾಗಿ ಬೆಳೆಯಿತು; ಇಂದು ಹಿಂದಿ, ಮರಾಠಿ, ಸಂಸ್ಕೃತ, ನೇಪಾಳಿ ಮುಂತಾದವು ಅದನ್ನು ಬಳಸುತ್ತವೆ. ಪೂರ್ವ ನಾಗರಿ ಬಂಗಾಳಿ–ಅಸ್ಸಾಮಿ ಲಿಪಿಯಾಯಿತು, ಒಡಿಯಾ ತನ್ನದೇ ದುಂಡನೆಯ ರೂಪ ಪಡೆಯಿತು.",
+    "src": [
+     [
+      "Devanagari, Wikipedia",
+      "https://en.wikipedia.org/wiki/Devanagari"
+     ],
+     [
+      "Brahmic scripts, Wikipedia",
+      "https://en.wikipedia.org/wiki/Brahmic_scripts"
+     ]
+    ],
+    "c": "IN",
+    "col": "script"
+   },
+   {
+    "at": "urdu1245",
+    "k": 5,
+    "text": "Not every Indian script comes from Brahmi. Urdu, Kashmiri and Sindhi are written in the Perso-Arabic script, and Santali's Ol Chiki was invented in 1925.",
+    "kn": "ಭಾರತದ ಎಲ್ಲ ಲಿಪಿಗಳೂ ಬ್ರಾಹ್ಮಿಯಿಂದ ಬಂದವಲ್ಲ. ಉರ್ದು, ಕಾಶ್ಮೀರಿ ಮತ್ತು ಸಿಂಧಿಯನ್ನು ಪರ್ಷಿಯನ್-ಅರೇಬಿಕ್ ಲಿಪಿಯಲ್ಲಿ ಬರೆಯಲಾಗುತ್ತದೆ; ಸಂತಾಲಿಯ ಓಲ್ ಚಿಕಿ 1925ರಲ್ಲಿ ರೂಪುಗೊಂಡಿತು.",
+    "src": [
+     [
+      "Perso-Arabic script, Wikipedia",
+      "https://en.wikipedia.org/wiki/Perso-Arabic_script"
+     ],
+     [
+      "Ol Chiki script, Wikipedia",
+      "https://en.wikipedia.org/wiki/Ol_Chiki_script"
+     ]
+    ],
+    "c": "IN",
+    "col": "script"
+   }
+  ]
+ },
+ {
   "id": "kannada",
   "title": "ಕನ್ನಡದ ಪಯಣ · The journey of Kannada",
   "steps": [
@@ -13,7 +512,8 @@
       "Dravidian languages, Wikipedia",
       "https://en.wikipedia.org/wiki/Dravidian_languages"
      ]
-    ]
+    ],
+    "kn": "ಕನ್ನಡ ದ್ರಾವಿಡ ಭಾಷಾ ಕುಟುಂಬಕ್ಕೆ ಸೇರಿದೆ. ಇಲ್ಲಿ ಬೆಳಗಿರುವ ಪ್ರತಿಯೊಂದು ಚುಕ್ಕೆಯೂ ಗ್ಲಾಟೊಲಾಗ್ ನಕ್ಷೆಗೆ ಸೇರಿಸಿರುವ ಒಂದು ದ್ರಾವಿಡ ಭಾಷೆ, ಪಾಕಿಸ್ತಾನದ ಬ್ರಾಹುಯಿಯಿಂದ ನೀಲಗಿರಿಯವರೆಗೆ."
    },
    {
     "at": "oldk1250",
@@ -25,7 +525,8 @@
       "https://en.wikipedia.org/wiki/Halmidi_inscription"
      ]
     ],
-    "g": "drav1251"
+    "g": "drav1251",
+    "kn": "ಸಾಮಾನ್ಯವಾಗಿ ಸುಮಾರು ಕ್ರಿ.ಶ. 450ರದ್ದೆಂದು ಹೇಳಲಾಗುವ ಹಲ್ಮಿಡಿ ಶಾಸನವನ್ನು ಕನ್ನಡದ ಅತ್ಯಂತ ಹಳೆಯ ಶಾಸನವೆಂದು ಉಲ್ಲೇಖಿಸಲಾಗುತ್ತದೆ. ಅದರ ಭಾಷೆಯನ್ನು ಗ್ಲಾಟೊಲಾಗ್ ಹಳಗನ್ನಡ (Old Kannada) ಎನ್ನುತ್ತದೆ."
    },
    {
     "at": "oldk1250",
@@ -37,7 +538,8 @@
       "https://en.wikipedia.org/wiki/Kavirajamarga"
      ]
     ],
-    "g": "drav1251"
+    "g": "drav1251",
+    "kn": "ಸುಮಾರು ಕ್ರಿ.ಶ. 850ರಲ್ಲಿ ರಾಷ್ಟ್ರಕೂಟ ದೊರೆ ಒಂದನೇ ಅಮೋಘವರ್ಷನ ಆಸ್ಥಾನದಲ್ಲಿ ರಚಿತವಾದ ಕವಿರಾಜಮಾರ್ಗ, ಕನ್ನಡದಲ್ಲಿ ಉಳಿದುಬಂದಿರುವ ಅತ್ಯಂತ ಹಳೆಯ ಸಾಹಿತ್ಯ ಕೃತಿ: ಕಾವ್ಯಮೀಮಾಂಸೆಯ ಗ್ರಂಥ."
    },
    {
     "at": "nucl1305",
@@ -53,7 +555,8 @@
       "https://en.wikipedia.org/wiki/Ferdinand_Kittel"
      ]
     ],
-    "g": "drav1251"
+    "g": "drav1251",
+    "kn": "1604ರ ಭಟ್ಟಾಕಳಂಕನ ಕರ್ಣಾಟಕ ಶಬ್ದಾನುಶಾಸನ, ಗ್ಲಾಟೊಲಾಗ್ ಪಟ್ಟಿಮಾಡಿರುವ ಕನ್ನಡದ ಅತ್ಯಂತ ಹಳೆಯ ವ್ಯಾಕರಣ. ಫರ್ಡಿನಾಂಡ್ ಕಿಟ್ಟೆಲ್ ಅವರ ಕನ್ನಡ–ಇಂಗ್ಲಿಷ್ ನಿಘಂಟು 1894ರಲ್ಲಿ ಬಂದಿತು."
    },
    {
     "at": "nucl1305",
@@ -65,7 +568,8 @@
       "https://en.wikipedia.org/wiki/Classical_languages_of_India"
      ]
     ],
-    "g": "drav1251"
+    "g": "drav1251",
+    "kn": "2008ರಲ್ಲಿ ಭಾರತ ಸರ್ಕಾರ ಕನ್ನಡವನ್ನು ಅಭಿಜಾತ ಭಾಷೆ ಎಂದು ಘೋಷಿಸಿತು. ಇಂದು ಕನ್ನಡಕ್ಕೆ ಅಪಾಯವಿಲ್ಲ; ಆದರೆ ಈ ನಕ್ಷೆಯಲ್ಲಿರುವ ಅದರ ಬಹುತೇಕ ದ್ರಾವಿಡ ನೆರೆಭಾಷೆಗಳು ಚಿಕ್ಕವು, ಹಲವನ್ನು ಮಕ್ಕಳು ಮನೆಯಲ್ಲಿ ಕಲಿಯುತ್ತಿಲ್ಲ."
    }
   ]
  },
@@ -83,7 +587,8 @@
       "Great Andamanese languages, Wikipedia",
       "https://en.wikipedia.org/wiki/Great_Andamanese_languages"
      ]
-    ]
+    ],
+    "kn": "ಗ್ರೇಟ್ ಅಂಡಮಾನೀಸ್ ಭಾಷೆಗಳನ್ನು ಒಮ್ಮೆ ಗ್ರೇಟ್ ಅಂಡಮಾನ್ ದ್ವೀಪಗಳಾದ್ಯಂತ, ಪ್ರತಿ ಬುಡಕಟ್ಟಿಗೆ ಒಂದರಂತೆ, ಆಡಲಾಗುತ್ತಿತ್ತು. ಇಲ್ಲಿನ ಬಹುತೇಕ ಎಲ್ಲ ಚುಕ್ಕೆಗಳೂ ಈಗ ಉಂಗುರಗಳು: ಅಳಿದುಹೋದ ಭಾಷೆಗಳು."
    },
    {
     "at": "akab1248",
@@ -95,7 +600,8 @@
       "https://en.wikipedia.org/wiki/Boa_Sr"
      ]
     ],
-    "g": "grea1241"
+    "g": "grea1241",
+    "kn": "ಅಕಾ-ಬೋ ಭಾಷೆಯನ್ನು ನಿರರ್ಗಳವಾಗಿ ಮಾತನಾಡುತ್ತಿದ್ದ ಕೊನೆಯವರೆಂದು ನಂಬಲಾದ ಬೋವಾ ಸೀನಿಯರ್ 2010ರಲ್ಲಿ ನಿಧನರಾದರು."
    },
    {
     "at": "akaj1239",
@@ -107,7 +613,8 @@
       "https://en.wikipedia.org/wiki/Great_Andamanese_languages"
      ]
     ],
-    "g": "grea1241"
+    "g": "grea1241",
+    "kn": "ಜೆರು ಕಷ್ಟದಿಂದ ಉಳಿದಿದೆ: ಸ್ಟ್ರೈಟ್ ದ್ವೀಪದಲ್ಲಿ ಕೆಲವೇ ಜನರು ಆಡುವ 'ಪ್ರೆಸೆಂಟ್ ಗ್ರೇಟ್ ಅಂಡಮಾನೀಸ್' ಎಂಬ ಮಿಶ್ರ ರೂಪದೊಳಗೆ."
    },
    {
     "at": "jara1245",
@@ -118,7 +625,8 @@
       "Ongan languages, Wikipedia",
       "https://en.wikipedia.org/wiki/Ongan_languages"
      ]
-    ]
+    ],
+    "kn": "ಓಂಗನ್ ಭಾಷೆಗಳಾದ ಜರವಾ ಮತ್ತು ಓಂಗೆ, ಗ್ರೇಟ್ ಅಂಡಮಾನೀಸ್‌ಗೆ ಸಂಬಂಧಿಸಿಲ್ಲ. ಸಣ್ಣ ಸಮುದಾಯಗಳು ಇಂದಿಗೂ ಅವನ್ನು ಆಡುತ್ತವೆ."
    }
   ]
  },
@@ -135,7 +643,8 @@
       "Sumerian language, Wikipedia",
       "https://en.wikipedia.org/wiki/Sumerian_language"
      ]
-    ]
+    ],
+    "kn": "ಯಾವುದೇ ಸಂಬಂಧಿ ಭಾಷೆ ತಿಳಿದಿಲ್ಲದ ಸುಮೇರಿಯನ್, ಬರೆಯಲಾದ ಅತ್ಯಂತ ಮೊದಲ ಭಾಷೆಗಳಲ್ಲಿ ಒಂದು: ಕ್ರಿ.ಪೂ. ನಾಲ್ಕನೇ ಸಹಸ್ರಮಾನದ ಕೊನೆಯಿಂದ ದಕ್ಷಿಣ ಮೆಸೊಪೊಟೇಮಿಯಾದಲ್ಲಿ, ಕ್ಯೂನಿಫಾರ್ಮ್ ಲಿಪಿಯಲ್ಲಿ. ಜನರು ಅದನ್ನು ಆಡುವುದನ್ನು ನಿಲ್ಲಿಸಿದ ಬಹಳ ಕಾಲದ ನಂತರವೂ ಅದು ವಿದ್ಯೆ ಮತ್ತು ಆಚರಣೆಯ ಭಾಷೆಯಾಗಿ ಉಳಿಯಿತು."
    },
    {
     "at": "akka1240",
@@ -146,7 +655,8 @@
       "Akkadian language, Wikipedia",
       "https://en.wikipedia.org/wiki/Akkadian_language"
      ]
-    ]
+    ],
+    "kn": "ಅದೇ ಕ್ಯೂನಿಫಾರ್ಮ್ ಲಿಪಿಯಲ್ಲಿ ಬರೆಯಲಾದ ಸೆಮಿಟಿಕ್ ಭಾಷೆ ಅಕ್ಕಾಡಿಯನ್, ಸುಮೇರಿಯನ್‌ನ ಜಾಗದಲ್ಲಿ ಮೆಸೊಪೊಟೇಮಿಯಾದ ಆಡುಭಾಷೆಯಾಯಿತು."
    },
    {
     "at": "hitt1242",
@@ -157,7 +667,8 @@
       "Hittite language, Wikipedia",
       "https://en.wikipedia.org/wiki/Hittite_language"
      ]
-    ]
+    ],
+    "kn": "1915ರಲ್ಲಿ ಬೆಡ್ರಿಖ್ ಹ್ರೋಜ್ನಿ ಓದಿ ಬಿಡಿಸಿದ ಹಿಟ್ಟೈಟ್, ದಾಖಲಾದ ಅತ್ಯಂತ ಹಳೆಯ ಇಂಡೋ-ಯುರೋಪಿಯನ್ ಭಾಷೆಗಳಲ್ಲಿ ಒಂದು; ಸಂಸ್ಕೃತ ಮತ್ತು ಇಂಗ್ಲಿಷ್‌ನ ದೂರದ ಸಂಬಂಧಿ."
    },
    {
     "g": "egyp1245",
@@ -173,7 +684,8 @@
       "Coptic language, Wikipedia",
       "https://en.wikipedia.org/wiki/Coptic_language"
      ]
-    ]
+    ],
+    "kn": "ಈಜಿಪ್ಷಿಯನ್ ನಾಲ್ಕು ಸಾವಿರಕ್ಕೂ ಹೆಚ್ಚು ವರ್ಷ ಬರಹದಲ್ಲಿತ್ತು. ಅದರ ಕೊನೆಯ ಹಂತವಾದ ಕಾಪ್ಟಿಕ್ ಈಗ ಮನೆಮಾತಲ್ಲ, ಆದರೆ ಕಾಪ್ಟಿಕ್ ಚರ್ಚಿನ ಪೂಜಾವಿಧಿಯಲ್ಲಿ ಇಂದಿಗೂ ಬಳಕೆಯಲ್ಲಿದೆ."
    }
   ]
  },
@@ -190,7 +702,8 @@
       "Manx language, Wikipedia",
       "https://en.wikipedia.org/wiki/Manx_language"
      ]
-    ]
+    ],
+    "kn": "ಮ್ಯಾಂಕ್ಸ್ ಭಾಷೆಯ ಕೊನೆಯ ಮಾತೃಭಾಷಿಕರೆಂದು ನೆನಪಿಸಿಕೊಳ್ಳಲಾಗುವ ನೆಡ್ ಮ್ಯಾಡ್ರೆಲ್ 1974ರಲ್ಲಿ ನಿಧನರಾದರು. ಐಲ್ ಆಫ್ ಮ್ಯಾನ್‌ನಲ್ಲಿ ಮ್ಯಾಂಕ್ಸ್ ಅನ್ನು ಮತ್ತೆ ಕಲಿಸಲಾಗುತ್ತಿದೆ; ಆದ್ದರಿಂದಲೇ ಗ್ಲಾಟೊಲಾಗ್ ಅಳಿದ ಭಾಷೆಗಳನ್ನು ಸತ್ತವು ಎನ್ನದೆ ಸುಪ್ತ ಎಂದು ಪರಿಗಣಿಸುತ್ತದೆ."
    },
    {
     "at": "corn1251",
@@ -201,7 +714,8 @@
       "Cornish language, Wikipedia",
       "https://en.wikipedia.org/wiki/Cornish_language"
      ]
-    ]
+    ],
+    "kn": "ಹದಿನೆಂಟನೇ ಶತಮಾನದ ಕೊನೆಯ ಹೊತ್ತಿಗೆ ಕಾರ್ನಿಷ್ ಸಮುದಾಯದ ಭಾಷೆಯಾಗಿ ಉಳಿಯಲಿಲ್ಲ; ಇಪ್ಪತ್ತನೇ ಶತಮಾನದಲ್ಲಿ ಹಳೆಯ ಪಠ್ಯಗಳಿಂದ ಅದನ್ನು ಮತ್ತೆ ಜೀವಂತಗೊಳಿಸಲಾಯಿತು."
    },
    {
     "at": "hebr1245",
@@ -212,7 +726,8 @@
       "Revival of the Hebrew language, Wikipedia",
       "https://en.wikipedia.org/wiki/Revival_of_the_Hebrew_language"
      ]
-    ]
+    ],
+    "kn": "ಹೀಬ್ರೂ ಅತ್ಯಂತ ಪ್ರಸಿದ್ಧ ಪುನರುಜ್ಜೀವನ: ಶತಮಾನಗಳ ಕಾಲ ಪ್ರಾರ್ಥನೆ ಮತ್ತು ವಿದ್ವತ್ತಿಗೆ ಬಳಕೆಯಾಗುತ್ತಿದ್ದ ಅದು, ಹತ್ತೊಂಬತ್ತನೇ ಶತಮಾನದ ಕೊನೆಯಿಂದ ಮತ್ತೆ ದೈನಂದಿನ ಆಡುಭಾಷೆಯಾಯಿತು."
    }
   ]
  }

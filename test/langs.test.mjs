@@ -56,7 +56,9 @@ const data = JSON.parse(readFileSync(new URL('../languages.json', import.meta.ur
 const ids = new Set(data.langs.map(l => l.id));
 for (const story of JSON.parse(readFileSync(new URL('../stories.json', import.meta.url))))
   for (const step of story.steps) {
-    assert.ok(ids.has(step.at), `${story.id}: ${step.at} is on the map`);
+    assert.ok(ids.has(step.at) || (!step.at && step.ll), `${story.id}: ${step.at} is on the map`);
+    assert.ok(!step.ll || (Math.abs(step.ll[0]) <= 180 && Math.abs(step.ll[1]) <= 90 && step.ll[2]), `${story.id}: pin is a place`);
+    assert.ok(step.kn, `${story.id}: told in Kannada too`);
     assert.ok(!step.g || data.groups[step.g], `${story.id}: group ${step.g} exists`);
     assert.ok(step.src.length && step.src.every(([, u]) => u.startsWith('https://')), `${story.id}: cited`);
   }
@@ -112,4 +114,18 @@ console.log('ok');
   const kn = data.langs.find(l => l.id === 'nucl1305');
   assert.ok(kn.in.some(x => x.k === 'classical') && kn.of.some(([c]) => c === 'IN'));
   console.log('ok official records');
+}
+
+// Interface languages: phrases translate, untranslated Kannada halves of pairs drop away.
+{
+  const { translate, UI, LANGS } = await import('../i18n.js');
+  assert.equal(translate('ಕಥೆಗಳು · Stories', 'hi'), 'कहानियाँ · Stories');
+  assert.equal(translate('ಕಥೆಗಳು · Stories', 'en'), 'Stories');
+  assert.equal(translate('ಕಥೆಗಳು', 'en'), 'Stories');
+  assert.equal(translate('ಅಪಾಯದಲ್ಲಿರುವ ಭಾರತ · Endangered India', 'ta'), 'அழிவின் விளிம்பில் இந்திய மொழிகள் · Endangered India');
+  assert.equal(translate('ಕನ್ನಡದ ಪಯಣ · The journey of Kannada', 'te'), 'The journey of Kannada');
+  assert.equal(translate('ಕಥೆಗಳು · Stories', 'kn'), 'ಕಥೆಗಳು · Stories');
+  assert.equal(LANGS.length, 6);
+  for (const [k, v] of Object.entries(UI)) assert.equal(v.length, 5, k);
+  console.log('ok interface languages');
 }

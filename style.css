@@ -137,9 +137,6 @@ a{color:var(--primary)}
 .hear audio{width:100%;height:36px}
 
 /* Tree */
-.tree{width:100%;aspect-ratio:1;display:block}
-.tree text{font-size:10px;fill:var(--ink)}
-.tree .link{fill:none;stroke:var(--border);stroke-width:1}
 .tree circle{cursor:pointer;stroke:var(--card);stroke-width:1}
 
 /* Stories, findings, about */
@@ -196,3 +193,15 @@ html[lang=en] .fbtn span{display:none}
 @media (max-width:760px){.views{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}}
 .foot{margin:22px 0 4px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;line-height:1.6;color:var(--ink-soft)}
 .foot button{background:none;border:0;padding:0;color:var(--primary);text-decoration:underline;font-size:inherit}
+/* family tree as nested rows */
+.btree,.btree ul{list-style:none;margin:0;padding:0}
+.btree ul{margin-left:9px;padding-left:12px;border-left:2.5px solid var(--c,var(--line))}
+.btree summary{display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer;list-style:none;min-height:40px}
+.btree summary::-webkit-details-marker{display:none}
+.btree summary::before{content:'▸';color:var(--c);font-size:13px;width:12px;transition:transform .2s}
+.btree details[open]>summary::before{transform:rotate(90deg)}
+.btree summary b{font-weight:600;color:var(--c);flex:1;min-width:0}
+.btree summary small{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft)}
+.btree summary .pill{padding:3px 10px;min-height:30px;font-size:12px}
+.btree li>button{display:flex;align-items:center;gap:8px;background:none;border:0;padding:5px 0;text-align:left;width:100%;min-height:36px}
+.btree li>button i{width:9px;height:9px;border-radius:50%;flex:none}

@@ -3,6 +3,11 @@
 import { STATUS, FAMILY_COLOURS, MACRO, visible, firstYear, silent, commonsFile, commonsPage, audioLabel,
   wikidataUrl, wikipediaUrl, archiveUrl, glottologRef, citation, vocabulary, parseQuery, familyTree } from './langs.js';
 
+// If a CDN optimiser (e.g. Cloudflare Rocket Loader) deferred the map libraries, wait for them instead of failing.
+if (!window.d3 || !window.topojson) await new Promise(res => {
+  const t0 = Date.now(), iv = setInterval(() => { if ((window.d3 && window.topojson) || Date.now() - t0 > 15000) { clearInterval(iv); res(); } }, 50);
+});
+if (!window.d3) document.getElementById('ptitle').textContent = 'The map library did not load. Please reload the page.';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const get = f => fetch(f).then(r => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); });

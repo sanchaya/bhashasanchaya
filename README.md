@@ -16,12 +16,12 @@ Run locally: `python3 -m http.server` and open http://localhost:8000. Test: `nod
 
 Data: Glottolog (CC BY 4.0), Wikidata (CC0), Wikipedia (CC BY-SA). World outline: Natural Earth via world-atlas.
 
-ಪರಿಕಲ್ಪನೆ ಮತ್ತು ಅಭಿವೃದ್ಧಿ: ಓಂಶಿವಪ್ರಕಾಶ್ · Conceived and developed by [Omshivaprakash](https://github.com/omshivaprakash)
+ಪರಿಕಲ್ಪನೆ ಮತ್ತು ಅಭಿವೃದ್ಧಿ: ಓಂಶಿವಪ್ರಕಾಶ್ · Conceived and developed by [Omshivaprakash](https://omshivaprakash.github.io)
 
 ## Licence and citation
 
 Data, stories and text: [CC BY-SA 4.0](LICENSE-DATA.md). Code: [MIT](LICENSE). Reuse must credit:
 
-> Omshivaprakash. *Bhasha Sanchaya (ಭಾಷಾ ಸಂಚಯ): world language map.* ಸಂಚಯ (Sanchaya), 2026. https://bhasha.sanchaya.net
+> [Omshivaprakash](https://omshivaprakash.github.io). *Bhasha Sanchaya (ಭಾಷಾ ಸಂಚಯ): world language map.* [ಸಂಚಯ (Sanchaya)](https://sanchaya.org), 2026. https://bhasha.sanchaya.net
 
 © [ಸಂಚಯ](https://sanchaya.org) ಮತ್ತು [ಸಂಚಿ ಫೌಂಡೇಶನ್](https://sanchifoundation.org)

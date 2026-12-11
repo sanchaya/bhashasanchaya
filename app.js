@@ -416,7 +416,7 @@ const compact = n => n.toLocaleString('en', { notation: 'compact', maximumFracti
 function speakerSeries(l) {
   const c = census?.langs[l.id];
   if (c) return { pts: census.years.map((y, i) => [y, c.v[i]]).filter(p => p[1]), src: ['Census of India', census.url], kind: 'mother tongue' };
-  const pts = (l.sp || []).filter(p => p[2] !== 'L2');
+  const all = (l.sp || []).filter(p => p[2] !== 'L2'), dated = all.filter(p => p[0]), pts = dated.length ? dated : all; // undated counts only when nothing is dated
   return pts.length ? { pts, src: ['Wikidata ' + l.q, wikidataUrl(l)], kind: pts.at(-1)[2] === 'L1' ? 'first language' : '' } : null;
 }
 function speakersHtml(l) {

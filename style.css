@@ -31,7 +31,7 @@ a{color:var(--primary)}
 /* Header */
 .bar{display:flex;align-items:center;gap:10px;padding:8px max(12px,env(safe-area-inset-left));border-top:4px solid;border-image:var(--grad) 1;background:var(--card);border-bottom:1px solid var(--line);flex:none}
 .brand-logo{height:36px;display:block}
-.bar h1{font-family:'Noto Serif Kannada',serif;font-size:20px;line-height:1.15;margin:0;color:var(--primary);flex:1}
+.bar h1{font-family:'Noto Serif Kannada','Noto Sans Devanagari','Noto Sans Tamil','Noto Sans Telugu','Noto Sans Malayalam',serif;font-size:20px;line-height:1.15;margin:0;color:var(--primary);flex:1}
 .bar h1 small{display:block;font-family:'Inter',sans-serif;font-size:11.5px;font-weight:500;color:var(--ink-soft)}
 .views{display:flex;gap:2px}
 .views button{background:none;border:0;border-radius:10px;padding:6px 10px;font-weight:600;font-size:14px;line-height:1.2;min-height:44px;color:var(--ink)}
@@ -189,7 +189,7 @@ html[lang=en] .fbtn span{display:none}
 /* Keep the logo fixed in size: only the nav may shrink and scroll (Safari lets flex images collapse otherwise). */
 .brand,.brand-logo{flex:none}
 .brand-logo{width:auto;min-width:30px}
-.bar h1{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.bar h1{min-width:0;overflow:visible;line-height:1.35;padding-top:2px}
 @media (max-width:760px){.views{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}}
 .foot{margin:22px 0 4px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;line-height:1.6;color:var(--ink-soft)}
 .foot button{background:none;border:0;padding:0;color:var(--primary);text-decoration:underline;font-size:inherit}

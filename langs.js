@@ -44,7 +44,7 @@ export function citation(l, data, x = {}) {
   const parts = [`${l.n} [${l.id}${l.iso ? ', ' + l.iso : ''}]. In: ${data.cite || 'Glottolog ' + data.version}. https://glottolog.org/resource/languoid/id/${l.id}`];
   if (l.q) parts.push(`Wikidata ${l.q}: https://www.wikidata.org/wiki/${l.q}`);
   if (x.r) parts.push(`Oldest description: ${x.r}`);
-  parts.push(`Accessed via Bhasha Sanchaya, ${data.updated}.`);
+  parts.push(`Omshivaprakash. Bhasha Sanchaya (ಭಾಷಾ ಸಂಚಯ): world language map. https://bhasha.sanchaya.net, accessed ${data.updated}. CC BY-SA 4.0.`);
   return parts.join('\n');
 }
 

@@ -3,6 +3,8 @@
 // run (new languages, status changes, new Wikipedia articles) is appended to changes.json, the "new findings" log.
 // When Wikidata cannot be reached, yesterday's links are kept.
 import { readFile, writeFile } from 'node:fs/promises';
+export const CREDIT = 'Omshivaprakash, Bhasha Sanchaya (ಭಾಷಾ ಸಂಚಯ), https://bhasha.sanchaya.net';
+export const LICENSE = 'CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/ (credit Omshivaprakash, Bhasha Sanchaya; Glottolog data CC BY 4.0)';
 import { join } from 'node:path';
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -150,7 +152,7 @@ export function addStates(langs, fc) {
 export function rss(log, site = 'https://bhasha.sanchaya.net/') {
   const x = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
   const items = log.slice(0, 100).map((c, i) => `<item><title>${x(c.n)}: ${x(c.t)}</title><link>${site}#${x(c.id)}</link><guid isPermaLink="false">${x(c.d + '-' + c.id + '-' + c.t + '-' + i)}</guid><pubDate>${new Date(c.d + 'T00:00:00Z').toUTCString()}</pubDate><description>${x(c.v)}</description></item>`).join('\n');
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>ಭಾಷಾ ಸಂಚಯ · New findings in world languages</title><link>${site}</link><description>Nightly changes to the world's languages from Glottolog, Wikidata, Wikipedia and Wikimedia Commons.</description><language>en</language>\n${items}\n</channel></rss>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>ಭಾಷಾ ಸಂಚಯ · New findings in world languages</title><link>${site}</link><description>Nightly changes to the world's languages from Glottolog, Wikidata, Wikipedia and Wikimedia Commons.</description><language>en</language><copyright>${LICENSE} · ${CREDIT}</copyright>\n${items}\n</channel></rss>\n`;
 }
 const UA = { 'User-Agent': 'BhashaSanchaya/1.0 (https://github.com/sanchaya; language map)' };
 export const fileName = u => decodeURIComponent(u.split(/Special:FilePath\/|File:/).pop()).replace(/_/g, ' ');
@@ -216,6 +218,7 @@ async function main(dir, admin1) {
   const data = build(parseCSV(await readFile(join(dir, 'cldf/languages.csv'), 'utf8')),
     parseCSV(await readFile(join(dir, 'cldf/values.csv'), 'utf8')), version);
   data.cite = meta['dc:bibliographicCitation'];
+  data.credit = CREDIT; data.license = LICENSE;
   const prev = await readJSON('languages.json', null);
   let wd;
   try { wd = await wikidata(); console.log('wikidata items', Object.keys(wd).length); }

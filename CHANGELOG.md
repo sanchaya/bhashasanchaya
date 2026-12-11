@@ -1,0 +1,17 @@
+# Changelog
+
+## 2026-12-11
+- Menu as line icons with short labels (icons only on phones); themes as a palette icon.
+- Credit, licences and the Install button pinned at the foot of the side panel; the language list loads as you scroll.
+- Language card in boxed sections with line icons; status, speakers and scripts as chips at the top.
+- Site name next to the logo follows the interface language.
+- Speakers today and over time on each card (Census of India for scheduled languages, Wikidata elsewhere); native names from Wikidata for 1,106 languages.
+- Fun facts view (ಸ್ವಾರಸ್ಯ).
+- Family tree redrawn as collapsible branches; branch layer on the map.
+- India view: Census 1971–2011, endangered India, Brahmi script tree; Constitution, contact-zone and Brahmi tours; all stories in Kannada and English.
+- Interface in Kannada, Hindi, English, Tamil, Telugu and Malayalam.
+- Licences: data CC BY-SA 4.0, code MIT; CITATION.cff; credit to Omshivaprakash on every page.
+- Fixes: Sources page not opening; site name clipped; logo shifting on phones.
+
+## 2026-12-10
+- First release: world map of ~8,000 languages from Glottolog with filters by continent, country and state; status, family and script colouring; time travel; globe; family tree; stories; origins and migration theories; findings and RSS; recordings; official records; themes; offline install; nightly refresh.

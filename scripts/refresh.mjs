@@ -225,6 +225,7 @@ async function main(dir, admin1) {
   catch (e) { console.log('Commons unreachable, keeping yesterday\'s recordings:', e.message); }
   const keep = Object.fromEntries((prev?.langs || []).map(l => [l.id, l]));
   const cldr = JSON.parse(await readFile(new URL('../data/cldr.json', import.meta.url), 'utf8'));
+  const india = JSON.parse(await readFile(new URL('../data/india.json', import.meta.url), 'utf8'));
   for (const l of data.langs) {
     const w = wd ? wd[l.id] : keep[l.id];
     if (w?.q) l.q = w.q;
@@ -237,6 +238,8 @@ async function main(dir, admin1) {
     const c = cldr.langs[l.iso] || {};
     const ws = [...new Set([...(w?.w || []), ...(c.w || [])])];
     if (ws.length) l.w = ws;
+    if (c.of) l.of = c.of; // official status by country (Unicode CLDR)
+    if (india[l.id]) l.in = india[l.id]; // Indian constitutional and official status (curated, cited)
     const nn = (wd ? w?.nn : undefined) || c.nn;
     if (nn && nn !== l.n) l.nn = nn;
     const old = keep[l.id];

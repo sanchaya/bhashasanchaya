@@ -84,13 +84,36 @@ export async function wikidataStages() {
 }
 
 // Wikidata: item, English and Kannada Wikipedia article for every item with a Glottolog code.
+// Speaker counts over time: Wikidata P1098 with its point in time (P585) and first/second-language qualifier (P518).
+export function speakers(bindings) {
+  const out = {};
+  for (const b of bindings) {
+    const n = Math.round(+b.n.value); if (!(n > 0)) continue;
+    const y = b.t ? +b.t.value.slice(0, b.t.value.startsWith('-') ? 5 : 4) : null;
+    const k = b.part?.value.endsWith('/Q125421') ? 'L2' : b.part?.value.endsWith('/Q36870') ? 'L1' : '';
+    const a = out[b.gc.value] ||= [];
+    if (!a.some(x => x[0] === y && x[1] === n && x[2] === k)) a.push([y, n, k]);
+  }
+  for (const a of Object.values(out)) a.sort((p, q) => (p[0] ?? 9999) - (q[0] ?? 9999));
+  return out;
+}
+export async function wikidataSpeakers() {
+  const q = `SELECT ?gc ?n ?t ?part WHERE { ?item wdt:P1394 ?gc ; p:P1098 ?st . ?st ps:P1098 ?n ; wikibase:rank ?r .
+    FILTER(?r != wikibase:DeprecatedRank) OPTIONAL { ?st pq:P585 ?t } OPTIONAL { ?st pq:P518 ?part } }`;
+  const r = await fetch('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q), {
+    headers: { 'User-Agent': 'BhashaSanchaya/1.0 (https://github.com/sanchaya; language map)', Accept: 'application/sparql-results+json' } });
+  if (!r.ok) throw new Error('Wikidata speakers ' + r.status);
+  return speakers((await r.json()).results.bindings);
+}
+
 export async function wikidata() {
   // Grouped so the optional columns don't multiply rows.
-  const q = `SELECT ?gc ?item (SAMPLE(?en) AS ?en1) (SAMPLE(?kn) AS ?kn1) (SAMPLE(?native) AS ?nn)
+  const q = `SELECT ?gc ?item (SAMPLE(?en) AS ?en1) (SAMPLE(?kn) AS ?kn1) (SAMPLE(?native) AS ?nn) (SAMPLE(?own) AS ?own1)
     (GROUP_CONCAT(DISTINCT ?script; separator="|") AS ?w)
     WHERE { ?item wdt:P1394 ?gc .
     OPTIONAL { ?item wdt:P282/wdt:P506 ?script }
     OPTIONAL { ?item wdt:P1705 ?native }
+    OPTIONAL { ?item wdt:P424 ?code . ?item rdfs:label ?own . FILTER(LANG(?own) = ?code) }
     OPTIONAL { ?en schema:about ?item; schema:isPartOf <https://en.wikipedia.org/> }
     OPTIONAL { ?kn schema:about ?item; schema:isPartOf <https://kn.wikipedia.org/> } } GROUP BY ?gc ?item`;
   const r = await fetch('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q), {
@@ -103,6 +126,7 @@ export async function wikidata() {
     if (b.en1 && !o.wp) o.wp = title(b.en1);
     if (b.kn1 && !o.kn) o.kn = title(b.kn1);
     if (b.nn && !o.nn) o.nn = b.nn.value;
+    if (b.own1 && !o.nn) o.nn = b.own1.value;
     if (b.w?.value) o.w = [...new Set([...(o.w || []), ...b.w.value.split('|')])];
   }
   return out;
@@ -223,6 +247,9 @@ async function main(dir, admin1) {
   let wd;
   try { wd = await wikidata(); console.log('wikidata items', Object.keys(wd).length); }
   catch (e) { console.log('Wikidata unreachable, keeping yesterday\'s links:', e.message); }
+  let sp;
+  try { sp = await wikidataSpeakers(); console.log('speaker counts', Object.keys(sp).length); }
+  catch (e) { console.log('Wikidata speakers unreachable, keeping yesterday\'s:', e.message); }
   let ll;
   try { ll = await linguaLibre(new Set(data.langs.map(l => l.iso).filter(Boolean))); console.log('Lingua Libre languages', Object.keys(ll).length); }
   catch (e) { console.log('Commons unreachable, keeping yesterday\'s recordings:', e.message); }
@@ -234,6 +261,8 @@ async function main(dir, admin1) {
     if (w?.q) l.q = w.q;
     if (w?.wp) l.wp = w.wp;
     if (w?.kn) l.kn = w.kn;
+    const spk = sp ? sp[l.id] : keep[l.id]?.sp;
+    if (spk?.length) l.sp = spk.slice(-12);
     // Recordings only from Lingua Libre: Wikidata's audio on language items is mostly the language's name spoken in other languages.
     const au = ll ? ll[l.iso] || [] : (keep[l.id]?.au || []).filter(f => f.includes(`(${l.iso})`));
     if (au.length) l.au = au.slice(0, 6);

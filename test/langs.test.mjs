@@ -129,3 +129,13 @@ console.log('ok');
   for (const [k, v] of Object.entries(UI)) assert.equal(v.length, 5, k);
   console.log('ok interface languages');
 }
+
+// Speaker counts from Wikidata: years, first/second language, no duplicates, oldest first.
+{
+  const { speakers } = await import('../scripts/refresh.mjs');
+  const b = (gc, n, t, part) => ({ gc: { value: gc }, n: { value: String(n) }, ...(t && { t: { value: t } }), ...(part && { part: { value: 'http://www.wikidata.org/entity/' + part } }) });
+  const s = speakers([b('nucl1305', 43706512, '2011-01-01T00:00:00Z', 'Q36870'), b('nucl1305', 37924011, '2001-01-01T00:00:00Z'), b('nucl1305', 43706512, '2011-01-01T00:00:00Z', 'Q36870'), b('nucl1305', 15000000, null, 'Q125421'), b('x', 0)]);
+  assert.deepEqual(s.nucl1305, [[2001, 37924011, ''], [2011, 43706512, 'L1'], [null, 15000000, 'L2']]);
+  assert.equal(s.x, undefined);
+  console.log('ok speakers');
+}

@@ -296,9 +296,6 @@ const view = { name: 'list', stack: [] };
 const panel = $('panel');
 function size(s) { panel.dataset.size = s; }
 $('handle').onclick = () => size({ peek: 'half', half: 'full', full: 'peek' }[panel.dataset.size]);
-// Credit and licence under every panel, so they show on phones too.
-const FOOT = `<p class="foot" translate="no">ಪರಿಕಲ್ಪನೆ ಮತ್ತು ಅಭಿವೃದ್ಧಿ: <a href="https://omshivaprakash.github.io" target="_blank" rel="noopener">ಓಂಶಿವಪ್ರಕಾಶ್</a> · Conceived and developed by <a href="https://omshivaprakash.github.io" target="_blank" rel="noopener">Omshivaprakash</a><br>
-  Data <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> · Code <a href="https://github.com/sanchaya/bhashasanchaya/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a> · <button data-act="about">How to cite</button> · © <a href="https://sanchaya.org" target="_blank" rel="noopener">ಸಂಚಯ</a></p>`;
 function show(name, title, html, { push = true, open = 'half' } = {}) {
   if (push && view.name !== name) view.stack.push(view.name);
   if (name === 'list') view.stack = [];
@@ -306,7 +303,7 @@ function show(name, title, html, { push = true, open = 'half' } = {}) {
   if ((name !== 'story' && pins.length) || (name !== 'india' && bubbles.length)) { if (name !== 'story') pins = []; if (name !== 'india') bubbles = []; requestAnimationFrame(draw); }
   $('pback').hidden = !view.stack.length;
   $('ptitle').textContent = title;
-  $('pbody').innerHTML = html + (name === 'about' ? '' : FOOT); $('pbody').scrollTop = 0;
+  $('pbody').innerHTML = html; $('pbody').scrollTop = 0;
   document.querySelectorAll('.views [data-view]').forEach(b => b.setAttribute('aria-current', b.dataset.view === name || (name === 'story' && b.dataset.view === 'stories')));
   if (narrow() && open && panel.dataset.size === 'peek') size(open);
 }
@@ -331,6 +328,16 @@ $('filtersBtn').onclick = () => { open('filters'); if (narrow()) size('full'); }
 
 /* list: the answer to "which languages are here?" */
 let listLimit = 150;
+const row = l => `<li><button data-id="${l.id}"><i style="background:${colourOf(l)}"></i><b>${esc(l.n)}</b><em>${esc(l.nn || '')}</em>
+      <small>${esc([STATUS[l.s].en, data.groups[l.cl[0]] || 'isolate', l.st || (l.c && countryName(l.c.split(';')[0]))].filter(Boolean).join(' · '))}</small></button></li>`;
+// Endless list: the next 150 languages are added as the end of the list scrolls into view.
+const moreObs = new IntersectionObserver(es => {
+  if (!es.some(e => e.isIntersecting) || view.name !== 'list') return;
+  const on = langs.filter(l => l.on).sort((a, b) => a.n.localeCompare(b.n)), next = on.slice(listLimit, listLimit + 150);
+  listLimit += next.length;
+  $('list').insertAdjacentHTML('beforeend', next.map(row).join(''));
+  if (listLimit >= on.length) { moreObs.disconnect(); $('more')?.remove(); } else $('more').textContent = `${num(on.length - listLimit)} more…`;
+}, { root: $('pbody'), rootMargin: '400px' });
 function renderList(push = false) {
   const on = langs.filter(l => l.on).sort((a, b) => a.n.localeCompare(b.n));
   const where = [state.state, state.country && countryName(state.country), state.macro, state.group && data.groups[state.group]].filter(Boolean)[0];
@@ -347,12 +354,12 @@ function renderList(push = false) {
       </select>
     </div>
     ${colourBy !== 'status' ? `<div class="counts">${legendFor(colourBy)}</div>` : ''}
-    <ul class="list">${on.slice(0, listLimit).map(l => `<li><button data-id="${l.id}"><i style="background:${colourOf(l)}"></i><b>${esc(l.n)}</b><em>${esc(l.nn || '')}</em>
-      <small>${esc([STATUS[l.s].en, data.groups[l.cl[0]] || 'isolate', l.st || (l.c && countryName(l.c.split(';')[0]))].filter(Boolean).join(' · '))}</small></button></li>`).join('')}</ul>
-    ${on.length > listLimit ? `<button class="more" data-act="more">Show ${num(Math.min(150, on.length - listLimit))} more of ${num(on.length - listLimit)}</button>` : ''}
+    <ul class="list" id="list">${on.slice(0, listLimit).map(row).join('')}</ul>
+    ${on.length > listLimit ? `<p class="more muted" id="more">${num(on.length - listLimit)} more…</p>` : ''}
     ${!on.length ? '<p class="muted">No language matches. Remove a filter above the map.</p>' : ''}`;
   show('list', `${num(on.length)} ${on.length === 1 ? 'language' : 'languages'}${where ? ' · ' + where : ''}`, html, { push, open: false });
   $('colourBy').onchange = e => { colourBy = e.target.value; apply(); };
+  moreObs.disconnect(); if ($('more')) moreObs.observe($('more'));
 }
 function legendFor(kind) {
   if (kind === 'family') return famTop.map((f, i) => `<span style="--c:${FAMILY_COLOURS[i]}">${esc(data.groups[f])}</span>`).join('') + '<span style="--c:#b9b4c4">other</span>';
@@ -361,7 +368,6 @@ function legendFor(kind) {
 $('pbody').addEventListener('click', e => {
   const b = e.target.closest('button,[data-id]'); if (!b) return;
   if (b.dataset.id) { const l = byId.get(b.dataset.id); if (l) select(l, true); }
-  else if (b.dataset.act === 'more') { listLimit += 150; renderList(); }
   else if (b.dataset.act) open(b.dataset.act);
   else if (b.dataset.g) { setFilter('group', b.dataset.g); }
 });
@@ -794,6 +800,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', draw);
 new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 let installEvt = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('install').hidden = false; });
+$('pfoot').addEventListener('click', e => { if (e.target.closest('[data-act=about]')) open('about'); });
 $('install').onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; $('install').hidden = true; };
 
 /* start */

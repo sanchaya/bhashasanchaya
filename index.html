@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Kannada:wght@600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Telugu:wght@400;600&family=Noto+Sans+Malayalam:wght@400;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 <script data-cfasync="false">try { const t = localStorage.getItem('bs-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
 <body>
@@ -38,15 +38,14 @@
   <a class="brand" href="./" aria-label="ಭಾಷಾ ಸಂಚಯ home"><img src="img/sanchaya-logo.png" alt="" class="brand-logo"></a>
   <h1>ಭಾಷಾ ಸಂಚಯ<small>Languages of the world, living and lost</small></h1>
   <nav class="views" aria-label="Sections">
-    <button data-view="india">ಭಾರತ<span>India</span></button>
-    <button data-view="facts">ಸ್ವಾರಸ್ಯ<span>Fun facts</span></button>
-    <button data-view="origins">ಮೂಲ<span>Origins</span></button>
-    <button data-view="stories">ಕಥೆಗಳು<span>Stories</span></button>
-    <button data-view="news">ಹೊಸತು<span>Findings</span></button>
-    <button data-view="about">ಆಧಾರ<span>Sources</span></button>
-    <button id="install" hidden>ಸ್ಥಾಪಿಸಿ<span>Install</span></button>
-    <button data-view="langs">ಭಾಷೆ<span>Language</span></button>
-    <button id="theme">ಬಣ್ಣ<span>Themes</span></button>
+    <button data-view="india" aria-label="ಭಾರತ · India" title="ಭಾರತ · India"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><b>ಭಾರತ</b></button>
+    <button data-view="facts" aria-label="ಸ್ವಾರಸ್ಯ · Fun facts" title="ಸ್ವಾರಸ್ಯ · Fun facts"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><b>ಸ್ವಾರಸ್ಯ</b></button>
+    <button data-view="origins" aria-label="ಮೂಲ · Origins" title="ಮೂಲ · Origins"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="9" r="2.5"/><path d="M6 7.5v9M18 11.5c0 4-6 3-11 6"/></svg><b>ಮೂಲ</b></button>
+    <button data-view="stories" aria-label="ಕಥೆಗಳು · Stories" title="ಕಥೆಗಳು · Stories"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/></svg><b>ಕಥೆಗಳು</b></button>
+    <button data-view="news" aria-label="ಹೊಸತು · Findings" title="ಹೊಸತು · Findings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><b>ಹೊಸತು</b></button>
+    <button data-view="about" aria-label="ಆಧಾರ · Sources" title="ಆಧಾರ · Sources"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg><b>ಆಧಾರ</b></button>
+    <button data-view="langs" aria-label="ಭಾಷೆ · Language" title="ಭಾಷೆ · Language"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8M11 5c-1 4-4 7-7 8"/><path d="M13 21l4-9 4 9M14.5 18h5"/></svg><b>ಭಾಷೆ</b></button>
+    <button id="theme" aria-label="ಬಣ್ಣ · Themes" title="ಬಣ್ಣ · Themes"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4-4-7.4-9-7.4z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="14.5" cy="7" r="1.2"/><circle cx="17" cy="11" r="1.2"/></svg><b>ಬಣ್ಣ</b></button>
   </nav>
 </header>
 
@@ -82,6 +81,11 @@
       <h2 id="ptitle">ಲೋಡ್ ಆಗುತ್ತಿದೆ…</h2>
     </div>
     <div class="pbody" id="pbody" aria-live="polite"><p class="muted">Loading 8,000 languages…</p></div>
+    <footer class="pfoot" id="pfoot" translate="no">
+      <p>ಪರಿಕಲ್ಪನೆ ಮತ್ತು ಅಭಿವೃದ್ಧಿ: <a href="https://omshivaprakash.github.io" target="_blank" rel="noopener">ಓಂಶಿವಪ್ರಕಾಶ್</a> · Conceived and developed by <a href="https://omshivaprakash.github.io" target="_blank" rel="noopener">Omshivaprakash</a></p>
+      <p>Data <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> · Code <a href="https://github.com/sanchaya/bhashasanchaya/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a> · <button data-act="about">How to cite</button> · © <a href="https://sanchaya.org" target="_blank" rel="noopener">ಸಂಚಯ</a>
+        <button id="install" class="install" hidden>ಸ್ಥಾಪಿಸಿ · Install app</button></p>
+    </footer>
   </aside>
 </main>
 
@@ -104,6 +108,6 @@
 <script data-cfasync="false" src="vendor/d3.min.js"></script>
 <script data-cfasync="false" src="vendor/topojson-client.min.js"></script>
 <!-- data-cfasync: keep Cloudflare Rocket Loader from delaying these; app.js needs d3 and topojson loaded first -->
-<script data-cfasync="false" src="app.js?v=15" type="module"></script>
+<script data-cfasync="false" src="app.js?v=16" type="module"></script>
 </body>
 </html>

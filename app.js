@@ -423,7 +423,7 @@ function speakersHtml(l) {
   const sr = speakerSeries(l), l2 = (l.sp || []).filter(p => p[2] === 'L2').at(-1);
   if (!sr && !l2) return '';
   const dated = sr?.pts.filter(p => p[0]) || [], max = d3.max(dated, p => p[1]) || 1, last = sr?.pts.at(-1);
-  return `<div class="sec" data-i="👥"><h3>ಮಾತನಾಡುವವರು · Speakers</h3>
+  return `<div class="sec" data-i="people"><h3>ಮಾತನಾಡುವವರು · Speakers</h3>
     ${last ? `<p><b class="big">${num(last[1])}</b> ${sr.kind ? esc(sr.kind) + ' ' : ''}speakers${last[0] ? ` in ${last[0]}` : ''}</p>` : ''}
     ${l2 ? `<p class="muted">Plus ${num(l2[1])} second-language speakers${l2[0] ? ` (${l2[0]})` : ''}.</p>` : ''}
     ${dated.length > 1 ? `<div class="spark" role="img" aria-label="Speakers over time">${dated.map(([y, n]) => `<span title="${y}: ${num(n)}"><i style="height:${Math.max(3, n / max * 100)}%"></i><small>${y}</small><em>${compact(n)}</em></span>`).join('')}</div>` : ''}
@@ -437,25 +437,25 @@ function card(l, push = true) {
     <p class="glance"><span class="badge" style="background:${s.c}">${s.kn} · ${s.en}</span>${l.iso ? `<span>ISO 639-3 <b>${esc(l.iso)}</b></span>` : ''}</p>
     ${(() => { const sr = speakerSeries(l), last = sr?.pts.at(-1), w = (l.w || []).map(c => data.scripts[c]?.[0] || c);
       return last || w.length ? `<p class="glance" style="margin-top:-4px">${last ? `<span><b>${compact(last[1])}</b> speakers${last[0] ? ' · ' + last[0] : ''}</span>` : ''}${w.length ? `<span>${esc(w.slice(0, 3).join(', '))} script${w.length > 1 ? 's' : ''}</span>` : ''}</p>` : ''; })()}
-    <p class="sub">📍 ${esc([...new Set(where)].join(' · '))}${l.k ? ' · ' + esc(l.k) : ''}</p>
-    <div class="sec" data-i="🧬"><h3>ವಂಶಾವಳಿ · Line of descent</h3>
+    <p class="sub">${esc([...new Set(where)].join(' · '))}${l.k ? ' · ' + esc(l.k) : ''}</p>
+    <div class="sec" data-i="tree"><h3>ವಂಶಾವಳಿ · Line of descent</h3>
       ${l.cl.length ? `<ol class="lineage">${l.cl.map(id => `<li><button data-g="${esc(id)}" title="Map every language in ${esc(data.groups[id])}">${esc(data.groups[id])}</button></li>`).join('')}<li><button disabled>${esc(l.n)}</button></li></ol>
         <div class="row"><button class="pill" data-tree="${esc(l.cl[0])}">ವಂಶವೃಕ್ಷ · Family tree</button><button class="pill solid" id="descent">▶ Show descent on the map</button></div>` : '<p class="muted">An isolate: Glottolog relates it to no other language.</p>'}
       ${stageHtml(l)}</div>
-    <div class="sec" data-i="${l.s === 6 ? '🕯️' : l.s >= 2 ? '⚠️' : l.s === 1 ? '🌱' : '❔'}" style="--c:${s.c}"><h3>ಸ್ಥಿತಿ · Living or lost</h3><p class="lead">${esc(s.desc)}</p>
+    <div class="sec" data-i="${l.s === 6 ? 'silent' : l.s >= 2 ? 'warn' : 'leaf'}" style="--c:${s.c}"><h3>ಸ್ಥಿತಿ · Living or lost</h3><p class="lead">${esc(s.desc)}</p>
       ${l.ly ? `<p>Last recorded in use: <b>${l.ly < 0 ? -l.ly + ' BCE' : l.ly}</b> (Glottolog)</p>` : ''}
       ${x.sc ? `<p class="quote">“${esc(x.sc)}”</p>` : ''}
       ${x.sr ? `<a class="chip" href="${glottologRef(x.sr)}" target="_blank" rel="noopener">Source for this status ↗</a>` : ''}</div>
-    <div class="sec" data-i="📜"><h3>ಹಳೆಯ ದಾಖಲೆ · Oldest description</h3>
+    <div class="sec" data-i="scroll"><h3>ಹಳೆಯ ದಾಖಲೆ · Oldest description</h3>
       ${l.y ? `<p><b class="big">${l.y}</b></p>${x.r ? `<p class="ref">${esc(x.r)}</p>` : ''}${x.rr ? `<a class="chip" href="${glottologRef(x.rr)}" target="_blank" rel="noopener">Reference in Glottolog ↗</a>` : ''}` : '<p class="muted">Glottolog lists no grammar, dictionary or text yet.</p>'}</div>
     ${speakersHtml(l)}
     ${recordsHtml(l)}
-    <div class="sec" data-i="✍️"><h3>ಲಿಪಿ · Script</h3><p class="lead">${l.w?.length ? l.w.map(c => esc(data.scripts[c]?.[0] || c) + (data.scripts[c]?.[1] ? ' · ' + esc(data.scripts[c][1]) : '')).join(', ') : '<span class="muted">No script recorded: many languages are mainly spoken.</span>'}</p></div>
-    <div class="sec" data-i="🔊"><h3>ಕೇಳಿ · Hear it</h3>
+    <div class="sec" data-i="pen"><h3>ಲಿಪಿ · Script</h3><p class="lead">${l.w?.length ? l.w.map(c => esc(data.scripts[c]?.[0] || c) + (data.scripts[c]?.[1] ? ' · ' + esc(data.scripts[c][1]) : '')).join(', ') : '<span class="muted">No script recorded: many languages are mainly spoken.</span>'}</p></div>
+    <div class="sec" data-i="sound"><h3>ಕೇಳಿ · Hear it</h3>
       ${l.au?.length ? `<div class="hear">${l.au.map(f => `<figure><audio controls preload="none" src="${esc(commonsFile(f))}"></audio><figcaption>${esc(audioLabel(f))} · <a href="${esc(commonsPage(f))}" target="_blank" rel="noopener">Commons ↗</a></figcaption></figure>`).join('')}</div>`
         : `<p class="muted">No recording linked yet. Record one on <a href="https://lingualibre.org" target="_blank" rel="noopener">Lingua Libre</a> and it appears here after the nightly refresh.</p>`}
       <a class="chip" href="${esc(archiveUrl(l, 'audio'))}" target="_blank" rel="noopener">Recordings on Archive.org ↗</a></div>
-    <div class="sec" data-i="📖" id="wikibox" hidden><h3>Wikipedia</h3><p id="wiki"></p></div>
+    <div class="sec" data-i="book" id="wikibox" hidden><h3>Wikipedia</h3><p id="wiki"></p></div>
     <div class="row links">
       <a class="pill" href="https://glottolog.org/resource/languoid/id/${esc(l.id)}" target="_blank" rel="noopener">Glottolog ↗</a>
       <a class="pill" href="${esc(wikidataUrl(l))}" target="_blank" rel="noopener">Wikidata ↗</a>
@@ -507,10 +507,10 @@ function recordsHtml(l) {
     ['Books about it (Open Library)', `https://openlibrary.org/search?q=${encodeURIComponent(`subject:"${n} language"`)}`],
     ['Grammars and dictionaries (Glottolog)', `https://glottolog.org/resource/languoid/id/${l.id}#refs`],
   ];
-  return `<div class="sec" data-i="🏛️"><h3>ದಾಖಲೆಗಳು · Official status and records</h3>
+  return `<div class="sec" data-i="gov"><h3>ದಾಖಲೆಗಳು · Official status and records</h3>
     ${l.of?.length ? `<p>${l.of.map(([c, st]) => `${esc(countryName(c))}: ${OFFICIAL[st] || esc(st)}`).join(' · ')} <span class="muted">(Unicode CLDR)</span></p>` : '<p class="muted">Not an official language of any country in Unicode CLDR.</p>'}
     ${l.in?.length ? `<div class="tiles">${l.in.map(x => `<div class="tile"><b>${IN_KIND[x.k] || ''}</b><span>${esc(x.t)}</span><a href="${esc(x.src[1])}" target="_blank" rel="noopener">${esc(x.src[0])} ↗</a></div>`).join('')}</div>` : ''}
-    <p class="muted">🔎 Find official records and books (searches of public archives):</p>
+    <p class="muted">Find official records and books (searches of public archives):</p>
     <div class="chips-links">${finders.map(([t, u]) => `<a class="chip" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('')}</div></div>`;
 }
 

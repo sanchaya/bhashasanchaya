@@ -448,6 +448,7 @@ function card(l, push = true) {
       ${l.cl.length ? `<ol class="lineage">${l.cl.map(id => `<li><button data-g="${esc(id)}" title="Map every language in ${esc(data.groups[id])}">${esc(data.groups[id])}</button></li>`).join('')}<li><button disabled>${esc(l.n)}</button></li></ol>
         <div class="row"><button class="pill" data-tree="${esc(l.cl[0])}">ವಂಶವೃಕ್ಷ · Family tree</button><button class="pill solid" id="descent">▶ Show descent on the map</button></div>` : '<p class="muted">An isolate: Glottolog relates it to no other language.</p>'}
       ${stageHtml(l)}</div>
+    ${dialectHtml(l)}
     <div class="sec" data-i="${l.s === 6 ? 'silent' : l.s >= 2 ? 'warn' : 'leaf'}" style="--c:${s.c}"><h3>ಸ್ಥಿತಿ · Living or lost</h3><p class="lead">${esc(s.desc)}</p>
       ${l.ly ? `<p>Last recorded in use: <b>${l.ly < 0 ? -l.ly + ' BCE' : l.ly}</b> (Glottolog)</p>` : ''}
       ${x.sc ? `<p class="quote">“${esc(x.sc)}”</p>` : ''}
@@ -520,6 +521,31 @@ function recordsHtml(l) {
     <div class="chips-links">${finders.map(([t, u]) => `<a class="chip" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('')}</div></div>`;
 }
 
+// Dialects and varieties (dialects.json): Glottolog, Wikidata, the 2011 Census and cited studies, each entry with its sources.
+// Where a source groups under a language what Glottolog counts as a separate language, both views are shown.
+const DIALECT_VIA = { glottolog: e => e.id && ['Glottolog', `https://glottolog.org/resource/languoid/id/${e.id}`], wikidata: e => e.q && ['Wikidata', `https://www.wikidata.org/wiki/${e.q}`], census: () => dialects.census && ['Census 2011', dialects.census[1]] };
+function dialectHtml(l) {
+  const a = dialects?.langs[l.id] || [], u = dialects?.under[l.id] || [];
+  if (!a.length && !u.length) return '';
+  const ids = new Set(a.map(e => e.id).filter(Boolean)), kids = d3.group(a.filter(e => ids.has(e.p)), e => e.p);
+  const link = ([t, h], title) => `<a href="${esc(h)}" target="_blank" rel="noopener"${title ? ` title="${esc(title)}"` : ''}>${esc(t)} ↗</a>`;
+  const item = e => {
+    const src = [...e.via.map(v => DIALECT_VIA[v]?.(e)).filter(Boolean).map(x => link(x)), ...(e.wp ? [link(['Wikipedia', 'https://en.wikipedia.org/wiki/' + encodeURIComponent(e.wp)])] : []),
+      ...(e.src || []).map(([t, h]) => link([t.replace(/,.*$/, ''), h], t))];
+    return `<li><b>${esc(e.n)}</b>${e.nn && e.nn !== e.n ? ` · <span lang="${esc(l.iso || '')}">${esc(e.nn)}</span>` : ''}${e.sp ? ` · ${num(e.sp[1])} speakers (Census ${e.sp[0]})` : ''}
+      ${e.sep ? `<br><span class="muted">Glottolog counts it as a separate language: ${byId.has(e.sep) ? `<button data-id="${esc(e.sep)}">${esc(e.sepn || byId.get(e.sep).n)}</button>` : esc(e.sepn || e.sep)}</span>` : ''}
+      ${e.note ? `<br><span class="muted">${esc(e.note)}</span>` : ''}
+      <br><small class="muted">${src.join(' · ')}</small>${kids.has(e.id) ? `<ul class="news">${kids.get(e.id).map(item).join('')}</ul>` : ''}</li>`;
+  };
+  const top = a.filter(e => !ids.has(e.p)), many = a.length > 8;
+  const list = `<ul class="news dialects">${top.map(item).join('')}</ul>`;
+  return `<div class="sec" data-i="tree"><h3>ಉಪಭಾಷೆಗಳು · Dialects and varieties</h3>
+    ${u.map(([p, n, c, t, h]) => { const lang = byId.has(p) ? `<button class="pill" data-id="${esc(p)}">${esc(byId.get(p).n)}</button>` : esc(p);
+      return c ? `<p>The 2011 Census of India counts “${esc(n)}” (${num(c)} speakers) as a mother tongue under ${lang}.</p>` : `<p>Listed as a variety of ${lang} by ${link([t, h])}.</p>`; }).join('')}
+    ${a.length ? `<p class="muted">${num(a.length)} listed from Glottolog, Wikidata, the 2011 Census and cited studies. Sources do not always agree on what is a dialect and what is a separate language; where they differ, both are shown.</p>
+      ${many ? `<details><summary>ಎಲ್ಲವನ್ನೂ ತೋರಿಸಿ · Show all ${num(a.length)}</summary>${list}</details>` : list}` : ''}</div>`;
+}
+
 function stageHtml(l) {
   const from = stages.filter(x => x.to === l.id), to = stages.filter(x => x.from === l.id);
   if (!from.length && !to.length) return '';
@@ -589,7 +615,7 @@ function step() {
 function startTour(id) { tour = { id, i: 0 }; step(); }
 
 /* origins: how families branched, and where they may have come from */
-let migrations = [], stages = [];
+let migrations = [], stages = [], dialects = null;
 function renderOrigins(push = true) {
   const fams = data.top.slice(0, 40);
   show('origins', 'ಮೂಲ ಮತ್ತು ವಲಸೆ · Origins and migrations', `
@@ -825,6 +851,7 @@ async function main() {
   get('stories.json').then(s => { stories = s; }, () => {});
   get('data/census.json').then(c => { census ||= c; if (sel && view.name === 'lang') card(sel, false); }, () => {});
   get('migrations.json').then(m => { migrations = m; }, () => {});
+  get('dialects.json').then(d => { dialects = d; if (sel && view.name === 'lang') card(sel, false); }, () => {});
   get('stages.json').then(s => { stages = s.filter(x => byId.has(x.from) && byId.has(x.to)); if (sel && view.name === 'lang') card(sel, false); }, () => {});
 }
 addEventListener('hashchange', () => { const l = byId.get(location.hash.slice(1)); if (l && l !== sel) select(l, true); });

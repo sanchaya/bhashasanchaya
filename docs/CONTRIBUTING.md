@@ -6,12 +6,13 @@ Use the site's "Suggest a source or correction" link (a GitHub issue form). Ever
 
 ## Edit curated data
 
-Stories, migrations, stages and Indian records are JSON files described in [DATA.md](DATA.md). Rules:
+Stories, migrations, stages, dialects and Indian records are JSON files described in [DATA.md](DATA.md). Rules:
 
 - Every step or entry cites a source with a working `https://` link.
 - Story steps carry English (`text`) and Kannada (`kn`). Have Kannada read by a native speaker.
+- A dialect entry in `data/dialects.json` sits under the language its source places it in. Where another source counts it as a separate language, set `sep` to that language's Glottolog code and say so in `note`.
 - Say "oldest known" or "usually dated", not "first ever", unless the source says so. Show debated theories side by side.
-- Run `node test/langs.test.mjs`: it checks every story points at a mapped language or a valid pin, is cited and has Kannada text; every migration and stage is valid; the Eighth Schedule still has 22 languages.
+- Run `node test/langs.test.mjs`: it checks every story points at a mapped language or a valid pin, is cited and has Kannada text; every migration and stage is valid; the Eighth Schedule still has 22 languages; Census mother tongues add up to their totals; every curated dialect is cited and sits under a mapped language.
 
 ## Code style
 

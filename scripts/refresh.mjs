@@ -132,6 +132,88 @@ export async function wikidata() {
   return out;
 }
 
+// Wikidata items marked "dialect of" (P4913) a language with a Glottolog code: catches dialects Glottolog doesn't list.
+export async function wikidataDialects() {
+  const q = `SELECT ?pgc ?d ?gc ?en ?knl ?enw ?knw WHERE { ?p wdt:P1394 ?pgc . ?d wdt:P4913 ?p .
+    OPTIONAL { ?d wdt:P1394 ?gc } OPTIONAL { ?d rdfs:label ?en . FILTER(LANG(?en) = "en") } OPTIONAL { ?d rdfs:label ?knl . FILTER(LANG(?knl) = "kn") }
+    OPTIONAL { ?enw schema:about ?d; schema:isPartOf <https://en.wikipedia.org/> } OPTIONAL { ?knw schema:about ?d; schema:isPartOf <https://kn.wikipedia.org/> } }`;
+  const r = await fetch('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q), { headers: { ...UA, Accept: 'application/sparql-results+json' } });
+  if (!r.ok) throw new Error('Wikidata dialects ' + r.status);
+  return wikidataDialectRows((await r.json()).results.bindings);
+}
+export function wikidataDialectRows(bindings) {
+  const title = u => u && decodeURIComponent(u.value.split('/wiki/')[1]).replace(/_/g, ' ');
+  const out = new Map();
+  for (const b of bindings) {
+    const q = b.d.value.split('/').pop(), k = b.pgc.value + q;
+    if (!out.has(k)) out.set(k, { p: b.pgc.value, q, n: b.en?.value || '', ...(b.gc && { gc: b.gc.value }), ...(b.knl && { nn: b.knl.value }), ...(b.enw && { wp: title(b.enw) }), ...(b.knw && { kn: title(b.knw) }) });
+  }
+  return [...out.values()].filter(x => x.n);
+}
+
+// Dialects and varieties of the mapped languages of India, merged from four sources, each entry naming its sources:
+// Glottolog's dialect-level languoids, Wikidata "dialect of", the 2011 Census mother-tongue groupings (data/mothertongues.json)
+// and a curated, cited list (data/dialects.json). Where the Census or a curated source groups under a language something
+// Glottolog counts as a separate language, the entry says so (sep), and the separate language's card shows it (under).
+export const key = s => s.toLowerCase().normalize('NFKD').replace(/\(.*?\)|\[.*?\]/g, '').replace(/[^a-z]/g, '');
+export function buildDialects(languages, values, langs, { census, curated, wd, wdd, prev } = {}) {
+  const inIndia = new Set(langs.filter(l => (l.c || '').split(';').includes('IN')).map(l => l.id));
+  const byId = Object.fromEntries(languages.map(l => [l.ID, l]));
+  const cls = {};
+  for (const v of values) if (v.Parameter_ID === 'classification') cls[v.Language_ID] = v.Value.split('/');
+  const old = {};
+  for (const [lid, a] of Object.entries(prev?.langs || {})) for (const e of a) old[lid + (e.id || e.q || key(e.n))] = e;
+  const out = {}, list = id => (out[id] ||= []);
+  const find = (id, e) => (out[id] || []).find(x => (e.id && x.id === e.id) || (e.sep && x.sep === e.sep) || (e.q && x.q === e.q) || key(x.n) === key(e.n)
+    || x.n.split('/').some(a => e.n.split('/').some(b => key(a) && key(a) === key(b))));
+  const via = (x, v) => { if (!x.via.includes(v)) x.via.push(v); };
+  // 1. Glottolog: dialect-level languoids; a dialect of a dialect keeps its parent (p).
+  for (const l of languages) {
+    if (l.Level !== 'dialect' || !inIndia.has(l.Language_ID)) continue;
+    const up = (cls[l.ID] || []).at(-1), e = { n: l.Name, id: l.ID, ...(up && byId[up]?.Level === 'dialect' && { p: up }), via: ['glottolog'] };
+    const w = wd ? wd[l.ID] : old[l.Language_ID + l.ID];
+    for (const k of ['q', 'wp', 'kn', 'nn']) if (w?.[k] && w[k] !== l.Name) e[k] = w[k];
+    list(l.Language_ID).push(e);
+  }
+  // 2. Wikidata "dialect of": merge into a Glottolog dialect with the same code or name, else add.
+  const wrows = wdd ?? Object.entries(prev?.langs || {}).flatMap(([p, a]) => a.filter(e => e.via.includes('wikidata') && e.q).map(e => ({ ...e, gc: e.id || e.sep, p })));
+  for (const r of wrows) {
+    if (!inIndia.has(r.p) || r.gc === r.p) continue;
+    const own = r.gc && byId[r.gc]?.Level === 'dialect' && byId[r.gc].Language_ID === r.p;
+    const e = { n: r.n, q: r.q, ...(own && { id: r.gc }), ...(r.gc && byId[r.gc] && !own && { sep: r.gc, sepn: byId[r.gc].Name }) };
+    const x = find(r.p, e);
+    if (x) { via(x, 'wikidata'); for (const k of ['q', 'wp', 'kn', 'nn']) if (r[k] && !x[k] && r[k] !== x.n) x[k] = r[k]; }
+    else list(r.p).push({ ...e, ...(r.nn && { nn: r.nn }), ...(r.wp && { wp: r.wp }), ...(r.kn && { kn: r.kn }), via: ['wikidata'] });
+  }
+  // 3. Census 2011 mother tongues grouped under a language (the language's own row and "Others" are not varieties).
+  const under = {};
+  for (const g of census?.groups || []) {
+    if (!g.id || !inIndia.has(g.id)) continue;
+    for (const [n, c, gc] of g.mt) {
+      if (n === 'Others' || gc === g.id || key(n) === key(g.n)) continue;
+      const lv = gc && byId[gc]?.Level, e = { n, ...(lv === 'dialect' && byId[gc].Language_ID === g.id && { id: gc }), ...(lv === 'language' && { sep: gc }), ...(lv === 'dialect' && byId[gc].Language_ID !== g.id && { sep: gc }) };
+      if (e.sep) e.sepn = byId[gc].Name + (lv === 'dialect' ? ', a dialect of ' + byId[byId[gc].Language_ID].Name : '');
+      if (lv === 'language') (under[gc] ||= []).push([g.id, n, c]);
+      if (lv === 'dialect' && byId[gc].Language_ID !== g.id) (under[byId[gc].Language_ID] ||= []).push([g.id, n, c]);
+      const x = find(g.id, e) || (list(g.id).push({ ...e, via: [] }), out[g.id].at(-1));
+      x.sp = [2011, c]; via(x, 'census');
+      if (e.sep && !x.sep) { x.sep = e.sep; x.sepn = e.sepn; }
+    }
+  }
+  // 4. Curated, cited entries: add sources and notes to a matching entry, else add.
+  for (const [lid, a] of Object.entries(curated?.langs || {})) for (const c of a) {
+    const x = find(lid, c);
+    if (x) { x.src = [...(x.src || []), ...c.src]; if (c.note) x.note = c.note; if (c.nn && !x.nn) x.nn = c.nn; if (c.sep && !x.sep) x.sep = c.sep; }
+    else list(lid).push({ ...c, via: [] });
+    const e = find(lid, c);
+    if (e.sep && byId[e.sep] && !e.sepn) e.sepn = byId[e.sep].Name;
+    if (c.sep) for (const [t, u] of c.src) (under[c.sep] ||= []).push([lid, c.n, 0, t, u]);
+  }
+  for (const a of Object.values(out)) a.sort((p, q) => p.n.localeCompare(q.n));
+  const count = Object.values(out).reduce((t, a) => t + a.length, 0);
+  return { updated: today(), count, langs: out, under, census: census && [census.title, census.url] };
+}
+
 const SRC = ['sr', 'sc', 'r', 'rr'];
 
 // Point in polygon on plain longitude/latitude, good enough at state scale.
@@ -239,8 +321,8 @@ export function diff(prev, next) {
 async function main(dir, admin1) {
   const meta = JSON.parse(await readFile(join(dir, 'cldf/cldf-metadata.json'), 'utf8'));
   const version = (meta['dc:title'].match(/Glottolog database ([\d.]+)/) || [])[1] || 'unknown';
-  const data = build(parseCSV(await readFile(join(dir, 'cldf/languages.csv'), 'utf8')),
-    parseCSV(await readFile(join(dir, 'cldf/values.csv'), 'utf8')), version);
+  const languages = parseCSV(await readFile(join(dir, 'cldf/languages.csv'), 'utf8')), values = parseCSV(await readFile(join(dir, 'cldf/values.csv'), 'utf8'));
+  const data = build(languages, values, version);
   data.cite = meta['dc:bibliographicCitation'];
   data.credit = CREDIT; data.license = LICENSE;
   const prev = await readJSON('languages.json', null);
@@ -295,6 +377,16 @@ async function main(dir, admin1) {
   await writeFile('feed.xml', rss([...fresh, ...log]));
   await writeFile('changes.json', JSON.stringify([...fresh, ...log].slice(0, 2000), null, 0).replace(/},{/g, '},\n{'));
   if (prev && !fresh.length && prev.version === data.version) data.updated = prev.updated;
+  // Dialects: Glottolog, Wikidata, the 2011 Census and the curated list (keeps yesterday's Wikidata rows when it can't be reached).
+  let wdd = null;
+  try { wdd = await wikidataDialects(); console.log('wikidata dialects', wdd.length); } catch (e) { console.log('Wikidata dialects unreachable, keeping yesterday\'s:', e.message); }
+  const prevD = await readJSON('dialects.json', null);
+  const dial = buildDialects(languages, values, data.langs, { census: JSON.parse(await readFile(new URL('../data/mothertongues.json', import.meta.url), 'utf8')),
+    curated: JSON.parse(await readFile(new URL('../data/dialects.json', import.meta.url), 'utf8')), wd, wdd, prev: prevD });
+  dial.version = data.version;
+  if (prevD && JSON.stringify(prevD.langs) === JSON.stringify(dial.langs)) dial.updated = prevD.updated;
+  await writeFile('dialects.json', JSON.stringify(dial).replace(/\],"/g, '],\n"'));
+  console.log('dialects', dial.count);
   // Citations go in sources.json, loaded after the map is drawn, so the first load stays small.
   const src = {};
   for (const l of data.langs) {

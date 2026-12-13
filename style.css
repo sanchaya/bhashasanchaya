@@ -148,7 +148,11 @@ a{color:var(--primary)}
 .news li button{border:0;background:none;color:var(--primary);font-weight:600;padding:0}
 .dialects small{font-size:12px}
 .dialects li.hit{background:var(--hover);border-radius:8px;padding:6px 8px;margin:0 -8px}
-.dline{margin:4px 0 8px}
+.totals{display:flex;gap:10px;margin:2px 0 8px}
+.totals p{flex:1;margin:0;padding:8px 12px;border:1px solid var(--border);border-radius:12px;background:var(--card)}
+.totals b{display:block;font-size:24px;line-height:1.1;color:var(--primary)}
+.totals span{font-size:12.5px;color:var(--ink-soft)}
+.dline{margin:0 0 8px}
 .dline button{border:0;background:none;padding:0;color:var(--primary);font-weight:600;text-decoration:underline}
 .dialects small a{color:var(--ink-soft)}
 .dialects .news{margin:6px 0 0 14px}

@@ -328,11 +328,13 @@ $('filtersBtn').onclick = () => { open('filters'); if (narrow()) size('full'); }
 
 /* list: the answer to "which languages are here?" */
 let listLimit = 150;
-// Dialect totals beside the language totals, for the whole map and for India (dialects.json lists India only).
-const dialectLine = () => {
-  if (!dialects || (state.country && state.country !== 'IN') || state.macro && state.macro !== 'Eurasia') return '';
-  const n = Object.keys(dialects.langs).length, k = dialects.langs.nucl1305?.length || 0;
-  return `<p class="muted dline">ಉಪಭಾಷೆಗಳು · <b>${num(dialects.count)}</b> dialects and varieties of ${num(n)} languages of India${k ? `, ${num(k)} of them <button data-id="nucl1305">Kannada</button>` : ''}. Search for one by name.</p>`;
+// Totals at the top of the list: the languages shown, and the dialects and varieties listed for them (dialects.json).
+const dialectsOf = ls => { let n = 0, m = 0; for (const l of ls) { const a = dialects?.langs[l.id]; if (a) { n += a.length; m++; } } return [n, m]; };
+const totalsHtml = on => {
+  const [dn, dm] = dialectsOf(on), k = on.includes(byId.get('nucl1305')) && dialects?.langs.nucl1305?.length;
+  return `<div class="totals"><p><b>${num(on.length)}</b><span>ಭಾಷೆಗಳು · ${on.length === 1 ? 'language' : 'languages'}</span></p>
+    ${dialects ? `<p><b>${num(dn)}</b><span>ಉಪಭಾಷೆಗಳು · dialects and varieties</span></p>` : ''}</div>
+    ${dialects && dn ? `<p class="muted dline">Dialects are listed for ${num(dm)} of these languages${k ? `, ${num(k)} for <button data-id="nucl1305">Kannada</button>` : ''}. Search for any dialect by name.</p>` : ''}`;
 };
 const row = l => `<li><button data-id="${l.id}"><i style="background:${colourOf(l)}"></i><b>${esc(l.n)}</b><em>${esc(l.nn || '')}</em>
       <small>${esc([STATUS[l.s].en, data.groups[l.cl[0]] || 'isolate', l.st || (l.c && countryName(l.c.split(';')[0]))].filter(Boolean).join(' · '))}</small></button></li>`;
@@ -350,9 +352,9 @@ function renderList(push = false) {
   const by = d3.rollup(on, v => v.length, l => l.s);
   const total = on.length || 1;
   const html = `
+    ${totalsHtml(on)}
     <div class="summary" aria-hidden="true">${[1, 2, 3, 4, 5, 6, 0].map(s => `<i style="width:${(by.get(s) || 0) / total * 100}%;background:${STATUS[s].c}"></i>`).join('')}</div>
     <div class="counts">${[1, 2, 3, 4, 5, 6, 0].filter(s => by.get(s)).map(s => `<span style="--c:${STATUS[s].c}">${num(by.get(s))} ${STATUS[s].en}</span>`).join('')}</div>
-    ${dialectLine()}
     <div class="row">
       <button class="pill solid" data-act="filters">ಶೋಧಕ · Filters</button>
       ${state.group ? `<button class="pill" data-act="tree">ವಂಶವೃಕ್ಷ · Family tree</button>` : ''}
@@ -553,7 +555,7 @@ function dialectHtml(l) {
   return `<div class="sec" data-i="tree"><h3>ಉಪಭಾಷೆಗಳು · Dialects and varieties</h3>
     ${u.map(([p, n, c, t, h]) => { const lang = byId.has(p) ? `<button class="pill" data-id="${esc(p)}">${esc(byId.get(p).n)}</button>` : esc(p);
       return c ? `<p>The 2011 Census of India counts “${esc(n)}” (${num(c)} speakers) as a mother tongue under ${lang}.</p>` : `<p>Listed as a variety of ${lang} by ${link([t, h])}.</p>`; }).join('')}
-    ${a.length ? `<p class="muted">${num(a.length)} listed from Glottolog, Wikidata, the 2011 Census and cited studies. Sources do not always agree on what is a dialect and what is a separate language; where they differ, both are shown.</p>
+    ${a.length ? `<p class="muted">${num(a.length)} listed from Glottolog and Wikidata, and for India the 2011 Census and cited studies. Sources do not always agree on what is a dialect and what is a separate language; where they differ, both are shown.</p>
       ${many ? `<details><summary>ಎಲ್ಲವನ್ನೂ ತೋರಿಸಿ · Show all ${num(a.length)}</summary>${list}</details>` : list}` : ''}</div>`;
 }
 
@@ -685,8 +687,8 @@ function computedFacts() {
   out.push({ k: 'ಅಳಿದ ಭಾಷೆಗಳು', big: num(gone), act: () => indiaLike({ status: new Set([6]) }), t: `${num(gone)} languages on the map have no speakers left. Some are dormant and being revived.`, src: GL });
   const inSt = d3.rollup(langs.filter(l => (l.c || '').split(';').includes('IN') && l.st), v => v.length, l => l.st), [ts, tsn] = d3.greatest(inSt, ([, n]) => n);
   out.push({ k: 'ಭಾರತದ ಬಹುಭಾಷಾ ರಾಜ್ಯ', big: num(tsn), act: () => indiaLike({ country: 'IN', state: ts }), t: `${ts} has the most languages of any Indian state on this map: ${num(tsn)}.`, src: GL });
-  if (dialects) { const [di, dn] = d3.greatest(Object.entries(dialects.langs), ([, v]) => v.length); const dl = byId.get(di);
-    out.push({ k: 'ಉಪಭಾಷೆಗಳು', big: num(dialects.count), id: 'nucl1305', t: `${num(dialects.count)} dialects and varieties of ${num(Object.keys(dialects.langs).length)} languages of India are on the map, ${num(dialects.langs.nucl1305?.length || 0)} of them Kannada's. ${dl ? `${dl.n} has the most: ${num(dn)}.` : ''}`, src: ['Glottolog, Wikidata, Census of India 2011', dialects.census?.[1] || 'https://glottolog.org'] }); }
+  if (dialects) { const [di, dn] = d3.greatest(Object.entries(dialects.langs), ([, v]) => v.length), dl = byId.get(di);
+    out.push({ k: 'ಉಪಭಾಷೆಗಳು', big: num(dialects.count), id: di, t: `${num(dialects.count)} dialects and varieties of ${num(Object.keys(dialects.langs).length)} languages are listed, ${num(dialects.langs.nucl1305?.length || 0)} of them for Kannada.${dl ? ` ${dl.n} has the most: ${num(dn)}.` : ''}`, src: ['Glottolog and Wikidata; Census of India 2011', 'https://glottolog.org'] }); }
   const ms = d3.greatest(langs.filter(l => l.w), l => l.w.length);
   if (ms) out.push({ k: 'ಹೆಚ್ಚು ಲಿಪಿಗಳು', big: num(ms.w.length), id: ms.id, t: `${ms.n} is written in ${ms.w.length} scripts: ${ms.w.map(c => data.scripts[c]?.[0] || c).join(', ')}.`, src: ['Wikidata and Unicode CLDR', 'https://cldr.unicode.org'] });
   return out;
@@ -746,7 +748,7 @@ async function renderIndia(push = true) {
   const states = d3.sort(d3.rollup(endangered.filter(l => l.st), v => v.length, l => l.st), ([, n]) => -n).slice(0, 8);
   const tours = stories.filter(x => x.india || x.id === 'kannada' || x.id === 'andaman');
   show('india', 'ಭಾರತ · India', `
-    <p>${esc(num(ind.length))} languages on this map are spoken in India, in four big families and a few isolates.${dialects ? ` For ${num(Object.keys(dialects.langs).length)} of them the map also lists dialects and varieties: ${num(dialects.count)} in all, from Glottolog, Wikidata, the 2011 Census and cited studies.` : ''}</p>
+    <p>${esc(num(ind.length))} languages on this map are spoken in India, in four big families and a few isolates.${dialects ? (([n, m]) => ` For ${num(m)} of them the map also lists dialects and varieties: ${num(n)} in all, from Glottolog, Wikidata, the 2011 Census and cited studies.`)(dialectsOf(ind)) : ''}</p>
     ${census ? `<ul class="facts">${census.facts.map(f => `<li>${esc(f.t)} <a href="${esc(f.src[1])}" target="_blank" rel="noopener" title="${esc(f.src[0])}">↗</a></li>`).join('')}</ul>` : ''}
     <div class="row"><button class="pill solid" id="iMap">ಭಾರತದ ನಕ್ಷೆ · Show India</button><button class="pill" id="iFam">ಕುಟುಂಬವಾರು · By family</button><button class="pill" id="iScript">ಲಿಪಿವಾರು · By script</button></div>
     <div class="sec"><h3>ಕಥೆಗಳು · Stories of India</h3>

@@ -2,7 +2,8 @@
 //
 // A record id is a path built from the sources' own ids, so nothing renumbers when the data is rebuilt:
 //   <glottocode>                    the language
-//   <glottocode>/<kind>[/<key>]     a fact about it, e.g. nucl1305/speakers/2011, nucl1305/dialect/kund1259
+//   <glottocode>/<kind>[/<key>]     a fact about it, e.g. nucl1305/speakers/2011, nucl1305/dialect/kund1259,
+//                                   nucl1305/words/asjp:KANNADA (a word list), nucl1305/text/udhr:kan (a sample text)
 // New kinds of data follow the same pattern with the source's own key, e.g. <glottocode>/phoible/<inventory id>,
 // <glottocode>/wals/<feature id>, <glottocode>/grambank/<GB parameter id>.
 export const SITE = 'https://bhasha.sanchaya.net/';
@@ -22,6 +23,10 @@ export const slug = s => String(s || '').toLowerCase().normalize('NFC').replace(
 // so a link made before a dialect got a Glottolog code keeps working after.
 export const dialectKey = e => e.id || e.q || slug(e.n);
 export const dialectKeys = e => [e.id, e.q, slug(e.n), ...(e.aka || []).map(slug)].filter(Boolean);
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// The small ❝ Cite button beside a fact; the page opens the citation for data-cite.
+export const citeBtn = id => ` <button class="cite" data-cite="${esc(id)}" aria-label="ಉಲ್ಲೇಖಿಸಿ · Cite this">❝ ಉಲ್ಲೇಖಿಸಿ · Cite</button>`;
 
 export const rid = (...parts) => parts.filter(p => p != null && p !== '').join('/');
 export function parseRid(s) {
@@ -95,6 +100,18 @@ export function record(id, ctx) {
       if (!e) return null;
       const src = e.id ? ['Glottolog', glottolog(e.id)] : e.q ? ['Wikidata ' + e.q, wikidata(e.q)] : e.via?.includes('census') && ctx.dialects?.census ? ctx.dialects.census : e.src?.[0] || gl;
       return { ...r(dialectKey(e), '',  [e.nn && e.nn !== e.n ? e.nn : '', e.sp ? `${num(e.sp[1])} speakers (Census ${e.sp[0]})` : '', e.sep ? `counted as a separate language (${e.sepn || e.sep}) in Glottolog` : ''].filter(Boolean).join('; '), src, 'dialects.json'), id: rid(l.id, 'dialect', dialectKey(e)), title: `${e.n} (dialect or variety of ${l.n})` };
+    }
+    case 'words': case 'text': {
+      // Word lists and texts keep their source's own id (asjp:KANNADA, udhr:kan, sanchaya:…). They live in
+      // words/<shard>.json, which loads with the card, so ctx.words(langId) gives { m, entry } once it has.
+      const w = ctx.words?.(l.id), list = (kind === 'words' ? w?.entry?.w : w?.entry?.t) || [];
+      const e = key ? list.find(x => x.id === key) : list[0];
+      if (!e) return null;
+      const s = w.m.sources?.[e.id.slice(0, e.id.indexOf(':'))] || {};
+      const url = e.src?.[1] || (s.page ? s.page.replace('{id}', encodeURIComponent(e.id.slice(e.id.indexOf(':') + 1))) : s.url);
+      const value = kind === 'words' ? `${Object.keys(e.f || {}).length} of ${w.m.concepts?.length || 100} basic meanings${e.dn ? ', dialect ' + e.dn : ''}` : `${e.ti}, ${e.n}`;
+      return { ...r(e.id, kind === 'words' ? `basic word list (${e.n}${e.dn ? ', ' + e.dn : ''})` : `sample text (${e.ti}, ${e.n})`, value,
+        [[s.cite || s.n, e.by && 'contributed by ' + e.by].filter(Boolean).join(', '), url], `words/${l.id.slice(0, 2)}.json`), id: rid(l.id, kind, e.id) };
     }
     default: return null;
   }

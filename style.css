@@ -281,3 +281,13 @@ html[lang=en] .fbtn span{display:none}
 #citebox code{font-size:12.5px;background:var(--hover);padding:1px 6px;border-radius:6px}
 #citebox a{word-break:break-all}
 #citebox textarea{width:100%;box-sizing:border-box;margin:10px 0 6px;font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg,transparent);color:inherit;resize:vertical}
+/* basic words and sample text on the card (words.js) */
+.wpick{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink-soft);margin:0 0 8px}
+.wpick select{font:inherit;font-size:14px;padding:7px 9px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:40px;max-width:100%}
+table.words{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 6px}
+table.words th{text-align:left;font-size:12px;font-weight:600;color:var(--ink-soft);padding:4px 6px;border-bottom:1px solid var(--line)}
+table.words td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+table.words td.form{font-family:'Noto Sans',system-ui,sans-serif;font-weight:500;color:var(--ink)}
+.sample{margin:0 0 10px}
+.sample blockquote{margin:0 0 4px;padding:8px 12px;border-left:3px solid var(--primary);background:var(--hover);border-radius:8px;font-size:15px;line-height:1.6}
+.sample figcaption{font-size:12.5px}

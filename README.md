@@ -21,7 +21,7 @@
 | ಭಾಷೆ · Language | Interface in Kannada, Hindi, English, Tamil, Telugu or Malayalam. |
 | ಬಣ್ಣ · Themes | Six colour themes, including dark and high contrast. |
 
-Each **language card** shows: name in its own script; status with the reference it rests on; line of descent and a collapsible family tree; a branch layer on the map; older and newer stages (Old Kannada → Kannada); speakers today and over time; official status (Unicode CLDR, Indian Constitution, classical status, state languages); finders for gazettes, census reports, Constituent Assembly debates and books; scripts; recordings from Lingua Libre; the oldest description on record; a Wikipedia summary; share and copy-citation buttons.
+Each **language card** shows: name in its own script; status with the reference it rests on; line of descent and a collapsible family tree; a branch layer on the map; older and newer stages (Old Kannada → Kannada); speakers today and over time; official status (Unicode CLDR, Indian Constitution, classical status, state languages); finders for gazettes, census reports, Constituent Assembly debates and books; scripts; recordings from Lingua Libre; the oldest description on record; a Wikipedia summary; share and cite buttons. Every fact on the card has a stable id, a permalink and a ❝ Cite button (text, BibTeX, RIS, CSL-JSON); see [Record ids and citation](docs/DATA.md#record-ids-and-citation).
 
 ## Documentation
 

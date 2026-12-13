@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-13
+- Dialects on the map: 589 dialects of 308 languages that Glottolog places apart from their language now show as small diamonds (◇) in their language's colour. Hover or tap one to see its name; tap to open its language's card at that dialect. A selected language's dialects grow and are joined to it by thin lines. The ◇ button beside the zoom buttons hides or shows them. Dialects without a location of their own stay on their language's card, where the others have a "◇ on the map" link. No locations are guessed.
 - The data release now covers every cited file: a change to word lists, texts, sounds or grammar also gives a new release and a `data-<release>` tag, from the nightly and the weekly builds alike, so every citation links to files that hold its value.
 - Sounds and grammar can be cited too: each PHOIBLE inventory (`nucl1305/phoible/1734`) and each WALS or Grambank feature value (`nucl1305/wals/81A`, `nucl1305/grambank/GB020`) has a stable id, a permalink that opens the card at it, and a ❝ Cite button.
 - Cite any fact. Every language, dialect and fact on a card (status, line of descent, speakers, oldest description, scripts, official status, Indian records, each word list and sample text) has a stable id built from its source's own ids, such as `nucl1305/speakers/2011`, `nucl1305/dialect/kund1259` or `nucl1305/text/udhr:kan`, and a permalink that opens the card at it. The ❝ Cite button beside each one gives the citation as text, BibTeX, RIS or CSL-JSON, with the data release, the original source and the date accessed.

@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Kannada:wght@600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Telugu:wght@400;600&family=Noto+Sans+Malayalam:wght@400;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="style.css?v=22">
 <script data-cfasync="false">try { const t = localStorage.getItem('bs-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
 <body>
@@ -60,6 +60,7 @@
     </form>
     <div class="active" id="active" aria-label="Active filters"></div>
     <div class="zoom">
+      <button id="dpts" aria-pressed="true" title="ಉಪಭಾಷೆಗಳು · Dialects on the map" aria-label="Show dialects that have their own location on the map"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l7 8-7 8-7-8z"/></svg></button>
       <button id="globe" aria-pressed="false" title="3D globe" aria-label="3D globe"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></button>
       <button id="zin" aria-label="Zoom in">＋</button>
       <button id="zout" aria-label="Zoom out">－</button>
@@ -111,6 +112,6 @@
 <script data-cfasync="false" src="vendor/d3.min.js"></script>
 <script data-cfasync="false" src="vendor/topojson-client.min.js"></script>
 <!-- data-cfasync: keep Cloudflare Rocket Loader from delaying these; app.js needs d3 and topojson loaded first -->
-<script data-cfasync="false" src="app.js?v=25" type="module"></script>
+<script data-cfasync="false" src="app.js?v=26" type="module"></script>
 </body>
 </html>

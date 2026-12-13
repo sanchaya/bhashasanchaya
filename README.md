@@ -10,7 +10,7 @@
 
 | Menu | What it shows |
 |---|---|
-| Map and list (home) | Every language as a dot, coloured by status, family or script. Filter by continent, country, state, family, status and script. Search by language or dialect name (suggestions show both, with each dialect's language) or ask a plain question ("extinct languages of Karnataka"). The list loads as you scroll. |
+| Map and list (home) | Every language as a dot, coloured by status, family or script, and dialects with a location of their own as diamonds (◇, can be hidden). Filter by continent, country, state, family, status and script. Search by language or dialect name (suggestions show both, with each dialect's language) or ask a plain question ("extinct languages of Karnataka"). The list loads as you scroll. |
 | Time travel (bottom bar) | Slide from 1500 to today and watch languages enter the written record and fall silent. |
 | ಭಾರತ · India | India's 486 mapped languages; Census of India speaker counts for the 22 scheduled languages, 1971–2011, as a chart and as circles on the map; endangered India by state; the Brahmi script tree; India tours. |
 | ಸ್ವಾರಸ್ಯ · Fun facts | Cited records (oldest writing, most speakers, designed scripts…) and facts worked out from the data (country with the most languages, largest family…). |

@@ -54,6 +54,10 @@ function renderLangs(push = true) {
   });
 }
 let t = d3.zoomIdentity, W = 0, H = 0, globe = false, rot = [-78, -15], shown = [];
+// Dialect points: only dialects with a location of their own in Glottolog (or a cited one), drawn as small diamonds.
+let dpts = [], showD = true;
+try { showD = localStorage.getItem('bs-dialects') !== 'off'; } catch { /* private mode */ }
+const placeDialects = () => { for (const d of dpts) [d.x, d.y0] = flat([d.lo, d.la]); };
 const flat = d3.geoEqualEarth(), ortho = d3.geoOrthographic().clipAngle(90);
 let famColour = () => '#999', scriptColour = () => '#999', famTop = [], scriptTop = [];
 // Colours go to the biggest families and scripts among the languages shown, so India's own families get colours of their own.
@@ -118,6 +122,7 @@ function resize() {
   canvas.width = W * dpr; canvas.height = H * dpr;
   flat.fitExtent([[8, 70], [W - 8, H - 60]], { type: 'Sphere' });
   for (const l of langs) [l.x, l.y0] = flat([l.lo, l.la]);
+  placeDialects();
   draw();
 }
 function draw() {
@@ -151,6 +156,20 @@ function draw() {
     ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, 7);
     if (pass && colourBy === 'status') { ctx.strokeStyle = ink; ctx.lineWidth = 1.4; ctx.stroke(); }
     else { ctx.fillStyle = colourOf(l); ctx.globalAlpha = 0.88; ctx.fill(); ctx.globalAlpha = 1; }
+  }
+  // Dialect points over the language dots: a diamond outlined in its language's colour; the selected language's are larger and joined to it.
+  if (showD && dpts.length) {
+    const sp = sel && project(sel), card = css('--card');
+    for (const d of dpts) {
+      if (!d.l.on) continue;
+      const p = project(d);
+      if (!p || p[0] < -6 || p[1] < -6 || p[0] > W + 6 || p[1] > H + 6) continue;
+      const mine = d.l === sel, s = mine ? r + 3 : r + 0.6;
+      if (mine && sp) { ctx.beginPath(); ctx.moveTo(sp[0], sp[1]); ctx.lineTo(p[0], p[1]); ctx.strokeStyle = colourOf(d.l); ctx.globalAlpha = 0.5; ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1; }
+      shown.push([p[0], p[1], d.l, d.d]);
+      ctx.beginPath(); ctx.moveTo(p[0], p[1] - s); ctx.lineTo(p[0] + s, p[1]); ctx.lineTo(p[0], p[1] + s); ctx.lineTo(p[0] - s, p[1]); ctx.closePath();
+      ctx.fillStyle = card; ctx.fill(); ctx.strokeStyle = colourOf(d.l); ctx.lineWidth = mine ? 2 : 1.4; ctx.stroke();
+    }
   }
   // Census bubbles: area proportional to speakers.
   ctx.font = '600 11px Inter, sans-serif'; ctx.textAlign = 'center';
@@ -244,6 +263,11 @@ const sel3 = () => d3.select(canvas).transition().duration(reduced ? 0 : 700);
 $('zin').onclick = () => sel3().call(zoom.scaleBy, 2);
 $('zout').onclick = () => sel3().call(zoom.scaleBy, 0.5);
 $('zreset').onclick = () => sel3().call(zoom.transform, d3.zoomIdentity);
+$('dpts').setAttribute('aria-pressed', showD);
+$('dpts').onclick = () => {
+  showD = !showD; $('dpts').setAttribute('aria-pressed', showD); draw();
+  try { localStorage.setItem('bs-dialects', showD ? 'on' : 'off'); } catch { /* private mode */ }
+};
 $('globe').onclick = () => {
   globe = !globe; $('globe').setAttribute('aria-pressed', globe);
   d3.select(canvas).call(zoom.transform, d3.zoomIdentity);
@@ -264,18 +288,18 @@ function fitTo(list) {
 }
 function near(e) {
   const [mx, my] = d3.pointer(e, canvas);
-  let best = null, bd = 14 ** 2;
-  for (const [x, y, l] of shown) { const d = (x - mx) ** 2 + (y - my) ** 2; if (d < bd) { bd = d; best = l; } }
-  return { l: best, mx, my };
+  let best = [], bd = 14 ** 2;
+  for (const [x, y, l, dn] of shown) { const d = (x - mx) ** 2 + (y - my) ** 2; if (d < bd) { bd = d; best = [l, dn]; } }
+  return { l: best[0], d: best[1], mx, my };
 }
 canvas.addEventListener('pointermove', e => {
   if (e.buttons || e.pointerType === 'touch') return;
-  const { l, mx, my } = near(e), tip = $('tip');
+  const { l, d, mx, my } = near(e), tip = $('tip');
   tip.hidden = !l; canvas.style.cursor = l ? 'pointer' : '';
-  if (l) { tip.textContent = `${l.n}${l.nn ? ' · ' + l.nn : ''} · ${STATUS[l.s].en}`; tip.style.left = mx + 'px'; tip.style.top = my + 'px'; }
+  if (l) { tip.textContent = d ? `${d} · ಉಪಭಾಷೆ · dialect of ${l.n}` : `${l.n}${l.nn ? ' · ' + l.nn : ''} · ${STATUS[l.s].en}`; tip.style.left = mx + 'px'; tip.style.top = my + 'px'; }
 });
 canvas.addEventListener('pointerleave', () => { $('tip').hidden = true; });
-canvas.addEventListener('click', e => { const { l } = near(e); if (l) select(l, false); });
+canvas.addEventListener('click', e => { const { l, d } = near(e); if (l) { dialectFocus = d || ''; select(l, false); } });
 
 /* ---------- time travel ---------- */
 let timer = null;
@@ -337,7 +361,7 @@ const totalsHtml = on => {
   const [dn, dm] = dialectsOf(on), k = on.includes(byId.get('nucl1305')) && dialects?.langs.nucl1305?.length;
   return `<div class="totals"><p><b>${num(on.length)}</b><span>ಭಾಷೆಗಳು · ${on.length === 1 ? 'language' : 'languages'}</span></p>
     ${dialects ? `<p><b>${num(dn)}</b><span>ಉಪಭಾಷೆಗಳು · dialects and varieties</span></p>` : ''}</div>
-    ${dialects && dn ? `<p class="muted dline">Dialects are listed for ${num(dm)} of these languages${k ? `, ${num(k)} for <button data-id="nucl1305">Kannada</button>` : ''}. Search for any dialect by name.</p>` : ''}
+    ${dialects && dn ? `<p class="muted dline">Dialects are listed for ${num(dm)} of these languages${k ? `, ${num(k)} for <button data-id="nucl1305">Kannada</button>` : ''}. Search for any dialect by name.${(n => n ? ` ${num(n)} of them have a place of their own, shown on the map as ◇.` : '')(dpts.filter(d => d.l.on).length)}</p>` : ''}
     ${typology ? (([a, b]) => `<p class="muted dline">Sound inventories for ${num(a)} of these and grammar features for ${num(b)}, from PHOIBLE, WALS and Grambank. Open a language to see them.</p>`)([on.filter(l => hasTyp.s.has(l.id)).length, on.filter(l => hasTyp.g.has(l.id)).length]) : ''}`;
 };
 const row = l => `<li><button data-id="${l.id}"><i style="background:${colourOf(l)}"></i><b>${esc(l.n)}</b><em>${esc(l.nn || '')}</em>
@@ -384,6 +408,11 @@ $('pbody').addEventListener('click', e => {
   else if (b.dataset.id) { const l = byId.get(b.dataset.id); if (l) select(l, true); }
   else if (b.dataset.act) open(b.dataset.act);
   else if (b.dataset.g) { setFilter('group', b.dataset.g); }
+  else if (b.dataset.fly) {
+    const [lo, la] = b.dataset.fly.split(',').map(Number), [x, y0] = flat([lo, la]);
+    if (!showD) $('dpts').click();
+    flyTo({ lo, la, x, y0 }, 10);
+  }
 });
 
 /* filters */
@@ -596,7 +625,7 @@ function dialectHtml(l) {
     const src = [...e.via.map(v => DIALECT_VIA[v]?.(e)).filter(Boolean).map(x => link(x)), ...(e.wp ? [link(['Wikipedia', 'https://en.wikipedia.org/wiki/' + encodeURIComponent(e.wp)])] : []),
       ...(e.src || []).map(([t, h]) => link([t.replace(/,.*$/, ''), h], t))];
     const did = rid(l.id, 'dialect', dialectKey(e));
-    return `<li data-d="${esc(e.n)}" data-rid="${esc(did)}"><b>${esc(e.n)}</b>${e.nn && e.nn !== e.n ? ` · <span lang="${esc(l.iso || '')}">${esc(e.nn)}</span>` : ''}${e.aka ? ` · <span class="muted">also ${esc(e.aka.join(', '))}</span>` : ''}${e.sp ? ` · ${num(e.sp[1])} speakers (Census ${e.sp[0]})` : ''}
+    return `<li data-d="${esc(e.n)}" data-rid="${esc(did)}"><b>${esc(e.n)}</b>${e.nn && e.nn !== e.n ? ` · <span lang="${esc(l.iso || '')}">${esc(e.nn)}</span>` : ''}${e.aka ? ` · <span class="muted">also ${esc(e.aka.join(', '))}</span>` : ''}${e.sp ? ` · ${num(e.sp[1])} speakers (Census ${e.sp[0]})` : ''}${e.la != null ? ` · <button class="onmap" data-fly="${e.lo},${e.la}" title="Its own location in Glottolog">◇ on the map</button>` : ''}
       ${e.sep ? `<br><span class="muted">Glottolog counts it as a separate language: ${byId.has(e.sep) ? `<button data-id="${esc(e.sep)}">${esc(e.sepn || byId.get(e.sep).n)}</button>` : esc(e.sepn || e.sep)}</span>` : ''}
       ${e.note ? `<br><span class="muted">${esc(e.note)}</span>` : ''}
       <br><small class="muted">${src.join(' · ')}${citeBtn(did)}</small>${kids.has(e.id) ? `<ul class="news">${kids.get(e.id).map(item).join('')}</ul>` : ''}</li>`;
@@ -1053,7 +1082,7 @@ async function main() {
   get('stories.json').then(s => { stories = s; }, () => {});
   get('data/census.json').then(c => { census ||= c; if (sel && view.name === 'lang') card(sel, false); }, () => {});
   get('migrations.json').then(m => { migrations = m; }, () => {});
-  get('dialects.json').then(d => { dialects = d; indexDialects(); if (sel && view.name === 'lang') card(sel, false); else if (['list', 'search', 'india', 'facts'].includes(view.name)) open(view.name, false); }, () => {});
+  get('dialects.json').then(d => { dialects = d; indexDialects(); dpts = Object.entries(d.langs).flatMap(([id, a]) => (l => l ? a.filter(e => e.la != null).map(e => ({ l, d: e.n, la: e.la, lo: e.lo })) : [])(byId.get(id))); placeDialects(); draw(); if (sel && view.name === 'lang') card(sel, false); else if (['list', 'search', 'india', 'facts'].includes(view.name)) open(view.name, false); }, () => {});
   get('typology.json').then(t => { typology = t; hasTyp.s = new Set(t.ids.s); hasTyp.g = new Set(t.ids.g);
     if (sel && view.name === 'lang') card(sel, false); else if (['list', 'facts'].includes(view.name)) open(view.name, false); }, () => {});
   get('stages.json').then(s => { stages = s.filter(x => byId.has(x.from) && byId.has(x.to)); if (sel && view.name === 'lang') card(sel, false); }, () => {});

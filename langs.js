@@ -115,3 +115,10 @@ export function familyTree(langs, rootId, groups) {
   }
   return root;
 }
+
+// A handful of features a linguist looks for first; the full lists follow in "Show all".
+export const KEY_WALS = [['81A', 'ಪದಕ್ರಮ · Subject, object and verb'], ['85A', 'ಪೂರ್ವಸರ್ಗ, ಪರಸರ್ಗ · Adpositions'], ['86A', 'ಷಷ್ಠಿ ಮತ್ತು ನಾಮಪದ · Genitive and noun'], ['87A', 'ಗುಣವಾಚಕ ಮತ್ತು ನಾಮಪದ · Adjective and noun'],
+  ['90A', 'ಸಂಬಂಧಸೂಚಕ ಉಪವಾಕ್ಯ · Relative clause and noun'], ['26A', 'ಪ್ರತ್ಯಯಗಳು · Prefixes or suffixes'], ['49A', 'ವಿಭಕ್ತಿಗಳು · Number of cases'], ['98A', 'ಕರ್ತೃ, ಕರ್ಮ · Case alignment of nouns'], ['30A', 'ಲಿಂಗಗಳು · Number of genders'], ['13A', 'ಟೋನ್ · Tone']];
+export const KEY_GB = [['GB133', 'ಕ್ರಿಯಾಪದ ಕೊನೆಗೆ · Verb-final order'], ['GB131', 'ಕ್ರಿಯಾಪದ ಮೊದಲು · Verb-initial order'], ['GB074', 'ಪೂರ್ವಸರ್ಗಗಳು · Prepositions'], ['GB075', 'ಪರಸರ್ಗಗಳು · Postpositions'],
+  ['GB070', 'ವಿಭಕ್ತಿ ಪ್ರತ್ಯಯ · Case on nouns'], ['GB409', 'ಎರ್ಗೇಟಿವ್ · Ergative case marking'], ['GB044', 'ಬಹುವಚನ · Plural on nouns'], ['GB030', 'ಸರ್ವನಾಮದಲ್ಲಿ ಲಿಂಗ · Gender in he/she'],
+  ['GB028', 'ನಾವು: ಒಳಗೊಂಡು, ಹೊರತು · Inclusive and exclusive we'], ['GB057', 'ಸಂಖ್ಯಾ ವರ್ಗಕಗಳು · Numeral classifiers'], ['GB323', 'ಪರೋಕ್ಷ ಆಧಾರ · Marks indirect evidence']];

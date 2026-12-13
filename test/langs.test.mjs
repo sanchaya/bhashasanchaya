@@ -353,3 +353,4 @@ console.log('ok');
   }
 }
 await import('./words.test.mjs');
+await import('./share.test.mjs');

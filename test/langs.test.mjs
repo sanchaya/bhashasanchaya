@@ -218,6 +218,12 @@ console.log('ok');
   assert.equal(nextRelease('2026-12-13', '2026-12-13', true), '2026-12-13.2');
   assert.equal(nextRelease('2026-12-13.2', '2026-12-13', true), '2026-12-13.3');
   assert.equal(nextRelease(undefined, '2026-12-13', false), '2026-12-13');
+  // Any cited file counts, words and grammar included; build dates and version stamps don't.
+  const { changedFiles, normalise, CITED } = await import('../scripts/release.mjs');
+  assert.ok(['sounds.json', 'grammar.json', 'sources.json'].every(f => CITED.includes(f)));
+  assert.equal(normalise('{"updated":"2026-12-12","release":"2026-12-12","version":"x","langs":{"a":1}}'), normalise('{"updated":"2026-12-13","langs":{"a":1}}'));
+  const before = { 'words/nu.json': '{"a":1}', 'grammar.json': '{"updated":"1","gb":2}' }, now = { 'words/nu.json': '{"a":2}', 'grammar.json': '{"updated":"2","gb":2}', 'words/zz.json': '{}' };
+  assert.deepEqual(changedFiles(['words/nu.json', 'grammar.json', 'words/zz.json', 'gone.json'], f => now[f] ?? null, f => before[f] ?? null), ['words/nu.json', 'words/zz.json']);
 
   const data = JSON.parse(readFileSync(new URL('../languages.json', import.meta.url)));
   const dialects = JSON.parse(readFileSync(new URL('../dialects.json', import.meta.url)));

@@ -22,11 +22,19 @@ jobs:
         run: git clone -q --depth 1 https://github.com/unicode-org/udhr udhr
       - run: node test/langs.test.mjs
       - run: node scripts/words.mjs glottolog-cldf udhr
+      # Moves the data release when the words or texts changed, so citations of them point to a tag that holds them.
+      - run: node scripts/release.mjs
       - name: Commit the words if they changed
         run: |
-          git add words
+          git add words languages.json dialects.json
           git diff --cached --quiet && exit 0
           git config user.name "Om"
           git config user.email "115216+omshivaprakash@users.noreply.github.com"
           git commit -m "Weekly words and texts refresh"
           git pull --rebase && git push
+      - name: Tag the data release, so citations can find this exact data again
+        run: |
+          r=$(node -p "require('./languages.json').release || ''")
+          [ -n "$r" ] || exit 0
+          git ls-remote --exit-code --tags origin "refs/tags/data-$r" >/dev/null && exit 0
+          git tag "data-$r" && git push origin "data-$r"

@@ -31,6 +31,8 @@ jobs:
             git clone -q --depth 1 --branch "$tag" https://github.com/$r "$(basename $r)"
           done
           node scripts/typology.mjs glottolog-cldf phoible wals grambank
+      # Moves the data release when any cited file changed (languages, dialects, sources, sounds, grammar, words).
+      - run: node scripts/release.mjs
       - name: Commit the data if it changed
         run: |
           git diff --quiet languages.json sources.json changes.json feed.xml stages.json dialects.json sounds.json grammar.json typology.json && exit 0

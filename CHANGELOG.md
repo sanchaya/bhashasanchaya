@@ -1,6 +1,8 @@
 # Changelog
 
 ## 2026-12-13
+- Cite any fact. Every language, dialect and fact on a card (status, line of descent, speakers, oldest description, scripts, official status, Indian records) has a stable id built from its source's own ids, such as `nucl1305/speakers/2011` or `nucl1305/dialect/kund1259`, and a permalink that opens the card at it. The ❝ Cite button beside each one gives the citation as text, BibTeX, RIS or CSL-JSON, with the data release, the original source and the date accessed.
+- Data releases for citations: each nightly build that changes the data gets a release name (its date) and a `data-<release>` tag in the repository, so a cited value can be found again.
 - Fix: the dialects card in Did you know? showed "[object Object]" in place of the count. It now reads "Japanese has the most, 119, among them Aizu, Akita, Banshū."
 - Search shows dialects alongside languages. As you type, a list under the box shows matching languages and dialects, each dialect labelled with its language (ಉಪಭಾಷೆ · dialect of Kannada). Pressing Enter on a name that is not exact opens a results page with two sections, Languages and Dialects, instead of jumping to the first language. Keyboard: arrows to move, Enter to open, Esc to close.
 - Dialects for every language on the map, not only India: 13,916 for 3,133 languages from Glottolog (Wikidata's join on the next nightly refresh). Japanese (119), English (115) and Modern Greek (71) have the most; India keeps its Census and cited entries.

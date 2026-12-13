@@ -2,7 +2,8 @@
 // a language's card, its family tree, stories and findings all live in one panel beside or below the map.
 import { LANGS, translate } from './i18n.js';
 import { STATUS, FAMILY_COLOURS, MACRO, visible, firstYear, silent, commonsFile, commonsPage, audioLabel,
-  wikidataUrl, wikipediaUrl, archiveUrl, glottologRef, citation, vocabulary, parseQuery, familyTree } from './langs.js';
+  wikidataUrl, wikipediaUrl, archiveUrl, glottologRef, vocabulary, parseQuery, familyTree } from './langs.js';
+import { OFFICIAL, record, cite, rid, parseRid, dialectKey, indiaKeys } from './cite.js';
 
 // If a CDN optimiser (e.g. Cloudflare Rocket Loader) deferred the map libraries, wait for them instead of failing.
 if (!window.d3 || !window.topojson) await new Promise(res => {
@@ -377,7 +378,8 @@ function legendFor(kind) {
 }
 $('pbody').addEventListener('click', e => {
   const b = e.target.closest('button,[data-id]'); if (!b) return;
-  if (b.dataset.id) { const l = byId.get(b.dataset.id); if (l) select(l, true); }
+  if (b.dataset.cite) citeBox(b.dataset.cite);
+  else if (b.dataset.id) { const l = byId.get(b.dataset.id); if (l) select(l, true); }
   else if (b.dataset.act) open(b.dataset.act);
   else if (b.dataset.g) { setFilter('group', b.dataset.g); }
 });
@@ -422,7 +424,8 @@ function renderFilters(push = false) {
 /* language card */
 function select(l, fly) {
   sel = l;
-  if (location.hash.slice(1) !== l.id) history.replaceState(null, '', '#' + l.id);
+  if (parseRid(focusRid).lang !== l.id) focusRid = '';
+  if (parseRid(location.hash).lang !== l.id) history.replaceState(null, '', '#' + l.id); // keeps #<id>/<fact> permalinks
   if (!l.on) { stop(); state = F0(); setYear(9999, false); apply(); }
   if (fly) flyTo(l); else draw();
   card(l);
@@ -439,7 +442,8 @@ function speakersHtml(l) {
   const sr = speakerSeries(l), l2 = (l.sp || []).filter(p => p[2] === 'L2').at(-1);
   if (!sr && !l2) return '';
   const dated = sr?.pts.filter(p => p[0]) || [], max = d3.max(dated, p => p[1]) || 1, last = sr?.pts.at(-1);
-  return `<div class="sec" data-i="people"><h3>ಮಾತನಾಡುವವರು · Speakers</h3>
+  const sid = record(rid(l.id, 'speakers'), citeCtx())?.id;
+  return `<div class="sec" data-i="people"${sid ? ` data-rid="${esc(sid)}"` : ''}><h3>ಮಾತನಾಡುವವರು · Speakers${sid ? citeBtn(sid) : ''}</h3>
     ${last ? `<p><b class="big">${num(last[1])}</b> ${sr.kind ? esc(sr.kind) + ' ' : ''}speakers${last[0] ? ` in ${last[0]}` : ''}</p>` : ''}
     ${l2 ? `<p class="muted">Plus ${num(l2[1])} second-language speakers${l2[0] ? ` (${l2[0]})` : ''}.</p>` : ''}
     ${dated.length > 1 ? `<div class="spark" role="img" aria-label="Speakers over time">${dated.map(([y, n]) => `<span title="${y}: ${num(n)}"><i style="height:${Math.max(3, n / max * 100)}%"></i><small>${y}</small><em>${compact(n)}</em></span>`).join('')}</div>` : ''}
@@ -454,20 +458,20 @@ function card(l, push = true) {
     ${(() => { const sr = speakerSeries(l), last = sr?.pts.at(-1), w = (l.w || []).map(c => data.scripts[c]?.[0] || c);
       return last || w.length ? `<p class="glance" style="margin-top:-4px">${last ? `<span><b>${compact(last[1])}</b> speakers${last[0] ? ' · ' + last[0] : ''}</span>` : ''}${w.length ? `<span>${esc(w.slice(0, 3).join(', '))} script${w.length > 1 ? 's' : ''}</span>` : ''}</p>` : ''; })()}
     <p class="sub">${esc([...new Set(where)].join(' · '))}${l.k ? ' · ' + esc(l.k) : ''}</p>
-    <div class="sec" data-i="tree"><h3>ವಂಶಾವಳಿ · Line of descent</h3>
+    <div class="sec" data-i="tree" data-rid="${esc(rid(l.id, 'family'))}"><h3>ವಂಶಾವಳಿ · Line of descent${citeBtn(rid(l.id, 'family'))}</h3>
       ${l.cl.length ? `<ol class="lineage">${l.cl.map(id => `<li><button data-g="${esc(id)}" title="Map every language in ${esc(data.groups[id])}">${esc(data.groups[id])}</button></li>`).join('')}<li><button disabled>${esc(l.n)}</button></li></ol>
         <div class="row"><button class="pill" data-tree="${esc(l.cl[0])}">ವಂಶವೃಕ್ಷ · Family tree</button><button class="pill solid" id="descent">▶ Show descent on the map</button></div>` : '<p class="muted">An isolate: Glottolog relates it to no other language.</p>'}
       ${stageHtml(l)}</div>
     ${dialectHtml(l)}
-    <div class="sec" data-i="${l.s === 6 ? 'silent' : l.s >= 2 ? 'warn' : 'leaf'}" style="--c:${s.c}"><h3>ಸ್ಥಿತಿ · Living or lost</h3><p class="lead">${esc(s.desc)}</p>
+    <div class="sec" data-i="${l.s === 6 ? 'silent' : l.s >= 2 ? 'warn' : 'leaf'}" style="--c:${s.c}" data-rid="${esc(rid(l.id, 'status'))}"><h3>ಸ್ಥಿತಿ · Living or lost${citeBtn(rid(l.id, 'status'))}</h3><p class="lead">${esc(s.desc)}</p>
       ${l.ly ? `<p>Last recorded in use: <b>${l.ly < 0 ? -l.ly + ' BCE' : l.ly}</b> (Glottolog)</p>` : ''}
       ${x.sc ? `<p class="quote">“${esc(x.sc)}”</p>` : ''}
       ${x.sr ? `<a class="chip" href="${glottologRef(x.sr)}" target="_blank" rel="noopener">Source for this status ↗</a>` : ''}</div>
-    <div class="sec" data-i="scroll"><h3>ಹಳೆಯ ದಾಖಲೆ · Oldest description</h3>
+    <div class="sec" data-i="scroll" data-rid="${esc(rid(l.id, 'oldest'))}"><h3>ಹಳೆಯ ದಾಖಲೆ · Oldest description${l.y ? citeBtn(rid(l.id, 'oldest')) : ''}</h3>
       ${l.y ? `<p><b class="big">${l.y}</b></p>${x.r ? `<p class="ref">${esc(x.r)}</p>` : ''}${x.rr ? `<a class="chip" href="${glottologRef(x.rr)}" target="_blank" rel="noopener">Reference in Glottolog ↗</a>` : ''}` : '<p class="muted">Glottolog lists no grammar, dictionary or text yet.</p>'}</div>
     ${speakersHtml(l)}
     ${recordsHtml(l)}
-    <div class="sec" data-i="pen"><h3>ಲಿಪಿ · Script</h3><p class="lead">${l.w?.length ? l.w.map(c => esc(data.scripts[c]?.[0] || c) + (data.scripts[c]?.[1] ? ' · ' + esc(data.scripts[c][1]) : '')).join(', ') : '<span class="muted">No script recorded: many languages are mainly spoken.</span>'}</p></div>
+    <div class="sec" data-i="pen" data-rid="${esc(rid(l.id, 'script'))}"><h3>ಲಿಪಿ · Script${l.w?.length ? citeBtn(rid(l.id, 'script')) : ''}</h3><p class="lead">${l.w?.length ? l.w.map(c => esc(data.scripts[c]?.[0] || c) + (data.scripts[c]?.[1] ? ' · ' + esc(data.scripts[c][1]) : '')).join(', ') : '<span class="muted">No script recorded: many languages are mainly spoken.</span>'}</p></div>
     <div class="sec" data-i="sound"><h3>ಕೇಳಿ · Hear it</h3>
       ${l.au?.length ? `<div class="hear">${l.au.map(f => `<figure><audio controls preload="none" src="${esc(commonsFile(f))}"></audio><figcaption>${esc(audioLabel(f))} · <a href="${esc(commonsPage(f))}" target="_blank" rel="noopener">Commons ↗</a></figcaption></figure>`).join('')}</div>`
         : `<p class="muted">No recording linked yet. Record one on <a href="https://lingualibre.org" target="_blank" rel="noopener">Lingua Libre</a> and it appears here after the nightly refresh.</p>`}
@@ -480,7 +484,7 @@ function card(l, push = true) {
       ${l.kn ? `<a class="pill" href="${esc(wikipediaUrl(l, 'kn'))}" target="_blank" rel="noopener">ಕನ್ನಡ ವಿಕಿಪೀಡಿಯ ↗</a>` : ''}
       <a class="pill" href="${esc(archiveUrl(l))}" target="_blank" rel="noopener">Archive.org texts ↗</a>
       <button class="pill solid" id="share">ಹಂಚಿ · Share</button>
-      <button class="pill solid" id="cite">Copy citation</button>
+      <button class="pill solid" data-cite="${esc(l.id)}">❝ ಉಲ್ಲೇಖಿಸಿ · Cite</button>
     </div>`;
   show('lang', l.n, html, { push: push && view.name !== 'lang' });
   $('pbody').querySelector('[data-tree]')?.addEventListener('click', e => { treeRoot = e.currentTarget.dataset.tree; open('tree'); });
@@ -502,20 +506,49 @@ function card(l, push = true) {
     try { if (navigator.share) { await navigator.share({ title: l.n + ' · ಭಾಷಾ ಸಂಚಯ', text, url }); return; } } catch (err) { if (err.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(url); e.target.textContent = 'Link copied'; } catch { e.target.textContent = url; }
   };
-  $('cite').onclick = async e => {
-    try { await navigator.clipboard.writeText(citation(l, data, x)); e.target.textContent = 'Copied'; }
-    catch { e.target.textContent = 'Copy blocked by the browser'; }
-  };
   if (dialectFocus) {
     const li = [...$('pbody').querySelectorAll('[data-d]')].find(x => x.dataset.d === dialectFocus); dialectFocus = '';
     if (li) { li.closest('details')?.setAttribute('open', ''); li.classList.add('hit'); li.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' }); }
+  }
+  if (focusRid) { // a permalink to one fact: highlight it once the file it lives in has loaded
+    const rec = record(focusRid, citeCtx()), all = [...$('pbody').querySelectorAll('[data-rid]')], { lang: fl, kind: fk } = parseRid(focusRid);
+    const el = rec && (all.find(x => x.dataset.rid === rec.id) || all.find(x => x.dataset.rid.startsWith(rid(fl, fk)))); // e.g. an older speaker count: its section
+    if (el) { el.closest('details')?.setAttribute('open', ''); el.classList.add('hit'); el.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' }); }
   }
   if (l.wp) fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(l.wp)}`).then(r => r.ok ? r.json() : null)
     .then(w => { if (w?.extract && sel === l && $('wiki')) { $('wiki').textContent = w.extract + ' (Wikipedia, CC BY-SA)'; $('wikibox').hidden = false; } }).catch(() => {});
 }
 
+/* citations: every record has a stable id (cite.js), a permalink #<id> and a citation in four formats */
+let focusRid = '';
+const citeCtx = () => ({ data, byId, src, census, dialects, countryName });
+const citeBtn = id => ` <button class="cite" data-cite="${esc(id)}" aria-label="ಉಲ್ಲೇಖಿಸಿ · Cite this">❝ ಉಲ್ಲೇಖಿಸಿ · Cite</button>`;
+const FORMATS = [['text', 'Text'], ['bibtex', 'BibTeX'], ['ris', 'RIS'], ['csl', 'CSL-JSON']];
+let citeFormat = 'text';
+function citeBox(id) {
+  const rec = record(id, citeCtx());
+  if (!rec) return;
+  const c = cite(rec, { release: data.release, version: data.version, updated: data.updated, accessed: new Date().toLocaleDateString('en-CA') });
+  let d = $('citebox');
+  if (!d) { d = document.createElement('dialog'); d.id = 'citebox'; document.body.append(d); d.addEventListener('click', e => { if (e.target === d) d.close(); }); }
+  d.innerHTML = `<h3>ಉಲ್ಲೇಖಿಸಿ · Cite this</h3>
+    <p class="lead">${esc(rec.title)}</p>
+    <p class="muted">ಸ್ಥಿರ ಗುರುತು · Stable id: <code translate="no">${esc(rec.id)}</code><br>ಶಾಶ್ವತ ಕೊಂಡಿ · Permalink: <a href="${esc(c.url)}" translate="no">${esc(c.url)}</a></p>
+    <div class="chips" id="cFmt">${FORMATS.map(([k, t]) => `<button data-f="${k}" aria-pressed="${k === citeFormat}">${t}</button>`).join('')}</div>
+    <textarea id="cOut" readonly rows="8" translate="no" aria-label="ಉಲ್ಲೇಖದ ಪಠ್ಯ · Citation text"></textarea>
+    <p class="muted">${data.release ? 'ದತ್ತಾಂಶ ಆವೃತ್ತಿ · Data release ' + esc(data.release) + ': the tagged snapshot in the citation keeps this exact value findable.' : 'ದತ್ತಾಂಶ ಆವೃತ್ತಿ · Data of ' + esc(data.updated) + ' (Glottolog ' + esc(data.version) + ').'} Please also cite the original source.</p>
+    <div class="row"><button class="pill solid" id="cCopy">ನಕಲಿಸಿ · Copy</button><button class="pill" id="cLink">ಕೊಂಡಿ ನಕಲಿಸಿ · Copy link</button><button class="pill" id="cClose">ಮುಚ್ಚಿ · Close</button></div>`;
+  const out = $('cOut'), fill = () => { out.value = c[citeFormat]; d.querySelectorAll('#cFmt button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === citeFormat)); };
+  fill();
+  $('cFmt').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { citeFormat = b.dataset.f; fill(); } };
+  const copy = async (text, b) => { try { await navigator.clipboard.writeText(text); b.textContent = 'ನಕಲಾಯಿತು · Copied'; } catch { out.select(); b.textContent = 'Copy blocked by the browser: select and copy'; } };
+  $('cCopy').onclick = e => copy(out.value, e.currentTarget);
+  $('cLink').onclick = e => copy(c.url, e.currentTarget);
+  $('cClose').onclick = () => d.close();
+  if (!d.open) d.showModal();
+}
+
 // Official status (CLDR by country; curated and cited for India) and finders for official records and books.
-const OFFICIAL = { official: 'official language', de_facto_official: 'official in practice', official_regional: 'official in a region' };
 const IN_KIND = { constitution: 'ಸಂವಿಧಾನ · Constitution', classical: 'ಅಭಿಜಾತ · Classical', union: 'ಒಕ್ಕೂಟ · Union', state: 'ರಾಜ್ಯ · State', debate: 'ಸಂವಿಧಾನ ಸಭೆ · Constituent Assembly' };
 const ia = q => `https://archive.org/search?query=${encodeURIComponent(q)}&and%5B%5D=${encodeURIComponent('mediatype:"texts"')}`;
 function recordsHtml(l) {
@@ -528,9 +561,10 @@ function recordsHtml(l) {
     ['Books about it (Open Library)', `https://openlibrary.org/search?q=${encodeURIComponent(`subject:"${n} language"`)}`],
     ['Grammars and dictionaries (Glottolog)', `https://glottolog.org/resource/languoid/id/${l.id}#refs`],
   ];
+  const ik = indiaKeys(l.in);
   return `<div class="sec" data-i="gov"><h3>ದಾಖಲೆಗಳು · Official status and records</h3>
-    ${l.of?.length ? `<p>${l.of.map(([c, st]) => `${esc(countryName(c))}: ${OFFICIAL[st] || esc(st)}`).join(' · ')} <span class="muted">(Unicode CLDR)</span></p>` : '<p class="muted">Not an official language of any country in Unicode CLDR.</p>'}
-    ${l.in?.length ? `<div class="tiles">${l.in.map(x => `<div class="tile"><b>${IN_KIND[x.k] || ''}</b><span>${esc(x.t)}</span><a href="${esc(x.src[1])}" target="_blank" rel="noopener">${esc(x.src[0])} ↗</a></div>`).join('')}</div>` : ''}
+    ${l.of?.length ? `<p data-rid="${esc(rid(l.id, 'official'))}">${l.of.map(([c, st]) => `${esc(countryName(c))}: ${OFFICIAL[st] || esc(st)}`).join(' · ')} <span class="muted">(Unicode CLDR)</span>${citeBtn(rid(l.id, 'official'))}</p>` : '<p class="muted">Not an official language of any country in Unicode CLDR.</p>'}
+    ${l.in?.length ? `<div class="tiles">${l.in.map((x, i) => `<div class="tile" data-rid="${esc(rid(l.id, 'india', ik[i]))}"><b>${IN_KIND[x.k] || ''}${citeBtn(rid(l.id, 'india', ik[i]))}</b><span>${esc(x.t)}</span><a href="${esc(x.src[1])}" target="_blank" rel="noopener">${esc(x.src[0])} ↗</a></div>`).join('')}</div>` : ''}
     <p class="muted">Find official records and books (searches of public archives):</p>
     <div class="chips-links">${finders.map(([t, u]) => `<a class="chip" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('')}</div></div>`;
 }
@@ -546,10 +580,11 @@ function dialectHtml(l) {
   const item = e => {
     const src = [...e.via.map(v => DIALECT_VIA[v]?.(e)).filter(Boolean).map(x => link(x)), ...(e.wp ? [link(['Wikipedia', 'https://en.wikipedia.org/wiki/' + encodeURIComponent(e.wp)])] : []),
       ...(e.src || []).map(([t, h]) => link([t.replace(/,.*$/, ''), h], t))];
-    return `<li data-d="${esc(e.n)}"><b>${esc(e.n)}</b>${e.nn && e.nn !== e.n ? ` · <span lang="${esc(l.iso || '')}">${esc(e.nn)}</span>` : ''}${e.aka ? ` · <span class="muted">also ${esc(e.aka.join(', '))}</span>` : ''}${e.sp ? ` · ${num(e.sp[1])} speakers (Census ${e.sp[0]})` : ''}
+    const did = rid(l.id, 'dialect', dialectKey(e));
+    return `<li data-d="${esc(e.n)}" data-rid="${esc(did)}"><b>${esc(e.n)}</b>${e.nn && e.nn !== e.n ? ` · <span lang="${esc(l.iso || '')}">${esc(e.nn)}</span>` : ''}${e.aka ? ` · <span class="muted">also ${esc(e.aka.join(', '))}</span>` : ''}${e.sp ? ` · ${num(e.sp[1])} speakers (Census ${e.sp[0]})` : ''}
       ${e.sep ? `<br><span class="muted">Glottolog counts it as a separate language: ${byId.has(e.sep) ? `<button data-id="${esc(e.sep)}">${esc(e.sepn || byId.get(e.sep).n)}</button>` : esc(e.sepn || e.sep)}</span>` : ''}
       ${e.note ? `<br><span class="muted">${esc(e.note)}</span>` : ''}
-      <br><small class="muted">${src.join(' · ')}</small>${kids.has(e.id) ? `<ul class="news">${kids.get(e.id).map(item).join('')}</ul>` : ''}</li>`;
+      <br><small class="muted">${src.join(' · ')}${citeBtn(did)}</small>${kids.has(e.id) ? `<ul class="news">${kids.get(e.id).map(item).join('')}</ul>` : ''}</li>`;
   };
   const top = a.filter(e => !ids.has(e.p)), many = a.length > 8;
   const list = `<ul class="news dialects">${top.map(item).join('')}</ul>`;
@@ -932,8 +967,8 @@ async function main() {
   vocab = vocabulary(data, countryName);
   new ResizeObserver(resize).observe(canvas);
   resize(); apply(); renderList();
-  const pick = byId.get(location.hash.slice(1));
-  if (pick) select(pick, true);
+  const h = parseRid(location.hash), pick = byId.get(h.lang);
+  if (pick) { if (h.kind) focusRid = rid(h.lang, h.kind, h.key); select(pick, true); }
   get('sources.json').then(s => { src = s; if (sel && view.name === 'lang') card(sel, false); }, () => {});
   get('changes.json').then(c => { log = c; }, () => {});
   get('stories.json').then(s => { stories = s; }, () => {});
@@ -942,6 +977,11 @@ async function main() {
   get('dialects.json').then(d => { dialects = d; indexDialects(); if (sel && view.name === 'lang') card(sel, false); else if (['list', 'search', 'india', 'facts'].includes(view.name)) open(view.name, false); }, () => {});
   get('stages.json').then(s => { stages = s.filter(x => byId.has(x.from) && byId.has(x.to)); if (sel && view.name === 'lang') card(sel, false); }, () => {});
 }
-addEventListener('hashchange', () => { const l = byId.get(location.hash.slice(1)); if (l && l !== sel) select(l, true); });
+addEventListener('hashchange', () => {
+  const h = parseRid(location.hash), l = byId.get(h.lang);
+  if (!l) return;
+  focusRid = h.kind ? rid(h.lang, h.kind, h.key) : '';
+  if (l !== sel) select(l, true); else if (focusRid) card(l, false);
+});
 main();
 try { if ('serviceWorker' in navigator && /(^|\.)sanchaya\.net$|github\.io$/.test(location.hostname)) navigator.serviceWorker.register('sw.js'); } catch { /* sandboxed frames refuse it */ }

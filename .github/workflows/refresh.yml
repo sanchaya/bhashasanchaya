@@ -29,3 +29,9 @@ jobs:
           git config user.email "115216+omshivaprakash@users.noreply.github.com"
           git commit -m "Nightly language refresh" languages.json sources.json changes.json feed.xml stages.json dialects.json
           git pull --rebase && git push
+      - name: Tag the data release, so citations can find this exact data again
+        run: |
+          r=$(node -p "require('./languages.json').release || ''")
+          [ -n "$r" ] || exit 0
+          git ls-remote --exit-code --tags origin "refs/tags/data-$r" >/dev/null && exit 0
+          git tag "data-$r" && git push origin "data-$r"

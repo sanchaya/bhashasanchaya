@@ -1,6 +1,7 @@
 // ಭಾಷಾ ಸಂಚಯ: every language in languages.json on a full-screen map (flat or globe). Filters, search, the list,
 // a language's card, its family tree, stories and findings all live in one panel beside or below the map.
 import { LANGS, translate } from './i18n.js';
+import { fillWords } from './words.js';
 import { STATUS, FAMILY_COLOURS, MACRO, visible, firstYear, silent, commonsFile, commonsPage, audioLabel,
   wikidataUrl, wikipediaUrl, archiveUrl, glottologRef, citation, vocabulary, parseQuery, familyTree } from './langs.js';
 
@@ -446,7 +447,7 @@ function speakersHtml(l) {
     <p class="muted">Source: <a href="${esc(sr ? sr.src[1] : wikidataUrl(l))}" target="_blank" rel="noopener">${esc(sr ? sr.src[0] : 'Wikidata')} ↗</a>. Counts depend on how each census or survey asked, so compare with care.</p></div>`;
 }
 function card(l, push = true) {
-  const s = STATUS[l.s], x = src?.[l.id] || {};
+  const s = STATUS[l.s], x = src?.[l.id] || {}, focus = dialectFocus;
   const where = [l.st, ...(l.c || '').split(';').filter(Boolean).map(countryName), l.m].filter(Boolean);
   const html = `
     ${l.nn ? `<p class="native" lang="${esc(l.iso || '')}">${esc(l.nn)}</p>` : ''}
@@ -472,6 +473,7 @@ function card(l, push = true) {
       ${l.au?.length ? `<div class="hear">${l.au.map(f => `<figure><audio controls preload="none" src="${esc(commonsFile(f))}"></audio><figcaption>${esc(audioLabel(f))} · <a href="${esc(commonsPage(f))}" target="_blank" rel="noopener">Commons ↗</a></figcaption></figure>`).join('')}</div>`
         : `<p class="muted">No recording linked yet. Record one on <a href="https://lingualibre.org" target="_blank" rel="noopener">Lingua Libre</a> and it appears here after the nightly refresh.</p>`}
       <a class="chip" href="${esc(archiveUrl(l, 'audio'))}" target="_blank" rel="noopener">Recordings on Archive.org ↗</a></div>
+    <div id="wordsbox"></div>
     <div class="sec" data-i="book" id="wikibox" hidden><h3>Wikipedia</h3><p id="wiki"></p></div>
     <div class="row links">
       <a class="pill" href="https://glottolog.org/resource/languoid/id/${esc(l.id)}" target="_blank" rel="noopener">Glottolog ↗</a>
@@ -510,6 +512,7 @@ function card(l, push = true) {
     const li = [...$('pbody').querySelectorAll('[data-d]')].find(x => x.dataset.d === dialectFocus); dialectFocus = '';
     if (li) { li.closest('details')?.setAttribute('open', ''); li.classList.add('hit'); li.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' }); }
   }
+  fillWords(l, $('wordsbox'), () => sel === l && view.name === 'lang', focus);
   if (l.wp) fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(l.wp)}`).then(r => r.ok ? r.json() : null)
     .then(w => { if (w?.extract && sel === l && $('wiki')) { $('wiki').textContent = w.extract + ' (Wikipedia, CC BY-SA)'; $('wikibox').hidden = false; } }).catch(() => {});
 }

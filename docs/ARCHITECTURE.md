@@ -10,6 +10,7 @@ A static site: GitHub Pages serves the files as they are. There is no server, da
 | `style.css` | All styles. Sanchaya colours as CSS variables using `light-dark()`; themes via `html[data-theme=…]`; the panel becomes a bottom sheet below 760 px. |
 | `app.js` | The application (ES module). See below. |
 | `langs.js` | Pure helpers shared by the app and the tests: status labels and colours, filters, URLs, citation text, plain-language query parser, family tree builder. |
+| `words.js` | Basic words and sample text on a card: loads `words/meta.json` and the card's shard when the card opens, renders the list picker, table and text, and the invitation to add words with Sanchaya where nothing is recorded. |
 | `i18n.js` | Interface translations and `translate()` (see [TRANSLATING.md](TRANSLATING.md)). |
 | `sw.js` | Service worker for offline use and install. Registered only on `*.sanchaya.net` and `*.github.io`. |
 | `manifest.webmanifest` | Installable app (PWA) settings. |
@@ -18,7 +19,8 @@ A static site: GitHub Pages serves the files as they are. There is no server, da
 | `languages.json`, `sources.json`, `changes.json`, `feed.xml`, `stages.json`, `dialects.json` | Generated nightly. See [DATA.md](DATA.md). |
 | `stories.json`, `migrations.json`, `data/*.json` | Curated, cited, edited by hand. |
 | `scripts/refresh.mjs` | The nightly data build. |
-| `test/langs.test.mjs` | Tests for helpers, the refresh pipeline and every curated file. |
+| `scripts/words.mjs` | The weekly words and texts build (`words/`). |
+| `test/langs.test.mjs` | Tests for helpers, the refresh pipeline and every curated file; runs `test/words.test.mjs` for the words build, `data/concepts.json`, `data/words.json` and `words/`. |
 
 ## How `app.js` is organised
 

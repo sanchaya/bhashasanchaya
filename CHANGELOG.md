@@ -1,6 +1,10 @@
 # Changelog
 
 ## 2026-12-13
+- Basic words on each language card: the 100-meaning Swadesh list (ASJP), with Kannada and English glosses, for 6,059 languages and 102 dialects, from the ASJP Database and six Lexibank datasets (DravLex for Dravidian, NorthEuraLex, Austro-Asiatic, Sino-Tibetan, Kho-Bwa, Southern Chin). Kannada has 5 lists. A picker switches between lists and dialects; each list links to its source.
+- Sample text on each card: Article 1 of the Universal Declaration of Human Rights in 432 languages (UDHR in Unicode, from OHCHR), with the Kannada and English text to compare.
+- Where a card has no words or text, it asks speakers to add them with Sanchaya ("Add words or a text" form, or the Sanchaya contact page). Contributions go in `data/words.json`, credited by name.
+- Both load only when a card opens (`words/`, one small file per two-letter code prefix), rebuilt weekly.
 - Fix: the dialects card in Did you know? showed "[object Object]" in place of the count. It now reads "Japanese has the most, 119, among them Aizu, Akita, Banshū."
 - Search shows dialects alongside languages. As you type, a list under the box shows matching languages and dialects, each dialect labelled with its language (ಉಪಭಾಷೆ · dialect of Kannada). Pressing Enter on a name that is not exact opens a results page with two sections, Languages and Dialects, instead of jumping to the first language. Keyboard: arrows to move, Enter to open, Esc to close.
 - Dialects for every language on the map, not only India: 13,916 for 3,133 languages from Glottolog (Wikidata's join on the next nightly refresh). Japanese (119), English (115) and Modern Greek (71) have the most; India keeps its Census and cited entries.

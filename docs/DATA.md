@@ -7,9 +7,10 @@ Every fact on the site comes from a named source and links back to it. Nothing i
 | Source | Used for | Licence |
 |---|---|---|
 | [Glottolog](https://glottolog.org) CLDF (latest release) | Languages, locations, families and classification, endangerment status (AES: UNESCO, Ethnologue and ElCat combined), oldest description, first and last years of documentation, branch centre points | CC BY 4.0 |
-| [Wikidata](https://www.wikidata.org) (via Glottolog code P1394) | Item links, English and Kannada Wikipedia articles, scripts (P282), native names (P1705, or the item's label in its own language), speaker counts with dates (P1098 with P585, first/second language via P518), older and newer stages (P1365, P144) | CC0 |
+| [Wikidata](https://www.wikidata.org) (via Glottolog code P1394) | Item links, English and Kannada Wikipedia articles, scripts (P282), native names (P1705, or the item's label in its own language), speaker counts with dates (P1098 with P585, first/second language via P518), older and newer stages (P1365, P144), dialects (P4913 "dialect of") | CC0 |
 | [Wikipedia](https://www.wikipedia.org) | Summaries on cards (fetched live), and the sources for stories, migrations, stages and Indian official records | CC BY-SA |
 | [Census of India 2011, Paper 1 of 2018, Statement 5](https://cdn.downtoearth.org.in/library/0.58521300_1530794876_census-of-india-2011.pdf) | Speakers of the 22 scheduled languages, 1971–2011 | Government of India |
+| [Census of India 2011, Paper 1 of 2018, Statement 1](https://cdn.downtoearth.org.in/library/0.58521300_1530794876_census-of-india-2011.pdf) | Mother tongues grouped under each language, with speakers (dialects and varieties) | Government of India |
 | [Unicode CLDR](https://cldr.unicode.org) 46 | Official status by country, script names, native names | Unicode License |
 | [Natural Earth](https://www.naturalearthdata.com) admin-1 | Which state or province each language point falls in | Public domain |
 | [Lingua Libre](https://lingualibre.org) on Wikimedia Commons | Recordings | Per file, mostly CC BY-SA |
@@ -22,7 +23,7 @@ Recordings come only from Lingua Libre: Wikidata's audio on language items is us
 
 1. Clones the latest Glottolog CLDF release and downloads Natural Earth admin-1.
 2. Runs the tests.
-3. Runs `node scripts/refresh.mjs glottolog-cldf admin1.geojson`, which builds languages, adds Wikidata links, speaker counts and native names, Lingua Libre recordings (paced, with back-off), CLDR and Indian records, states, then compares with yesterday.
+3. Runs `node scripts/refresh.mjs glottolog-cldf admin1.geojson`, which builds languages, adds Wikidata links, speaker counts and native names, Lingua Libre recordings (paced, with back-off), CLDR and Indian records, states, dialects (Glottolog dialect languoids, Wikidata P4913, Census 2011 mother tongues and the curated list), then compares with yesterday.
 4. Commits the generated files as Om.
 
 If Wikidata or Commons can't be reached, yesterday's values are kept. Changes are only logged as findings when there was a previous value to compare with.
@@ -46,6 +47,21 @@ If Wikidata or Commons can't be reached, yesterday's values are kept. Changes ar
 | `of`, `in` | Official status by country (CLDR); Indian records (Constitution, classical, union, state, debates) |
 | `au` | Lingua Libre recording file names |
 
+**`dialects.json`**: `{ version, updated, count, langs, under, census }`, for languages spoken in India. `langs` maps a language id to its dialects and varieties, sorted by name. Each entry:
+
+| Field | Meaning |
+|---|---|
+| `n`, `nn` | Name; name in Kannada or in its own script (curated or Wikidata) |
+| `id` | Glottolog code of the dialect, when Glottolog has one |
+| `p` | Parent dialect's Glottolog code, for nested dialects (e.g. Basti under Northern Standard Bhojpuri) |
+| `q`, `wp`, `kn` | Wikidata item; English and Kannada Wikipedia titles |
+| `sp` | `[2011, speakers]` when the Census counts it as a mother tongue |
+| `sep`, `sepn` | Set when another source counts it as a separate language: that language's Glottolog id and name. Both views are shown. |
+| `via` | Where it came from: `g` Glottolog, `w` Wikidata, `c` Census, `k` curated |
+| `note`, `src` | Curated note and sources `[[title, url]]` |
+
+`under` is the reverse: for a language that the Census or a curated source places under another, `[[parent id, name, speakers (0 if not a Census count), source title, url]]`. `census` is the Census title and link.
+
 **`sources.json`**: per language, the status source (`sr`, `sc`) and the oldest description (`r`, `rr`) with Glottolog reference ids. **`changes.json`** and **`feed.xml`**: the newest 2,000 findings. **`stages.json`**: curated stages first, then Wikidata's.
 
 ## Curated files (edited by hand, every entry cited)
@@ -57,6 +73,8 @@ If Wikidata or Commons can't be reached, yesterday's values are kept. Changes ar
 | `data/stages.json` | Older → newer stages of a language with a note and source. |
 | `data/india.json` | Eighth Schedule (and the amendment that added each language), classical languages, union and state official languages, Constituent Assembly debate. |
 | `data/census.json` | Census of India speakers of the scheduled languages, 1971–2011, with notes on missing years (no 1981 census in Assam, no 1991 census in Jammu and Kashmir). |
+| `data/dialects.json` | Dialects that Glottolog and Wikidata miss, per language: `n`, `nn`, optional `id` / `sep` (Glottolog code of the dialect, or of the separate language some sources count it as), `note`, `src`. Kannada first (30 entries). |
+| `data/mothertongues.json` | Census of India 2011, Statement 1: each language's mother tongues with speakers (`mt: [[name, persons, glottocode?]]`), Part A (scheduled) and Part B. Rows sum to the printed totals; codes are only given where the match is clear. |
 | `data/cldr.json` | The CLDR extract used by the refresh. |
 
 ## Known limits
@@ -64,4 +82,5 @@ If Wikidata or Commons can't be reached, yesterday's values are kept. Changes ar
 - A dot is one point per language, so widely spoken languages look small and scattered ones look like one place.
 - "Oldest description" is the oldest work Glottolog lists, not when the language began, and Glottolog occasionally attaches a reference to the wrong language (for example /Gwi lists a 1937 work on the Wi people of South Australia). Report these upstream to Glottolog.
 - Speaker counts depend on how each census or survey asked. Compare with care.
+- Dialect lists mix sources that draw the line between dialect and language differently. Glottolog, the Census and older surveys often disagree (Badaga is a separate language in Glottolog and a Kannada mother tongue in the Census); the card shows both. Census mother-tongue names are not always dialects (some are tribe or caste names), and ambiguous ones are left without a Glottolog code.
 - Homeland theories are hypotheses and are shown as competing views.

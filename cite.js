@@ -3,9 +3,9 @@
 // A record id is a path built from the sources' own ids, so nothing renumbers when the data is rebuilt:
 //   <glottocode>                    the language
 //   <glottocode>/<kind>[/<key>]     a fact about it, e.g. nucl1305/speakers/2011, nucl1305/dialect/kund1259,
-//                                   nucl1305/words/asjp:KANNADA (a word list), nucl1305/text/udhr:kan (a sample text)
-// New kinds of data follow the same pattern with the source's own key, e.g. <glottocode>/phoible/<inventory id>,
-// <glottocode>/wals/<feature id>, <glottocode>/grambank/<GB parameter id>.
+//                                   nucl1305/words/asjp:KANNADA (a word list), nucl1305/text/udhr:kan (a sample text),
+//                                   nucl1305/phoible/1734 (a sound inventory), nucl1305/wals/81A, nucl1305/grambank/GB020 (grammar)
+// New kinds of data follow the same pattern with the source's own key.
 export const SITE = 'https://bhasha.sanchaya.net/';
 export const REPO = 'https://github.com/sanchaya/bhashasanchaya';
 export const TITLE = 'Bhasha Sanchaya (ಭಾಷಾ ಸಂಚಯ): world language map';
@@ -113,8 +113,35 @@ export function record(id, ctx) {
       return { ...r(e.id, kind === 'words' ? `basic word list (${e.n}${e.dn ? ', ' + e.dn : ''})` : `sample text (${e.ti}, ${e.n})`, value,
         [[s.cite || s.n, e.by && 'contributed by ' + e.by].filter(Boolean).join(', '), url], `words/${l.id.slice(0, 2)}.json`), id: rid(l.id, kind, e.id) };
     }
+    case 'phoible': {
+      // PHOIBLE's inventory ids are its own and global; a language with several keeps each. No key: the first, as the card shows.
+      const S = ctx.sounds, a = S?.langs?.[l.id] || [], e = key ? a.find(x => String(x.i) === key) : a[0];
+      if (!e) return null;
+      return { ...r(String(e.i), `sound inventory (${e.n}, PHOIBLE ${e.d})`, `${e.k[0]} consonants, ${e.k[1]} vowels, ${e.k[2]} tones`,
+        [`${S.version}, inventory ${e.i} (${S.sources?.[e.d] || e.d})`, `https://phoible.org/inventories/view/${e.i}`], 'sounds.json'), id: rid(l.id, 'phoible', e.i) };
+    }
+    case 'wals': case 'grambank': {
+      // A feature by its source's own id (81A, GB020); no key: the whole coding of this language in that source.
+      const G = kind === 'wals' ? ctx.grammar?.wals : ctx.grammar?.gb, e = G?.langs?.[l.id];
+      if (!e) return null;
+      const name = kind === 'wals' ? 'WALS' : 'Grambank', page = kind === 'wals' ? `https://wals.info/languoid/lect/wals_code_${e[0]}` : `https://grambank.clld.org/languages/${e[0]}`;
+      const lang = `${G.version}, coded for “${e[1]}” (${e[0]})`;
+      if (!key) return r('', `${name} grammar features`, `${[...e[2]].filter(c => c !== '.').length} of ${G.f.length} features coded`, [lang, page], 'grammar.json');
+      const f = G.f.find(x => x.toUpperCase() === key.toUpperCase()), i = G.f.indexOf(f), v = f && (kind === 'wals' ? walsValue(G, f, e[2][i]) : gbValue(G, f, e[2][i]));
+      if (!v) return null;
+      return { ...r(f, `${name} ${f} (${G.names[i]})`, v, [`${lang}, feature ${f}`, kind === 'wals' ? `https://wals.info/feature/${f}` : `https://grambank.clld.org/parameters/${f}`], 'grammar.json'), id: rid(l.id, kind, f) };
+    }
     default: return null;
   }
+}
+
+// Feature values as the card shows them. A language's codes are one character per feature: '.' not coded,
+// WALS values in base 36 from 1, Grambank '0'/'1'/... or '?' for not known.
+export function walsValue(W, f, c) { return c === '.' ? '' : W.codes[f]?.[parseInt(c, 36) - 1] || c; }
+export function gbValue(G, f, c) {
+  if (c === '.') return ''; if (c === '?') return 'Not known';
+  const codes = G.codes[f] || {}, d = codes[c] || c;
+  return Object.keys(codes).length === 2 && codes[0] === 'absent' ? (c === '1' ? 'Yes' : 'No') : d.replace(/\.$/, '');
 }
 
 // The data release a citation names: the tagged nightly build when there is one, else the Glottolog version and date.
@@ -129,7 +156,7 @@ export function cite(rec, meta) {
   const snap = snapshotUrl(meta.release, rec.file);
   const src = rec.source ? `${rec.source[0]}${rec.source[1] ? ', ' + rec.source[1] : ''}` : '';
   const note = [`Record ${rec.id}`, rec.value && `Value: ${String(rec.value).replace(/\.+$/, '')}`, src && `Original source: ${src}`, snap && `Data snapshot: ${snap}`].filter(Boolean).join('. ') + '.';
-  const text = `${AUTHOR}. ${year}. “${rec.title}.” In ${TITLE}, ${releaseLabel(meta)}. ${PUBLISHER}. ${url} (accessed ${meta.accessed}). ${note} ${LICENSE}.`;
+  const text = `${AUTHOR}. ${year}. “${rec.title}${/[.?!]$/.test(rec.title) ? '' : '.'}” In ${TITLE}, ${releaseLabel(meta)}. ${PUBLISHER}. ${url} (accessed ${meta.accessed}). ${note} ${LICENSE}.`;
   const key = 'bhashasanchaya:' + rec.id.replace(/[^\w]+/g, '-');
   const bibtex = `@misc{${key},
   author = {${AUTHOR}},

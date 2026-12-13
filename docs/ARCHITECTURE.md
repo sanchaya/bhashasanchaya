@@ -22,6 +22,7 @@ A static site: GitHub Pages serves the files as they are. There is no server, da
 | `scripts/refresh.mjs` | The nightly data build. |
 | `scripts/typology.mjs` | Sounds and grammar: PHOIBLE, WALS and Grambank joined by Glottolog code. |
 | `scripts/words.mjs` | The weekly words and texts build (`words/`). |
+| `scripts/release.mjs` | Names the data release after either build: moves it when any cited file changed, so the `data-<release>` tag holds every cited value. |
 | `test/langs.test.mjs` | Tests for helpers, the refresh pipeline and every curated file; runs `test/words.test.mjs` for the words build, `data/concepts.json`, `data/words.json` and `words/`. |
 
 ## How `app.js` is organised

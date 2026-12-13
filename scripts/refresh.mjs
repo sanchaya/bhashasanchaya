@@ -6,7 +6,6 @@ import { readFile, writeFile } from 'node:fs/promises';
 export const CREDIT = 'Omshivaprakash, Bhasha Sanchaya (ಭಾಷಾ ಸಂಚಯ), https://bhasha.sanchaya.net';
 export const LICENSE = 'CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/ (credit Omshivaprakash, Bhasha Sanchaya; Glottolog data CC BY 4.0)';
 import { join } from 'node:path';
-import { nextRelease } from '../cite.js';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const readJSON = (f, dflt) => readFile(f, 'utf8').then(JSON.parse, () => dflt);
@@ -394,11 +393,8 @@ async function main(dir, admin1) {
     for (const k of SRC) if (k in l) { x[k] = l[k]; delete l[k]; }
     if (Object.keys(x).length) src[l.id] = x;
   }
-  // A release name for citations: changes only when the cited data does; the workflow tags that commit data-<release>.
-  const prevSrc = await readJSON('sources.json', null);
-  const changed = !prev || JSON.stringify(prev.langs) !== JSON.stringify(data.langs) || JSON.stringify(prevD?.langs) !== JSON.stringify(dial.langs)
-    || JSON.stringify(prevD?.under) !== JSON.stringify(dial.under) || JSON.stringify(prevSrc) !== JSON.stringify(src);
-  data.release = dial.release = nextRelease(prev?.release, today(), changed);
+  // The release name for citations is kept here and moved by scripts/release.mjs once every file of the build is written.
+  data.release = dial.release = prev?.release;
   await writeFile('dialects.json', JSON.stringify(dial).replace(/\],"/g, '],\n"'));
   await writeFile('languages.json', JSON.stringify(data));
   await writeFile('sources.json', JSON.stringify(src));

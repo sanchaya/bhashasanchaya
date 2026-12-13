@@ -218,6 +218,12 @@ console.log('ok');
   assert.equal(nextRelease('2026-12-13', '2026-12-13', true), '2026-12-13.2');
   assert.equal(nextRelease('2026-12-13.2', '2026-12-13', true), '2026-12-13.3');
   assert.equal(nextRelease(undefined, '2026-12-13', false), '2026-12-13');
+  // Any cited file counts, words and grammar included; build dates and version stamps don't.
+  const { changedFiles, normalise, CITED } = await import('../scripts/release.mjs');
+  assert.ok(['sounds.json', 'grammar.json', 'sources.json'].every(f => CITED.includes(f)));
+  assert.equal(normalise('{"updated":"2026-12-12","release":"2026-12-12","version":"x","langs":{"a":1}}'), normalise('{"updated":"2026-12-13","langs":{"a":1}}'));
+  const before = { 'words/nu.json': '{"a":1}', 'grammar.json': '{"updated":"1","gb":2}' }, now = { 'words/nu.json': '{"a":2}', 'grammar.json': '{"updated":"2","gb":2}', 'words/zz.json': '{}' };
+  assert.deepEqual(changedFiles(['words/nu.json', 'grammar.json', 'words/zz.json', 'gone.json'], f => now[f] ?? null, f => before[f] ?? null), ['words/nu.json', 'words/zz.json']);
 
   const data = JSON.parse(readFileSync(new URL('../languages.json', import.meta.url)));
   const dialects = JSON.parse(readFileSync(new URL('../dialects.json', import.meta.url)));
@@ -309,6 +315,30 @@ console.log('ok');
   for (const k of ['81A', '13A']) assert.ok(gram.wals.f.includes(k));
   for (const f of typ.facts) assert.ok(f.k && f.big && f.t && f.src[1].startsWith('https://'), `typology fact: ${f.t}`);
   assert.ok(sounds.langs.nucl1305?.length && gram.wals.langs.nucl1305 && gram.gb.langs.nucl1305, 'Kannada has sounds and grammar');
-  console.log('ok sounds and grammar');
+  // Every inventory and every coded feature has a stable id that resolves to the value the card shows.
+  {
+    const { record, rid, cite, walsValue, gbValue } = await import('../cite.js');
+    const byId = new Map(data.langs.map(l => [l.id, l])), ctx = { data, byId, sounds, grammar: gram };
+    let n = 0;
+    for (const [id, a] of Object.entries(sounds.langs)) if (byId.has(id)) {
+      assert.equal(record(rid(id, 'phoible'), ctx).id, rid(id, 'phoible', a[0].i), `${id}: no key, the first inventory`);
+      for (const x of a) { const r = record(rid(id, 'phoible', x.i), ctx); assert.ok(r && r.id === rid(id, 'phoible', x.i) && r.source[1].endsWith('/' + x.i) && r.file === 'sounds.json', `${id}/phoible/${x.i}`); n++; }
+    }
+    for (const [kind, G, val] of [['wals', gram.wals, walsValue], ['grambank', gram.gb, gbValue]])
+      for (const [id, e] of Object.entries(G.langs)) if (byId.has(id)) {
+        assert.ok(record(rid(id, kind), ctx), `${id}/${kind}`);
+        G.f.forEach((f, i) => {
+          const r = record(rid(id, kind, f), ctx);
+          if (e[2][i] === '.') assert.equal(r, null, `${id}/${kind}/${f} not coded`);
+          else { assert.ok(r && r.value === val(G, f, e[2][i]) && r.id === rid(id, kind, f), `${id}/${kind}/${f}`); n++; }
+        });
+      }
+    assert.equal(record('nucl1305/grambank/gb020', ctx).id, 'nucl1305/grambank/GB020', 'feature ids in any case');
+    assert.equal(record('nucl1305/phoible/1', ctx), null);
+    assert.equal(record('nucl1305/wals/81A', { data, byId }), null, 'nothing until grammar.json has loaded');
+    const c = cite(record('nucl1305/wals/81A', ctx), { release: '2026-12-13', version: '5.4', updated: '2026-12-13', accessed: '2026-12-14' });
+    assert.match(c.text, /“Kannada: WALS 81A \(Order of Subject, Object and Verb\)\.”[\s\S]*Value: SOV[\s\S]*WALS Online 2020\.6, coded for “Kannada” \(knd\), feature 81A[\s\S]*blob\/data-2026-12-13\/grammar\.json/);
+    console.log(`ok sounds and grammar (${n} cite ids)`);
+  }
 }
 await import('./words.test.mjs');

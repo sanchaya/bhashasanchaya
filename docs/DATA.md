@@ -32,13 +32,13 @@ Recordings come only from Lingua Libre: Wikidata's audio on language items is us
 2. Runs the tests.
 3. Runs `node scripts/refresh.mjs glottolog-cldf admin1.geojson`, which builds languages, adds Wikidata links, speaker counts and native names, Lingua Libre recordings (paced, with back-off), CLDR and Indian records, states, dialects (Glottolog dialect languoids and Wikidata P4913 for every language; Census 2011 mother tongues and the curated list for India), then compares with yesterday.
 4. Clones the latest PHOIBLE, WALS and Grambank releases and runs `node scripts/typology.mjs glottolog-cldf phoible wals grambank` (sounds and grammar). This step may fail without stopping the refresh; yesterday's files then stay.
-5. Commits the generated files as Om, and tags the commit `data-<release>` when the data changed.
+5. Runs `node scripts/release.mjs`, which moves the data release if any cited file changed, then commits the generated files as Om and tags the commit `data-<release>`.
 
 If Wikidata or Commons can't be reached, yesterday's values are kept. Changes are only logged as findings when there was a previous value to compare with.
 
 ## Weekly words and texts refresh
 
-`.github/workflows/words.yml` runs on Mondays at 04:00 IST and on demand. It clones the latest Glottolog CLDF release (for dialect codes) and UDHR in Unicode, runs the tests, then `node scripts/words.mjs glottolog-cldf udhr`, which downloads each Lexibank dataset's latest release, keeps it only if its metadata carries an open licence, and rewrites `words/`. If any source can't be reached, last week's files are kept.
+`.github/workflows/words.yml` runs on Mondays at 04:00 IST and on demand. It clones the latest Glottolog CLDF release (for dialect codes) and UDHR in Unicode, runs the tests, then `node scripts/words.mjs glottolog-cldf udhr`, which downloads each Lexibank dataset's latest release, keeps it only if its metadata carries an open licence, and rewrites `words/`. If any source can't be reached, last week's files are kept. If the words or texts changed, `node scripts/release.mjs` moves the data release, and the commit is tagged `data-<release>` as in the nightly refresh.
 
 ## Generated files
 
@@ -139,14 +139,17 @@ Every language, dialect and fact has a **stable id** made from its sources' own 
 | `<glottocode>/dialect/<key>` | A dialect or variety. The key is the dialect's Glottocode, else its Wikidata item, else its name in lower case with dashes (`kundagannada`). Every one of these, and every other name in `aka`, resolves to the same entry, so links made before a dialect got a Glottocode keep working. | `dialects.json` |
 | `<glottocode>/words/<list id>` | A basic word list, by its source's own id, e.g. `nucl1305/words/asjp:KANNADA`. With no key, the first list, as the card shows. | `words/<shard>.json` (ASJP, Lexibank, Sanchaya) |
 | `<glottocode>/text/<text id>` | A sample text, e.g. `nucl1305/text/udhr:kan` (Article 1 in Kannada) | `words/<shard>.json` (UDHR in Unicode, Sanchaya) |
+| `<glottocode>/phoible/<inventory id>` | A sound inventory, by PHOIBLE's own inventory id, e.g. `nucl1305/phoible/1734`. With no key, the first inventory, as the card shows. | `sounds.json` (PHOIBLE) |
+| `<glottocode>/wals/<feature id>` | A WALS feature value, e.g. `nucl1305/wals/81A` (order of subject, object and verb). With no key, the language's whole WALS coding. | `grammar.json` (WALS) |
+| `<glottocode>/grambank/<parameter id>` | A Grambank feature value, e.g. `nucl1305/grambank/GB020`. With no key, the whole Grambank coding. | `grammar.json` (Grambank) |
 
-New kinds of data use the same pattern with the source's own key: for example `<glottocode>/phoible/<inventory id>`, `<glottocode>/wals/<feature id>` and `<glottocode>/grambank/<parameter id>`.
+New kinds of data use the same pattern with the source's own key.
 
 **Permalinks** are `https://bhasha.sanchaya.net/#<id>`. Old `#<glottocode>` links keep working; a fact link opens the language card and highlights that fact.
 
 **Citations.** The ❝ Cite button beside each fact gives the citation as plain text, BibTeX, RIS and CSL-JSON. Each names Bhasha Sanchaya, the record and its id, the value, the original source, the data release and the date accessed.
 
-**Data releases.** `languages.json` and `dialects.json` carry `release`: the date of the nightly build that last changed the cited data (`2026-12-14`, then `2026-12-14.2` for a second build that day). It changes only when languages, dialects or sources change. The workflow tags that commit `data-<release>`, and citations link to the file at that tag (e.g. `https://github.com/sanchaya/bhashasanchaya/blob/data-2026-12-14/dialects.json`), so a cited value can always be found again. Before the first tagged build, citations name the Glottolog version and the date instead.
+**Data releases.** `languages.json` and `dialects.json` carry `release`: the date of the build that last changed any cited data (`2026-12-14`, then `2026-12-14.2` for a second build that day). `scripts/release.mjs` sets it at the end of both the nightly refresh and the weekly words refresh, comparing every cited file with the last commit: `languages.json`, `dialects.json`, `sources.json`, `sounds.json`, `grammar.json` and every file in `words/`, leaving out build dates and version stamps. The workflow tags that commit `data-<release>`, and citations link to the file at that tag (e.g. `https://github.com/sanchaya/bhashasanchaya/blob/data-2026-12-14/dialects.json`), so a cited value, word list, text, sound inventory or grammar feature can always be found again. Before the first tagged build, citations name the Glottolog version and the date instead.
 
 ## Known limits
 

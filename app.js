@@ -1,10 +1,11 @@
 // ಭಾಷಾ ಸಂಚಯ: every language in languages.json on a full-screen map (flat or globe). Filters, search, the list,
 // a language's card, its family tree, stories and findings all live in one panel beside or below the map.
 import { LANGS, translate } from './i18n.js';
-import { fillWords, loadedWords } from './words.js';
+import { fillWords, loadedWords, loadWords } from './words.js';
 import { STATUS, FAMILY_COLOURS, MACRO, visible, firstYear, silent, commonsFile, commonsPage, audioLabel,
-  wikidataUrl, wikipediaUrl, archiveUrl, glottologRef, vocabulary, parseQuery, familyTree } from './langs.js';
-import { OFFICIAL, record, cite, rid, parseRid, dialectKey, indiaKeys, citeBtn, walsValue as wv, gbValue as gv } from './cite.js';
+  wikidataUrl, wikipediaUrl, archiveUrl, glottologRef, vocabulary, parseQuery, familyTree, KEY_WALS, KEY_GB } from './langs.js';
+import { OFFICIAL, record, cite, rid, parseRid, dialectKey, indiaKeys, citeBtn, permalink, slug, LICENSE, walsValue as wv, gbValue as gv } from './cite.js';
+import { SIZES, facts, drawCard, sheetHtml, fontsNeeded, fontsCss } from './sharecard.js';
 
 // If a CDN optimiser (e.g. Cloudflare Rocket Loader) deferred the map libraries, wait for them instead of failing.
 if (!window.d3 || !window.topojson) await new Promise(res => {
@@ -573,11 +574,7 @@ function card(l, push = true) {
     fitTo([l, ...l.cl.filter(g => data.gp[g]).map(g => { const [x, y0] = flat(data.gp[g]); return { x, y0 }; })]);
     setTimeout(() => play(d), reduced ? 0 : 750);
   };
-  $('share').onclick = async e => {
-    const url = location.href.split('#')[0] + '#' + l.id, text = `${l.n}${l.nn ? ' (' + l.nn + ')' : ''}: ${s.en}. ಭಾಷಾ ಸಂಚಯ`;
-    try { if (navigator.share) { await navigator.share({ title: l.n + ' · ಭಾಷಾ ಸಂಚಯ', text, url }); return; } } catch (err) { if (err.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(url); e.target.textContent = 'Link copied'; } catch { e.target.textContent = url; }
-  };
+  $('share').onclick = () => openShare(l);
   if (dialectFocus) {
     const li = [...$('pbody').querySelectorAll('[data-d]')].find(x => x.dataset.d === dialectFocus); dialectFocus = '';
     if (li) { li.closest('details')?.setAttribute('open', ''); li.classList.add('hit'); li.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' }); }
@@ -623,6 +620,89 @@ function citeBox(id) {
   $('cLink').onclick = e => copy(c.url, e.currentTarget);
   $('cClose').onclick = () => d.close();
   if (!d.open) d.showModal();
+}
+
+/* share and print: a picture of the card in three sizes and an A4 sheet, both made here in the browser (sharecard.js) */
+let qrLib = null, logoImg = null, shareSize = 'wide';
+const loadScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.dataset.cfasync = 'false'; s.onload = ok; s.onerror = no; document.head.append(s); });
+async function qrOf(url) {
+  qrLib ||= loadScript('vendor/qrcode.js').then(() => window.qrcode);
+  const q = (await qrLib)(0, 'M'); q.addData(url); q.make();
+  return { n: q.getModuleCount(), dark: (r, c) => q.isDark(r, c) };
+}
+const logo = () => logoImg ||= new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = 'img/sanchaya-logo.png'; });
+// Fonts for scripts the page doesn't load: just the letters needed, from Google Fonts. The canvas draws only with
+// fonts already loaded, so wait for them (at most a few seconds; offline, the system font stands in).
+const fontCss = new Map();
+async function shareFonts(f) {
+  const texts = [f.native, f.name, f.text?.t, ...(f.words?.rows || []).map(r => r[2]), ...(f.dialects?.names || []).slice(0, 24)];
+  const fams = fontsNeeded(texts), href = fontsCss(fams, texts), sample = texts.filter(Boolean).join(' ');
+  if (href && !fontCss.has(href)) fontCss.set(href, new Promise(ok => document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href, onload: ok, onerror: ok }))));
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  await Promise.race([fontCss.get(href), wait(3000)]);
+  const want = [...fams, 'Noto Sans Kannada', 'Noto Serif Kannada', 'Inter'].flatMap(x => [`400 24px "${x}"`, `700 24px "${x}"`]);
+  await Promise.race([Promise.all(want.map(w => document.fonts.load(w, sample).catch(() => {}))), wait(4000)]);
+}
+async function shareFacts(l) {
+  ensureTyp(l);
+  const [w] = await Promise.all([loadWords(l.id).catch(() => null), ...['s', 'g'].map(k => loadingTyp[k]).filter(p => p?.then).map(p => p.catch(() => {}))]);
+  const rec = record(l.id, citeCtx());
+  const citation = rec ? cite(rec, { release: data.release, version: data.version, updated: data.updated, accessed: new Date().toLocaleDateString('en-CA') }).text : '';
+  return facts(l, { data, census, dialects, sounds, grammar, words: w, countryName, citation });
+}
+async function openShare(l) {
+  let d = $('sharebox');
+  if (!d) { d = document.createElement('dialog'); d.id = 'sharebox'; document.body.append(d); d.addEventListener('click', e => { if (e.target === d) d.close(); }); }
+  const url = permalink(l.id);
+  d.innerHTML = `<h3>ಹಂಚಿ ಅಥವಾ ಮುದ್ರಿಸಿ · Share or print</h3>
+    <p class="lead">${esc(l.n)}${l.nn && l.nn !== l.n ? ` · <span lang="${esc(l.iso || '')}">${esc(l.nn)}</span>` : ''}</p>
+    <div class="chips" id="sSize" role="group" aria-label="Picture size">${Object.entries(SIZES).map(([k, [w, h, t]]) => `<button data-s="${k}" aria-pressed="${k === shareSize}">${t} <small>${w}×${h}</small></button>`).join('')}</div>
+    <div class="shareprev" id="sPrev"><p class="muted">ಲೋಡ್ ಆಗುತ್ತಿದೆ · Making the picture…</p></div>
+    <p class="muted" id="sFor"></p>
+    <div class="row"><button class="pill solid" id="sShare" disabled>ಚಿತ್ರ ಹಂಚಿ · Share image</button><button class="pill" id="sSave" disabled>ಇಳಿಸಿಕೊಳ್ಳಿ · Download</button><button class="pill" id="sLink">ಕೊಂಡಿ ನಕಲಿಸಿ · Copy link</button><button class="pill" id="sPrint" disabled>ಮುದ್ರಣ ಹಾಳೆ · Print sheet</button><button class="pill" id="sClose">ಮುಚ್ಚಿ · Close</button></div>
+    <p class="muted">The picture and the sheet name their sources and link back here with a QR code. Data ${LICENSE}: please keep the credit when you share.</p>`;
+  if (!d.open) d.showModal();
+  $('sClose').onclick = () => d.close();
+  $('sLink').onclick = async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(url); b.textContent = 'ನಕಲಾಯಿತು · Copied'; } catch { b.textContent = url; } };
+  let f, qr, img;
+  try { [f, qr, img] = await Promise.all([shareFacts(l), qrOf(url), logo()]); await shareFonts(f); }
+  catch { if ($('sPrev')) $('sPrev').innerHTML = '<p class="muted">Could not make the picture. Check the connection and try again.</p>'; return; }
+  if (!d.open || !$('sPrev')) return;
+  let cv, ready;
+  const name = () => `bhasha-sanchaya-${slug(l.n)}-${shareSize}.png`;
+  const paint = () => {
+    const [w, h, , use] = SIZES[shareSize];
+    cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', `${l.n}: share picture, ${w} by ${h}`);
+    drawCard(cv.getContext('2d'), f, shareSize, { t: s => translate(s, lang), qr, logo: img });
+    $('sPrev').replaceChildren(cv); $('sPrev').dataset.size = shareSize;
+    $('sFor').textContent = `${w} × ${h} px, for ${use}.`;
+    d.querySelectorAll('#sSize button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === shareSize));
+    ready = new Promise(ok => cv.toBlob(b => ok(new File([b], name(), { type: 'image/png' })), 'image/png')); // ready before a tap, so sharing keeps the tap's permission
+  };
+  paint();
+  for (const id of ['sShare', 'sSave', 'sPrint']) $(id).disabled = false;
+  $('sSize').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { shareSize = b.dataset.s; paint(); } };
+  const save = fl => { const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(fl), download: fl.name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); };
+  $('sSave').onclick = async () => save(await ready);
+  $('sShare').onclick = async () => {
+    const fl = await ready, title = `${l.n}${l.nn && l.nn !== l.n ? ' (' + l.nn + ')' : ''} · ಭಾಷಾ ಸಂಚಯ`;
+    if (navigator.canShare?.({ files: [fl] })) { try { await navigator.share({ files: [fl], title, text: `${title} ${url}` }); } catch (err) { if (err.name !== 'AbortError') save(fl); } }
+    else save(fl); // no file sharing here (most desktops): download instead
+  };
+  $('sPrint').onclick = () => { d.close(); printSheet(f, qr); };
+}
+function printSheet(f, qr) {
+  $('sheetview')?.remove();
+  const v = document.createElement('div');
+  v.id = 'sheetview'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', `${f.name}: print sheet`);
+  v.innerHTML = `<div class="sh-bar"><button class="pill solid" id="shPrint">ಮುದ್ರಿಸಿ · Print or save as PDF</button><button class="pill" id="shClose">ಮುಚ್ಚಿ · Close</button>
+    <span class="muted">A4. To keep a copy, choose Save as PDF in the print window.</span></div>${sheetHtml(f, { qr, logo: 'img/sanchaya-logo.png' })}`;
+  document.body.append(v); document.body.classList.add('printing');
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  const close = () => { v.remove(); document.body.classList.remove('printing'); removeEventListener('keydown', onKey); };
+  addEventListener('keydown', onKey);
+  $('shClose').onclick = close; $('shPrint').onclick = () => print(); $('shPrint').focus();
 }
 
 // Official status (CLDR by country; curated and cited for India) and finders for official records and books.
@@ -701,12 +781,6 @@ function soundsHtml(l) {
     ${a.map(inv).join('')}
     <p class="muted">Source: ${outLink(sounds.version, 'https://phoible.org')}, ${esc(sounds.license)}. Sounds are grouped by how they are made and ordered front to back, as in an IPA chart.</p></div>`;
 }
-// A handful of features a linguist looks for first; the full lists follow in "Show all".
-const KEY_WALS = [['81A', 'ಪದಕ್ರಮ · Subject, object and verb'], ['85A', 'ಪೂರ್ವಸರ್ಗ, ಪರಸರ್ಗ · Adpositions'], ['86A', 'ಷಷ್ಠಿ ಮತ್ತು ನಾಮಪದ · Genitive and noun'], ['87A', 'ಗುಣವಾಚಕ ಮತ್ತು ನಾಮಪದ · Adjective and noun'],
-  ['90A', 'ಸಂಬಂಧಸೂಚಕ ಉಪವಾಕ್ಯ · Relative clause and noun'], ['26A', 'ಪ್ರತ್ಯಯಗಳು · Prefixes or suffixes'], ['49A', 'ವಿಭಕ್ತಿಗಳು · Number of cases'], ['98A', 'ಕರ್ತೃ, ಕರ್ಮ · Case alignment of nouns'], ['30A', 'ಲಿಂಗಗಳು · Number of genders'], ['13A', 'ಟೋನ್ · Tone']];
-const KEY_GB = [['GB133', 'ಕ್ರಿಯಾಪದ ಕೊನೆಗೆ · Verb-final order'], ['GB131', 'ಕ್ರಿಯಾಪದ ಮೊದಲು · Verb-initial order'], ['GB074', 'ಪೂರ್ವಸರ್ಗಗಳು · Prepositions'], ['GB075', 'ಪರಸರ್ಗಗಳು · Postpositions'],
-  ['GB070', 'ವಿಭಕ್ತಿ ಪ್ರತ್ಯಯ · Case on nouns'], ['GB409', 'ಎರ್ಗೇಟಿವ್ · Ergative case marking'], ['GB044', 'ಬಹುವಚನ · Plural on nouns'], ['GB030', 'ಸರ್ವನಾಮದಲ್ಲಿ ಲಿಂಗ · Gender in he/she'],
-  ['GB028', 'ನಾವು: ಒಳಗೊಂಡು, ಹೊರತು · Inclusive and exclusive we'], ['GB057', 'ಸಂಖ್ಯಾ ವರ್ಗಕಗಳು · Numeral classifiers'], ['GB323', 'ಪರೋಕ್ಷ ಆಧಾರ · Marks indirect evidence']];
 const walsValue = (f, c) => wv(grammar.wals, f, c), gbValue = (f, c) => gv(grammar.gb, f, c);
 function grammarHtml(l) {
   if (!typology) return '';

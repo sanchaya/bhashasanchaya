@@ -1,8 +1,10 @@
 # Changelog
 
 ## 2026-12-13
+- Dialects for every language on the map, not only India: 13,916 for 3,133 languages from Glottolog (Wikidata's join on the next nightly refresh). Japanese (119), English (115) and Modern Greek (71) have the most; India keeps its Census and cited entries.
+- Main list opens with two totals: languages shown and their dialects and varieties, following the filters.
 - Search finds dialects: type a dialect's name in English or Kannada (Havyaka, ಕುಂದಗನ್ನಡ, Are Bhashe, Basti) and its language opens at that dialect. The suggestions list dialects too.
-- Dialect totals beside the language totals in the list, in the India view, in Did you know? and on the sources page; share preview text mentions dialects.
+- Dialect totals in the India view, in Did you know? and on the sources page; share preview text mentions dialects.
 
 ## 2026-12-12
 - Dialects and varieties on each language card: 1,344 for 226 languages of India, from Glottolog, Wikidata, Census of India 2011 mother tongues (Statement 1) and a cited list for what they miss. Nested where Glottolog nests them; where sources disagree on dialect or language, both are shown.

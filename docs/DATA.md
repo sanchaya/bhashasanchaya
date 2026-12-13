@@ -18,6 +18,9 @@ Every fact on the site comes from a named source and links back to it. Nothing i
 | Lexibank CLDF datasets: [DravLex](https://github.com/lexibank/dravlex) (Kolipakam et al. 2018), [NorthEuraLex](https://github.com/lexibank/northeuralex), [Peiros Austro-Asiatic](https://github.com/lexibank/peirosaustroasiatic), [Sino-Tibetan Database of Lexical Cognates](https://github.com/lexibank/sagartst), [Kho-Bwa](https://github.com/lexibank/lieberherrkhobwa), [Southern Chin](https://github.com/lexibank/sohartmannchin) | Basic words, matched to the same 100 meanings by [Concepticon](https://concepticon.clld.org) ID | CC BY 4.0 (checked in each dataset's metadata at every build) |
 | [UDHR in Unicode](https://github.com/unicode-org/udhr), from the translations collected by the UN Office of the High Commissioner for Human Rights (OHCHR) | Sample text: Article 1 of the Universal Declaration of Human Rights | No licence stated; only Article 1 is quoted, credited to OHCHR and the project, and it is not covered by this site's CC BY-SA licence |
 | Speakers who write to Sanchaya ([`data/words.json`](../data/words.json)) | Basic words and texts the datasets miss | CC BY-SA 4.0, credited by name |
+| [PHOIBLE](https://phoible.org) 2.0.1 CLDF ([cldf-datasets/phoible](https://github.com/cldf-datasets/phoible)) | Phoneme inventories: consonants, vowels, tones, marginal sounds; every inventory PHOIBLE keeps for a language | CC BY-SA 3.0 |
+| [WALS Online](https://wals.info) CLDF ([cldf-datasets/wals](https://github.com/cldf-datasets/wals)) | 192 grammar and sound features (word order, case, gender, tone …) | CC BY 4.0 |
+| [Grambank](https://grambank.clld.org) CLDF ([grambank/grambank](https://github.com/grambank/grambank)) | 195 grammar features | CC BY 4.0 |
 
 Recordings come only from Lingua Libre: Wikidata's audio on language items is usually the language's *name* spoken in other languages, which is wrong for "hear it".
 
@@ -28,7 +31,8 @@ Recordings come only from Lingua Libre: Wikidata's audio on language items is us
 1. Clones the latest Glottolog CLDF release and downloads Natural Earth admin-1.
 2. Runs the tests.
 3. Runs `node scripts/refresh.mjs glottolog-cldf admin1.geojson`, which builds languages, adds Wikidata links, speaker counts and native names, Lingua Libre recordings (paced, with back-off), CLDR and Indian records, states, dialects (Glottolog dialect languoids and Wikidata P4913 for every language; Census 2011 mother tongues and the curated list for India), then compares with yesterday.
-4. Commits the generated files as Om.
+4. Clones the latest PHOIBLE, WALS and Grambank releases and runs `node scripts/typology.mjs glottolog-cldf phoible wals grambank` (sounds and grammar). This step may fail without stopping the refresh; yesterday's files then stay.
+5. Commits the generated files as Om.
 
 If Wikidata or Commons can't be reached, yesterday's values are kept. Changes are only logged as findings when there was a previous value to compare with.
 
@@ -71,6 +75,24 @@ If Wikidata or Commons can't be reached, yesterday's values are kept. Changes ar
 
 `under` is the reverse: for a language that the Census or a curated source places under another, `[[parent id, name, speakers (0 if not a Census count), source title, url]]`. `census` is the Census title and link.
 
+**`sounds.json`** (PHOIBLE, loaded when a card with sounds opens): `{ version, cite, license, count, inventories, sources, langs }`. `sources` names each PHOIBLE collection (SPA, UPSID, EA …). `langs` maps a language id to its inventories, in PHOIBLE's order. Each inventory:
+
+| Field | Meaning |
+|---|---|
+| `i` | PHOIBLE inventory id (`https://phoible.org/inventories/view/{i}`) |
+| `d`, `n` | Collection and the inventory's own name (often a dialect, e.g. Basque (Baztan)) |
+| `c` | Consonants by manner: `plosive`, `nasal`, `affricate`, `fricative`, `trill` (trills and taps), `lateral`, `approximant`, `click`, `other`. Each a space-separated list ordered front to back of the mouth, voiceless before voiced. Marginal sounds in brackets. |
+| `v`, `t` | Vowels (close to open, front to back) and tones |
+| `k` | PHOIBLE's counts: `[consonants, vowels, tones]` |
+
+Manner and order are worked out from PHOIBLE's distinctive features (a click with a fricated release is still a click; prenasalised stops count as stops). Allophones are not copied: the inventory page has them with the references.
+
+**`grammar.json`** (WALS and Grambank, loaded when a card with grammar opens): `{ wals, gb }`, each `{ version, cite, license, count, f, names, codes, langs }` (WALS also `area`: Phonology, Morphology …). `f` lists feature ids in order; `langs` maps a language id to `[source id, source name, values, also?]`. `values` has one character per feature in `f`: `.` no data, `?` not known (Grambank), otherwise the code number in base 36 (WALS: `codes[f][n - 1]`; Grambank: `codes[f][n]`). Where a source has several entries for one map language (dialects, or more than one WALS lect), the fullest is used and the others are listed in `also`.
+
+**`typology.json`** (small, loaded with the map): versions and counts, `ids.s` (languages with sounds), `ids.g` (with WALS or Grambank data), how many source languages could not be placed on the map (`unmatched`), and facts for Did you know?, each cited.
+
+All three join on Glottolog codes; a code for a dialect is rolled up to its language with Glottolog, so a dialect's inventory shows on its language's card.
+
 **`sources.json`**: per language, the status source (`sr`, `sc`) and the oldest description (`r`, `rr`) with Glottolog reference ids. **`changes.json`** and **`feed.xml`**: the newest 2,000 findings. **`stages.json`**: curated stages first, then Wikidata's.
 
 **`words/`**: basic words and sample texts, loaded only when a card opens. `words/meta.json` is `{ version, updated, concepts, sources, counts }`: `concepts` is the 100 meanings (from `data/concepts.json`), `sources` names each source with its citation, licence and link (`page` is the source's page for one variety, with `{id}` for its own id), and `counts` the totals. `words/ab.json` holds the languages whose Glottolog code starts with `ab`: `{ id: { w, t, more } }`.
@@ -108,3 +130,5 @@ If Wikidata or Commons can't be reached, yesterday's values are kept. Changes ar
 - Homeland theories are hypotheses and are shown as competing views.
 - Basic words are written in the sources' phonetic spelling (ASJP's simplified transcription converted to IPA by Lexibank), not in the language's own script, and many ASJP lists have only 40 of the 100 meanings. ASJP attaches some lists to a language code where a dialect code would fit; those show under the language.
 - Article 1 is matched to a language by ISO 639-3 code, so translations into dialects without their own code don't show yet.
+- Sounds and grammar cover only part of the map: PHOIBLE has inventories for about a quarter of the languages on the map, WALS and Grambank for about two fifths between them. A missing section means the source has no data yet, not that the language lacks the feature. PHOIBLE and WALS use older Glottolog codes in places; a few source languages that no longer match a language on the map are left out (counted in `typology.json`).
+- WALS and Grambank ask different questions (WALS: "the dominant order"; Grambank: "is verb-final order possible"), so the card shows each answer with its source rather than merging them.

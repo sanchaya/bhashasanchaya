@@ -343,7 +343,7 @@ table.words td.form{font-family:'Noto Sans',system-ui,sans-serif;font-weight:500
 .sh-qr svg{width:24mm;height:24mm;display:block}
 .sh-qr figcaption{font-size:7.5pt;color:#4a4a68}
 .sh-title{padding:10px 0 6px}
-.sh-title h1{font-size:28pt;line-height:1.2;font-family:'Noto Serif Kannada','Noto Sans Kannada',serif}
+.sh-title h1{font-size:30pt;line-height:1.25;color:#6a3aa0}
 .sh-title h2{font-size:15pt;font-weight:600;color:#4a4a68;margin:0 0 6px}
 .sh-title p{margin:4px 0}
 .sh-badge{display:inline-block;color:#fff;border-radius:999px;padding:1px 10px;font-weight:600;font-size:9.5pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}
@@ -361,10 +361,10 @@ table.words td.form{font-family:'Noto Sans',system-ui,sans-serif;font-weight:500
 .sh-gram th{white-space:normal}
 .sh-ipa td,.sh-gram td{padding:1px 0;font-family:'Noto Sans',sans-serif}
 .sh-ipa,.sh-gram{border-collapse:collapse;font-size:9.5pt}
-.sh-wl{list-style:none;padding:0;columns:4 150px;column-gap:14px;font-size:9.5pt}
-.sh-wl li{break-inside:avoid;display:flex;justify-content:space-between;gap:6px;border-bottom:1px dotted #e3dfea}
+.sh-wl{list-style:none;padding:0;columns:3 180px;column-gap:16px;font-size:9.5pt}
+.sh-wl li{break-inside:avoid;display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1px dotted #e3dfea;padding:1px 0}
 .sh-wl span{color:#4a4a68}
-.sh-wl b{font-weight:600;font-family:'Noto Sans',sans-serif}
+.sh-wl b{font-weight:600;font-family:'Noto Sans',sans-serif;text-align:right}
 .sh-list{font-size:9.5pt}
 .sheet blockquote{padding:6px 10px;border-left:3px solid #6a3aa0;background:#f6f2fb;font-size:11.5pt;line-height:1.6;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 .sh-en{font-size:9.5pt;color:#4a4a68;margin-top:4px}

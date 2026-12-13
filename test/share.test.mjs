@@ -47,7 +47,7 @@ const qr = { n: 25, dark: (r, c) => (r * c) % 3 === 0 };
     assert.match(text, /Kannada/);
     assert.match(text, /Omshivaprakash/, fmt + ' credits the author');
     assert.match(text, /Glottolog/, fmt + ' credits the sources');
-    assert.match(text, /OHCHR/, fmt + ' credits UDHR when its text is shown');
+    if (blocks.includes('text')) assert.match(text, /OHCHR/, fmt + ' credits UDHR when its text is shown'); else assert.doesNotMatch(text, /OHCHR/);
     for (const d of g.drawn) assert.ok(d.y <= h + 1 && d.x <= w + 1, `${fmt}: "${d.s}" drawn inside the picture`);
   }
 

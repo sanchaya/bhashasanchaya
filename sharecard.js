@@ -178,10 +178,12 @@ export function drawCard(g, f, fmt = 'wide', o = {}) {
   g.fillStyle = PRIMARY; g.font = font(700, Math.round(26 * k), "'Noto Serif Kannada', " + LABEL_STACK); g.fillText(t('ಭಾಷಾ ಸಂಚಯ'), bx, 34 + lh * 0.52);
   g.fillStyle = SOFT; g.font = font(500, Math.round(16 * k), "'Inter', " + LABEL_STACK); g.fillText('Bhasha Sanchaya · languages of the world', bx, 34 + lh * 0.95);
 
-  // QR and footer
+  // QR and footer (the credit is drawn last, once it is known whether the sample text fitted)
+  const drawn = [];
   const qs = wide ? 228 : story ? 260 : 220, foot = wide ? 0 : qs + 56;
   const colR = wide ? W - P - qs : W - P; // right edge of the text column
-  const credit = `${t('ಆಧಾರ · Sources')}: ${f.sources.map(s => s[0]).join(', ')}${f.text?.udhr ? ', UDHR Article 1 (OHCHR, quoted)' : ''}. © ${AUTHOR}, Bhasha Sanchaya · Sanchaya, ${LICENSE}`;
+  const credit = () => `${t('ಆಧಾರ · Sources')}: ${f.sources.map(s => s[0]).join(', ')}${f.text?.udhr && drawn.includes('text') ? ', UDHR Article 1 from OHCHR, quoted' : ''}. © ${AUTHOR}, Bhasha Sanchaya · Sanchaya, ${LICENSE}`;
+  let drawCredit;
   if (wide) {
     const qx = W - P - qs, qy = 120;
     if (o.qr) drawQr(g, o.qr, qx, qy, qs);
@@ -189,7 +191,7 @@ export function drawCard(g, f, fmt = 'wide', o = {}) {
     g.fillText(t('ಸ್ಕ್ಯಾನ್ ಮಾಡಿ · Scan to explore'), qx + qs / 2, qy + qs + 32);
     g.fillStyle = PRIMARY; g.font = font(700, 18, "'Inter', " + LABEL_STACK); g.fillText(f.url.replace(/^https:\/\//, ''), qx + qs / 2, qy + qs + 58);
     g.textAlign = 'left';
-    g.fillStyle = SOFT; g.font = font(400, 14.5); wrap(g, credit, W - 2 * P, 2).forEach((s, i) => g.fillText(s, P, H - 46 + i * 20));
+    drawCredit = () => { g.fillStyle = SOFT; g.font = font(400, 14.5); wrap(g, credit(), W - 2 * P, 2).forEach((s, i) => g.fillText(s, P, H - 46 + i * 20)); };
   } else {
     const fy = H - P - qs;
     g.strokeStyle = LINE; g.lineWidth = 2; g.beginPath(); g.moveTo(P, fy - 36); g.lineTo(W - P, fy - 36); g.stroke();
@@ -197,13 +199,13 @@ export function drawCard(g, f, fmt = 'wide', o = {}) {
     const tx = P + qs + 36, tw = W - P - tx;
     g.fillStyle = INK; g.font = font(700, Math.round(26 * k)); g.fillText(t('ಸ್ಕ್ಯಾನ್ ಮಾಡಿ · Scan to explore'), tx, fy + 34 * k);
     g.fillStyle = PRIMARY; g.font = font(700, Math.round(24 * k), "'Inter', " + LABEL_STACK); g.fillText(f.url.replace(/^https:\/\//, ''), tx, fy + 74 * k);
-    g.fillStyle = SOFT; g.font = font(400, Math.round(16 * k)); wrap(g, credit, tw, story ? 6 : 5).forEach((s, i) => g.fillText(s, tx, fy + 112 * k + i * 22 * k));
+    drawCredit = () => { g.fillStyle = SOFT; g.font = font(400, Math.round(16 * k)); wrap(g, credit(), tw, story ? 6 : 5).forEach((s, i) => g.fillText(s, tx, fy + 112 * k + i * 22 * k)); };
   }
 
   // text column, filled top down with whatever fits
   const X = P, CW = colR - P - (wide ? 40 : 0), bottom = wide ? H - 78 : H - P - foot;
   let y = 34 + lh + (wide ? 44 : 64);
-  const drawn = [], gap = Math.round(26 * k);
+  const gap = Math.round((wide ? 20 : 26) * k);
   const block = (name, h, draw) => { if (y + h > bottom) return false; draw(y); y += h + gap; drawn.push(name); return true; };
   const label = (s, yy) => { g.fillStyle = SOFT; g.font = font(600, Math.round(17 * k)); g.fillText(t(s), X, yy); };
 
@@ -213,11 +215,12 @@ export function drawCard(g, f, fmt = 'wide', o = {}) {
     const size = fit(g, big, CW, Math.round((wide ? 86 : 110) * k), Math.round(44 * k), 700, stack);
     const lines = wrap(g, big, CW, 2);
     const sub = f.native ? Math.round(36 * k) : 0, chip = Math.round(20 * k);
-    const h = lines.length * size * 1.18 + (sub ? sub * 1.35 : 0) + chip * 1.75 + 14;
+    // first baseline, further lines, room below the last line for letters that hang (Kannada's ottaksharas), the English name, the chips
+    const h = size * 0.95 + (lines.length - 1) * size * 1.18 + size * 0.32 + (sub ? sub * 1.35 : 0) + 14 + chip * 1.75;
     block('title', h, y0 => {
       let yy = y0 + size * 0.95; g.fillStyle = PRIMARY; g.font = font(700, size, stack);
-      for (const s of lines) { text(g, s, X, yy, { w: CW, rtl }); yy += size * 1.18; }
-      yy -= size * 0.18;
+      lines.forEach((s, i) => { text(g, s, X, yy, { w: CW, rtl }); if (i < lines.length - 1) yy += size * 1.18; });
+      yy += size * 0.32;
       if (sub) { g.fillStyle = INK; g.font = font(600, sub, "'Inter', " + LABEL_STACK); g.fillText(f.name, X, yy + sub * 0.95); yy += sub * 1.35; }
       let cx = X; const cy = yy + 14;
       cx += pill(g, t(`${f.status.kn} · ${f.status.en}`), cx, cy, chip, f.status.c, '#fff') + 10;
@@ -238,6 +241,7 @@ export function drawCard(g, f, fmt = 'wide', o = {}) {
       ['ಲಿಪಿ · Script', f.scripts.slice(0, 3).join(', ')], ['ಹಳೆಯ ದಾಖಲೆ · Oldest description', f.oldest && String(f.oldest)]].filter(c => c[1]);
     const colW = (CW - 28) / 2, vs = Math.round(25 * k), ls = Math.round(17 * k);
     g.font = font(600, vs);
+    if (wide) cells.splice(2); // one row on the wide picture: where and how many
     const rows = []; for (let i = 0; i < cells.length; i += 2) rows.push(cells.slice(i, i + 2).map(([a, b]) => [a, wrap(g, b, colW, 2)]));
     const rh = r => ls + 10 + Math.max(...r.map(c => c[1].length)) * vs * 1.3 + 14;
     if (rows.length) block('facts', rows.reduce((s, r) => s + rh(r), 0) - 14, y0 => {
@@ -251,7 +255,7 @@ export function drawCard(g, f, fmt = 'wide', o = {}) {
   }
   // 4. a line of text in the language
   if (f.text) {
-    const s = wide ? firstSentence(f.text.t) : f.text.t, stack = stackFor(s), ts = Math.round(26 * k), rtl = f.text.dir === 'rtl';
+    const s = story ? f.text.t : firstSentence(f.text.t), stack = stackFor(s), ts = Math.round(26 * k), rtl = f.text.dir === 'rtl';
     g.font = font(400, ts, stack); const lines = wrap(g, s, CW - 32, wide ? 2 : story ? 7 : 4);
     const cap = `${f.text.title}${f.text.udhr ? ', Universal Declaration of Human Rights' : ''}`;
     block('text', lines.length * ts * 1.55 + 22 + Math.round(16 * k) * 1.6, y0 => {
@@ -294,6 +298,7 @@ export function drawCard(g, f, fmt = 'wide', o = {}) {
       lineFact('grammar', 'ವ್ಯಾಕರಣ · Grammar', f.grammar && f.grammar.rows.slice(0, 3).map(([a, b]) => `${a.replace(/^.*· /, '')}: ${b}`).join(' · '), 3);
     }
   }
+  drawCredit();
   g.restore();
   return drawn;
 }
@@ -334,11 +339,11 @@ export function sheetHtml(f, o = {}) {
     ${S ? `<section><h3>ಧ್ವನಿಮಾಗಳು · Sounds</h3><p><b>${S.consonants}</b> consonants · <b>${S.vowels}</b> vowels${S.tones ? ` · <b>${S.tones}</b> tones` : ''}</p>
       <table class="sh-ipa"><tbody>${Object.entries(S.c).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}${S.v ? `<tr><th>vowels</th><td>${esc(S.v)}</td></tr>` : ''}${S.t ? `<tr><th>tones</th><td>${esc(S.t)}</td></tr>` : ''}</tbody></table>
       <p class="sh-src">${esc(S.n)}, PHOIBLE inventory ${S.inv}${S.more ? ` (one of ${S.more + 1})` : ''}. ${esc(S.src)}, ${esc(S.lic)}.</p></section>` : ''}
-    ${G ? `<section><h3>ವ್ಯಾಕರಣ · Grammar</h3><table class="sh-gram"><tbody>${G.rows.map(([a, b, s]) => `<tr><th>${esc(a)}</th><td>${esc(b)} <small>${esc(s)}</small></td></tr>`).join('')}</tbody></table>
-      <p class="sh-src">${esc(G.src.join(' and '))}, CC BY 4.0.</p></section>` : ''}
+    ${G ? `<section><h3>ವ್ಯಾಕರಣ · Grammar</h3><table class="sh-gram"><tbody>${G.rows.slice(0, 12).map(([a, b, s]) => `<tr><th>${esc(a)}</th><td>${esc(b)} <small>${esc(s)}</small></td></tr>`).join('')}</tbody></table>
+      <p class="sh-src">${G.rows.length > 12 ? `12 of ${G.rows.length} features; the rest are on the site. ` : ''}${esc(G.src.join(' and '))}, CC BY 4.0.</p></section>` : ''}
     ${D ? `<section><h3>ಉಪಭಾಷೆಗಳು · Dialects and varieties</h3><p><b>${num(D.count)}</b> listed. Sources do not always agree on what is a dialect and what is a language.</p>
       <p class="sh-list" translate="no">${D.names.slice(0, MAX_D).map(esc).join(' · ')}${D.names.length > MAX_D ? ` · and ${num(D.count - MAX_D)} more on the site` : ''}</p></section>` : ''}
-    ${Wd ? `<section class="sh-wide"><h3>ಮೂಲ ಪದಗಳು · Basic words</h3><ul class="sh-wl">${Wd.rows.slice(0, MAX_W).map(([kn, en, w]) => `<li><span>${esc(kn)} · ${esc(en)}</span> <b translate="no"${ff(w)}>${esc(w)}</b></li>`).join('')}</ul>
+    ${Wd ? `<section class="sh-wide"><h3>ಮೂಲ ಪದಗಳು · Basic words</h3><ul class="sh-wl">${Wd.rows.slice(0, MAX_W).map(([kn, en, w]) => `<li><span>${esc(kn)} · ${esc(en)}</span> <b translate="no"${ff(w)}>${esc(w.split(', ')[0])}</b></li>`).join('')}</ul>
       <p class="sh-src">${Wd.rows.length > MAX_W ? `${MAX_W} of ${Wd.rows.length} meanings; the rest are on the site. ` : ''}${Wd.ipa ? 'Written in the source’s phonetic spelling (IPA). ' : ''}${esc(Wd.list)}, ${esc(Wd.src)}${Wd.lic ? ', ' + esc(Wd.lic) : ''}.</p></section>` : ''}
     ${T ? `<section class="sh-wide"><h3>ಮಾದರಿ ಪಠ್ಯ · Sample text</h3><blockquote translate="no" lang="${esc(T.lang)}"${T.dir ? ` dir="${esc(T.dir)}"` : ''}${ff(T.t)}>${esc(T.t)}</blockquote>
       ${T.en ? `<p class="sh-en">${esc(T.en)}</p>` : ''}

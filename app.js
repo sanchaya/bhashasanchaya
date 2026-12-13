@@ -5,7 +5,7 @@ import { fillWords, loadedWords, loadWords } from './words.js';
 import { STATUS, FAMILY_COLOURS, MACRO, visible, firstYear, silent, commonsFile, commonsPage, audioLabel,
   wikidataUrl, wikipediaUrl, archiveUrl, glottologRef, vocabulary, parseQuery, familyTree, KEY_WALS, KEY_GB } from './langs.js';
 import { OFFICIAL, record, cite, rid, parseRid, dialectKey, indiaKeys, citeBtn, permalink, slug, LICENSE, walsValue as wv, gbValue as gv } from './cite.js';
-import { SIZES, facts, drawCard, sheetHtml, fontsNeeded, fontsCss } from './sharecard.js';
+import { SIZES, facts as cardFacts, drawCard, sheetHtml, fontsNeeded, fontsCss } from './sharecard.js';
 
 // If a CDN optimiser (e.g. Cloudflare Rocket Loader) deferred the map libraries, wait for them instead of failing.
 if (!window.d3 || !window.topojson) await new Promise(res => {
@@ -648,7 +648,7 @@ async function shareFacts(l) {
   const [w] = await Promise.all([loadWords(l.id).catch(() => null), ...['s', 'g'].map(k => loadingTyp[k]).filter(p => p?.then).map(p => p.catch(() => {}))]);
   const rec = record(l.id, citeCtx());
   const citation = rec ? cite(rec, { release: data.release, version: data.version, updated: data.updated, accessed: new Date().toLocaleDateString('en-CA') }).text : '';
-  return facts(l, { data, census, dialects, sounds, grammar, words: w, countryName, citation });
+  return cardFacts(l, { data, census, dialects, sounds, grammar, words: w, countryName, citation });
 }
 async function openShare(l) {
   let d = $('sharebox');

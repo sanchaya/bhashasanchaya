@@ -242,15 +242,25 @@ console.log('ok');
   for (const [lid, list] of Object.entries(dialects.langs)) {
     const keys = list.map(dialectKey);
     assert.equal(new Set(keys).size, keys.length, `${lid}: dialect ids are unique`);
+    const owners = {};
+    for (const e of list) for (const k of new Set(dialectKeys(e))) (owners[k] ||= []).push(e);
     for (const e of list) for (const k of dialectKeys(e)) {
-      const r = record(rid(lid, 'dialect', k), ctx);
-      assert.ok(r && r.id === rid(lid, 'dialect', dialectKey(e)), `${lid}/dialect/${k} resolves to ${e.n}`); n++;
+      const r = record(rid(lid, 'dialect', k), ctx), mine = owners[k].length === 1 || dialectKey(e) === k;
+      if (mine) assert.ok(r && r.id === rid(lid, 'dialect', dialectKey(e)), `${lid}/dialect/${k} resolves to ${e.n}`);
+      else if (!keys.includes(k)) assert.equal(r, null, `${lid}/dialect/${k} is shared by ${owners[k].length} dialects, so it resolves to none`);
+      n++;
     }
   }
   const kn = data.langs.find(l => l.n === 'Kannada');
   assert.equal(record(rid(kn.id, 'speakers'), ctx).id, rid(kn.id, 'speakers', '2011'), 'Kannada speakers: the Census, as the card shows');
   assert.match(record(rid(kn.id, 'official', 'in'), ctx).value, /IN: official in a region/);
   assert.equal(record(rid(kn.id, 'dialect', 'nope'), ctx), null);
+  {
+    const two = { ...ctx, dialects: { langs: { [kn.id]: [{ n: 'One', id: 'onex1234', q: 'Q1' }, { n: 'Two', id: 'twox1234', q: 'Q1' }] } } };
+    assert.equal(record(rid(kn.id, 'dialect', 'Q1'), two), null, 'a Wikidata item two dialects share resolves to neither');
+    assert.equal(record(rid(kn.id, 'dialect', 'twox1234'), two).id, rid(kn.id, 'dialect', 'twox1234'));
+    assert.equal(record(rid(kn.id, 'dialect', 'two'), two).id, rid(kn.id, 'dialect', 'twox1234'), 'names still resolve');
+  }
   assert.equal(record('zzzz9999', ctx), null);
 
   const rec = record(rid(kn.id, 'speakers', '2011'), ctx);

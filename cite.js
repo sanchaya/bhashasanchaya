@@ -20,7 +20,9 @@ const STATUS_EN = ['no data', 'not endangered', 'threatened', 'shifting', 'morib
 export const slug = s => String(s || '').toLowerCase().normalize('NFC').replace(/[^\p{L}\p{N}\p{M}]+/gu, '-').replace(/^-+|-+$/g, '');
 
 // A dialect's key: its Glottolog code, else its Wikidata item, else its name. Every one of these resolves,
-// so a link made before a dialect got a Glottolog code keeps working after.
+// so a link made before a dialect got a Glottolog code keeps working after. An older key that two dialects
+// of one language share (Wikidata sometimes gives two dialects one item) resolves to neither, since a
+// citation must not open the wrong dialect.
 export const dialectKey = e => e.id || e.q || slug(e.n);
 export const dialectKeys = e => [e.id, e.q, slug(e.n), ...(e.aka || []).map(slug)].filter(Boolean);
 
@@ -96,7 +98,8 @@ export function record(id, ctx) {
     }
     case 'dialect': {
       const a = ctx.dialects?.langs?.[l.id] || [], k2 = slug(key);
-      const e = a.find(d => dialectKey(d) === key) || a.find(d => dialectKeys(d).includes(key) || dialectKeys(d).includes(k2));
+      const alias = a.filter(d => dialectKeys(d).includes(key) || dialectKeys(d).includes(k2));
+      const e = a.find(d => dialectKey(d) === key) || (alias.length === 1 ? alias[0] : null);
       if (!e) return null;
       const src = e.id ? ['Glottolog', glottolog(e.id)] : e.q ? ['Wikidata ' + e.q, wikidata(e.q)] : e.via?.includes('census') && ctx.dialects?.census ? ctx.dialects.census : e.src?.[0] || gl;
       return { ...r(dialectKey(e), '',  [e.nn && e.nn !== e.n ? e.nn : '', e.sp ? `${num(e.sp[1])} speakers (Census ${e.sp[0]})` : '', e.sep ? `counted as a separate language (${e.sepn || e.sep}) in Glottolog` : ''].filter(Boolean).join('; '), src, 'dialects.json'), id: rid(l.id, 'dialect', dialectKey(e)), title: `${e.n} (dialect or variety of ${l.n})` };

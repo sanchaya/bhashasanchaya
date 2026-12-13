@@ -67,6 +67,7 @@ If Wikidata or Commons can't be reached, yesterday's values are kept. Changes ar
 | `aka` | Other names, from the curated list where it names the dialect differently (e.g. Kundagannada for Glottolog's Kundapura Kannada); search finds these too |
 | `id` | Glottolog code of the dialect, when Glottolog has one |
 | `p` | Parent dialect's Glottolog code, for nested dialects (e.g. Basti under Northern Standard Bhojpuri) |
+| `la`, `lo` | Latitude and longitude, only where Glottolog gives the dialect a location different from its language's (589 dialects), or a curated entry gives one with its source. Most Glottolog dialects repeat their language's point, so they get none and are not drawn on the map |
 | `q`, `wp`, `kn` | Wikidata item; English and Kannada Wikipedia titles |
 | `sp` | `[2011, speakers]` when the Census counts it as a mother tongue |
 | `sep`, `sepn` | Set when another source counts it as a separate language: that language's Glottolog id and name. Both views are shown. |
@@ -156,7 +157,7 @@ New kinds of data use the same pattern with the source's own key.
 - A dot is one point per language, so widely spoken languages look small and scattered ones look like one place.
 - "Oldest description" is the oldest work Glottolog lists, not when the language began, and Glottolog occasionally attaches a reference to the wrong language (for example /Gwi lists a 1937 work on the Wi people of South Australia). Report these upstream to Glottolog.
 - Speaker counts depend on how each census or survey asked. Compare with care.
-- Dialect lists mix sources that draw the line between dialect and language differently. Glottolog, the Census and older surveys often disagree (Badaga is a separate language in Glottolog and a Kannada mother tongue in the Census); the card shows both. Census mother-tongue names are not always dialects (some are tribe or caste names), and ambiguous ones are left without a Glottolog code.
+- Dialect lists mix sources that draw the line between dialect and language differently. Glottolog, the Census and older surveys often disagree (Badaga is a separate language in Glottolog and a Kannada mother tongue in the Census); the card shows both. Census mother-tongue names are not always dialects (some are tribe or caste names), and ambiguous ones are left without a Glottolog code. Only 589 dialects have a location of their own; none of Kannada's do yet, and a cited location in `data/dialects.json` (`la`, `lo`) would put one on the map.
 - Homeland theories are hypotheses and are shown as competing views.
 - Basic words are written in the sources' phonetic spelling (ASJP's simplified transcription converted to IPA by Lexibank), not in the language's own script, and many ASJP lists have only 40 of the 100 meanings. ASJP attaches some lists to a language code where a dialect code would fit; those show under the language.
 - Article 1 is matched to a language by ISO 639-3 code, so translations into dialects without their own code don't show yet.

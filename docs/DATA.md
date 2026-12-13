@@ -32,13 +32,13 @@ Recordings come only from Lingua Libre: Wikidata's audio on language items is us
 2. Runs the tests.
 3. Runs `node scripts/refresh.mjs glottolog-cldf admin1.geojson`, which builds languages, adds Wikidata links, speaker counts and native names, Lingua Libre recordings (paced, with back-off), CLDR and Indian records, states, dialects (Glottolog dialect languoids and Wikidata P4913 for every language; Census 2011 mother tongues and the curated list for India), then compares with yesterday.
 4. Clones the latest PHOIBLE, WALS and Grambank releases and runs `node scripts/typology.mjs glottolog-cldf phoible wals grambank` (sounds and grammar). This step may fail without stopping the refresh; yesterday's files then stay.
-5. Commits the generated files as Om, and tags the commit `data-<release>` when the data changed.
+5. Runs `node scripts/release.mjs`, which moves the data release if any cited file changed, then commits the generated files as Om and tags the commit `data-<release>`.
 
 If Wikidata or Commons can't be reached, yesterday's values are kept. Changes are only logged as findings when there was a previous value to compare with.
 
 ## Weekly words and texts refresh
 
-`.github/workflows/words.yml` runs on Mondays at 04:00 IST and on demand. It clones the latest Glottolog CLDF release (for dialect codes) and UDHR in Unicode, runs the tests, then `node scripts/words.mjs glottolog-cldf udhr`, which downloads each Lexibank dataset's latest release, keeps it only if its metadata carries an open licence, and rewrites `words/`. If any source can't be reached, last week's files are kept.
+`.github/workflows/words.yml` runs on Mondays at 04:00 IST and on demand. It clones the latest Glottolog CLDF release (for dialect codes) and UDHR in Unicode, runs the tests, then `node scripts/words.mjs glottolog-cldf udhr`, which downloads each Lexibank dataset's latest release, keeps it only if its metadata carries an open licence, and rewrites `words/`. If any source can't be reached, last week's files are kept. If the words or texts changed, `node scripts/release.mjs` moves the data release, and the commit is tagged `data-<release>` as in the nightly refresh.
 
 ## Generated files
 
@@ -149,7 +149,7 @@ New kinds of data use the same pattern with the source's own key.
 
 **Citations.** The ❝ Cite button beside each fact gives the citation as plain text, BibTeX, RIS and CSL-JSON. Each names Bhasha Sanchaya, the record and its id, the value, the original source, the data release and the date accessed.
 
-**Data releases.** `languages.json` and `dialects.json` carry `release`: the date of the nightly build that last changed the cited data (`2026-12-14`, then `2026-12-14.2` for a second build that day). It changes only when languages, dialects or sources change. The workflow tags that commit `data-<release>`, and citations link to the file at that tag (e.g. `https://github.com/sanchaya/bhashasanchaya/blob/data-2026-12-14/dialects.json`), so a cited value can always be found again. Before the first tagged build, citations name the Glottolog version and the date instead. Word lists, texts, sounds and grammar are rebuilt on their own schedules and don't move the release yet, so for those the citation's source and version (ASJP, UDHR in Unicode, PHOIBLE 2.0.1, WALS Online 2020.6, Grambank 1.0.3) are what pin the value; the tagged file can be older than the card.
+**Data releases.** `languages.json` and `dialects.json` carry `release`: the date of the build that last changed any cited data (`2026-12-14`, then `2026-12-14.2` for a second build that day). `scripts/release.mjs` sets it at the end of both the nightly refresh and the weekly words refresh, comparing every cited file with the last commit: `languages.json`, `dialects.json`, `sources.json`, `sounds.json`, `grammar.json` and every file in `words/`, leaving out build dates and version stamps. The workflow tags that commit `data-<release>`, and citations link to the file at that tag (e.g. `https://github.com/sanchaya/bhashasanchaya/blob/data-2026-12-14/dialects.json`), so a cited value, word list, text, sound inventory or grammar feature can always be found again. Before the first tagged build, citations name the Glottolog version and the date instead.
 
 ## Known limits
 

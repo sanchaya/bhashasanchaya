@@ -6,6 +6,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 export const CREDIT = 'Omshivaprakash, Bhasha Sanchaya (ಭಾಷಾ ಸಂಚಯ), https://bhasha.sanchaya.net';
 export const LICENSE = 'CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/ (credit Omshivaprakash, Bhasha Sanchaya; Glottolog data CC BY 4.0)';
 import { join } from 'node:path';
+import { nextRelease } from '../cite.js';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const readJSON = (f, dflt) => readFile(f, 'utf8').then(JSON.parse, () => dflt);
@@ -385,7 +386,6 @@ async function main(dir, admin1) {
     curated: JSON.parse(await readFile(new URL('../data/dialects.json', import.meta.url), 'utf8')), wd, wdd, prev: prevD });
   dial.version = data.version;
   if (prevD && JSON.stringify(prevD.langs) === JSON.stringify(dial.langs)) dial.updated = prevD.updated;
-  await writeFile('dialects.json', JSON.stringify(dial).replace(/\],"/g, '],\n"'));
   console.log('dialects', dial.count);
   // Citations go in sources.json, loaded after the map is drawn, so the first load stays small.
   const src = {};
@@ -394,6 +394,12 @@ async function main(dir, admin1) {
     for (const k of SRC) if (k in l) { x[k] = l[k]; delete l[k]; }
     if (Object.keys(x).length) src[l.id] = x;
   }
+  // A release name for citations: changes only when the cited data does; the workflow tags that commit data-<release>.
+  const prevSrc = await readJSON('sources.json', null);
+  const changed = !prev || JSON.stringify(prev.langs) !== JSON.stringify(data.langs) || JSON.stringify(prevD?.langs) !== JSON.stringify(dial.langs)
+    || JSON.stringify(prevD?.under) !== JSON.stringify(dial.under) || JSON.stringify(prevSrc) !== JSON.stringify(src);
+  data.release = dial.release = nextRelease(prev?.release, today(), changed);
+  await writeFile('dialects.json', JSON.stringify(dial).replace(/\],"/g, '],\n"'));
   await writeFile('languages.json', JSON.stringify(data));
   await writeFile('sources.json', JSON.stringify(src));
   console.log(`${data.count} languages, ${fresh.length} changes, Glottolog ${version}`);

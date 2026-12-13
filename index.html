@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Kannada:wght@600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Telugu:wght@400;600&family=Noto+Sans+Malayalam:wght@400;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 <script data-cfasync="false">try { const t = localStorage.getItem('bs-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
 <body>
@@ -53,9 +53,9 @@
   <div class="mapwrap">
     <canvas id="map" aria-label="World map of languages. Use the search box or the list to pick a language."></canvas>
     <form class="searchbar" id="searchForm" role="search">
-      <input id="q" type="search" list="names" enterkeyhint="search" autocomplete="off"
+      <input id="q" type="search" role="combobox" aria-autocomplete="list" aria-controls="sugg" aria-expanded="false" enterkeyhint="search" autocomplete="off"
         placeholder="ಹುಡುಕಿ · a language, dialect, place or question" aria-label="Search a language, a dialect, a place, or ask a question such as extinct languages of Karnataka">
-      <datalist id="names"></datalist>
+      <ul id="sugg" role="listbox" aria-label="Languages and dialects" hidden></ul>
       <button type="button" class="fbtn" id="filtersBtn">ಶೋಧಕ<span> · Filters</span><b id="fcount" hidden></b></button>
     </form>
     <div class="active" id="active" aria-label="Active filters"></div>
@@ -109,6 +109,6 @@
 <script data-cfasync="false" src="vendor/d3.min.js"></script>
 <script data-cfasync="false" src="vendor/topojson-client.min.js"></script>
 <!-- data-cfasync: keep Cloudflare Rocket Loader from delaying these; app.js needs d3 and topojson loaded first -->
-<script data-cfasync="false" src="app.js?v=19" type="module"></script>
+<script data-cfasync="false" src="app.js?v=20" type="module"></script>
 </body>
 </html>

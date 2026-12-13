@@ -688,8 +688,9 @@ function computedFacts() {
   out.push({ k: 'ಅಳಿದ ಭಾಷೆಗಳು', big: num(gone), act: () => indiaLike({ status: new Set([6]) }), t: `${num(gone)} languages on the map have no speakers left. Some are dormant and being revived.`, src: GL });
   const inSt = d3.rollup(langs.filter(l => (l.c || '').split(';').includes('IN') && l.st), v => v.length, l => l.st), [ts, tsn] = d3.greatest(inSt, ([, n]) => n);
   out.push({ k: 'ಭಾರತದ ಬಹುಭಾಷಾ ರಾಜ್ಯ', big: num(tsn), act: () => indiaLike({ country: 'IN', state: ts }), t: `${ts} has the most languages of any Indian state on this map: ${num(tsn)}.`, src: GL });
-  if (dialects) { const [di, dn] = d3.greatest(Object.entries(dialects.langs), ([, v]) => v.length), dl = byId.get(di);
-    out.push({ k: 'ಉಪಭಾಷೆಗಳು', big: num(dialects.count), id: di, t: `${num(dialects.count)} dialects and varieties of ${num(Object.keys(dialects.langs).length)} languages are listed, ${num(dialects.langs.nucl1305?.length || 0)} of them for Kannada.${dl ? ` ${dl.n} has the most: ${num(dn)}.` : ''}`, src: ['Glottolog and Wikidata; Census of India 2011', 'https://glottolog.org'] }); }
+  if (dialects) { const [di, dv] = d3.greatest(Object.entries(dialects.langs), ([, v]) => v.length), dl = byId.get(di);
+    const some = dv.slice(0, 3).map(e => e.n).join(', ');
+    out.push({ k: 'ಉಪಭಾಷೆಗಳು', big: num(dialects.count), id: di, t: `${num(dialects.count)} dialects and varieties of ${num(Object.keys(dialects.langs).length)} languages are listed, ${num(dialects.langs.nucl1305?.length || 0)} of them for Kannada.${dl ? ` ${dl.n} has the most, ${num(dv.length)}, among them ${some}.` : ''}`, src: ['Glottolog and Wikidata; Census of India 2011', 'https://glottolog.org'] }); }
   const ms = d3.greatest(langs.filter(l => l.w), l => l.w.length);
   if (ms) out.push({ k: 'ಹೆಚ್ಚು ಲಿಪಿಗಳು', big: num(ms.w.length), id: ms.id, t: `${ms.n} is written in ${ms.w.length} scripts: ${ms.w.map(c => data.scripts[c]?.[0] || c).join(', ')}.`, src: ['Wikidata and Unicode CLDR', 'https://cldr.unicode.org'] });
   return out;

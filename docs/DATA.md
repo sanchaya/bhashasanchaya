@@ -14,6 +14,10 @@ Every fact on the site comes from a named source and links back to it. Nothing i
 | [Unicode CLDR](https://cldr.unicode.org) 46 | Official status by country, script names, native names | Unicode License |
 | [Natural Earth](https://www.naturalearthdata.com) admin-1 | Which state or province each language point falls in | Public domain |
 | [Lingua Libre](https://lingualibre.org) on Wikimedia Commons | Recordings | Per file, mostly CC BY-SA |
+| [ASJP Database](https://asjp.clld.org) v21 (Wichmann et al. 2025), via [Lexibank](https://github.com/lexibank/asjp) | Basic words: the 100-meaning list for about 11,000 varieties | CC BY 4.0 |
+| Lexibank CLDF datasets: [DravLex](https://github.com/lexibank/dravlex) (Kolipakam et al. 2018), [NorthEuraLex](https://github.com/lexibank/northeuralex), [Peiros Austro-Asiatic](https://github.com/lexibank/peirosaustroasiatic), [Sino-Tibetan Database of Lexical Cognates](https://github.com/lexibank/sagartst), [Kho-Bwa](https://github.com/lexibank/lieberherrkhobwa), [Southern Chin](https://github.com/lexibank/sohartmannchin) | Basic words, matched to the same 100 meanings by [Concepticon](https://concepticon.clld.org) ID | CC BY 4.0 (checked in each dataset's metadata at every build) |
+| [UDHR in Unicode](https://github.com/unicode-org/udhr), from the translations collected by the UN Office of the High Commissioner for Human Rights (OHCHR) | Sample text: Article 1 of the Universal Declaration of Human Rights | No licence stated; only Article 1 is quoted, credited to OHCHR and the project, and it is not covered by this site's CC BY-SA licence |
+| Speakers who write to Sanchaya ([`data/words.json`](../data/words.json)) | Basic words and texts the datasets miss | CC BY-SA 4.0, credited by name |
 
 Recordings come only from Lingua Libre: Wikidata's audio on language items is usually the language's *name* spoken in other languages, which is wrong for "hear it".
 
@@ -27,6 +31,10 @@ Recordings come only from Lingua Libre: Wikidata's audio on language items is us
 4. Commits the generated files as Om, and tags the commit `data-<release>` when the data changed.
 
 If Wikidata or Commons can't be reached, yesterday's values are kept. Changes are only logged as findings when there was a previous value to compare with.
+
+## Weekly words and texts refresh
+
+`.github/workflows/words.yml` runs on Mondays at 04:00 IST and on demand. It clones the latest Glottolog CLDF release (for dialect codes) and UDHR in Unicode, runs the tests, then `node scripts/words.mjs glottolog-cldf udhr`, which downloads each Lexibank dataset's latest release, keeps it only if its metadata carries an open licence, and rewrites `words/`. If any source can't be reached, last week's files are kept.
 
 ## Generated files
 
@@ -65,6 +73,17 @@ If Wikidata or Commons can't be reached, yesterday's values are kept. Changes ar
 
 **`sources.json`**: per language, the status source (`sr`, `sc`) and the oldest description (`r`, `rr`) with Glottolog reference ids. **`changes.json`** and **`feed.xml`**: the newest 2,000 findings. **`stages.json`**: curated stages first, then Wikidata's.
 
+**`words/`**: basic words and sample texts, loaded only when a card opens. `words/meta.json` is `{ version, updated, concepts, sources, counts }`: `concepts` is the 100 meanings (from `data/concepts.json`), `sources` names each source with its citation, licence and link (`page` is the source's page for one variety, with `{id}` for its own id), and `counts` the totals. `words/ab.json` holds the languages whose Glottolog code starts with `ab`: `{ id: { w, t, more } }`.
+
+| Field | Meaning |
+|---|---|
+| `w` | Word lists, the language's own first and then its dialects', fullest first, at most 20 (`more` counts the rest) |
+| `w[].id` | `source:variety`, the source's own id for the list (e.g. `asjp:KANNADA`, `dravlex:Kannada`, `sanchaya:…`), so every list can be cited and found again upstream |
+| `w[].n`, `g`, `dn` | The source's name for the variety; its Glottolog code; the dialect's name when the code is a dialect of this language |
+| `w[].f` | Forms by meaning: `{ index in concepts: "form, form" }`, at most three per meaning. Lexibank's segments joined into IPA, so not the language's own script |
+| `w[].by`, `src`, `w` | For contributed lists: who gave it, its source `[title, url]` and its script |
+| `t` | Texts: `id` (`udhr:kan`, `sanchaya:…`), `n` (the translation's name), `ti` (title, e.g. Article 1), `t` (text), `l` (BCP 47), `w` (script), `dir`, `u` (the file), `part` (marked incomplete by UDHR in Unicode), `by`, `src`, `tr` (translation, for contributed texts) |
+
 ## Curated files (edited by hand, every entry cited)
 
 | File | Contents |
@@ -77,6 +96,8 @@ If Wikidata or Commons can't be reached, yesterday's values are kept. Changes ar
 | `data/dialects.json` | Dialects that Glottolog and Wikidata miss, per language: `n`, `nn`, optional `id` / `sep` (Glottolog code of the dialect, or of the separate language some sources count it as), `note`, `src`. Kannada first (30 entries). |
 | `data/mothertongues.json` | Census of India 2011, Statement 1: each language's mother tongues with speakers (`mt: [[name, persons, glottocode?]]`), Part A (scheduled) and Part B. Rows sum to the printed totals; codes are only given where the match is clear. |
 | `data/cldr.json` | The CLDR extract used by the refresh. |
+| `data/concepts.json` | The 100 basic meanings, `[Concepticon ID, English, Kannada]`, in ASJP's order (Holman et al. 2008). The Kannada glosses need review by a native speaker. |
+| `data/words.json` | Word lists and texts sent to Sanchaya by speakers through the "Add words or a text" form. `lists`: `{ id: "sanchaya:…", g (Glottolog code of the language or dialect), n, by, src: [title, url], w (script), f: { Concepticon ID: form } }`. `texts`: `{ id, g, n, ti, t, l, by, src, tr }`. |
 
 ## Record ids and citation
 
@@ -94,6 +115,8 @@ Every language, dialect and fact has a **stable id** made from its sources' own 
 | `<glottocode>/official`, `…/official/<country>` | Official status, all countries or one (ISO 3166 code) | Unicode CLDR |
 | `<glottocode>/india/<kind>` | An Indian record: `constitution`, `classical`, `union`, `state`, `debate` (a second record of the same kind is `state-2`) | `data/india.json` |
 | `<glottocode>/dialect/<key>` | A dialect or variety. The key is the dialect's Glottocode, else its Wikidata item, else its name in lower case with dashes (`kundagannada`). Every one of these, and every other name in `aka`, resolves to the same entry, so links made before a dialect got a Glottocode keep working. | `dialects.json` |
+| `<glottocode>/words/<list id>` | A basic word list, by its source's own id, e.g. `nucl1305/words/asjp:KANNADA`. With no key, the first list, as the card shows. | `words/<shard>.json` (ASJP, Lexibank, Sanchaya) |
+| `<glottocode>/text/<text id>` | A sample text, e.g. `nucl1305/text/udhr:kan` (Article 1 in Kannada) | `words/<shard>.json` (UDHR in Unicode, Sanchaya) |
 
 New kinds of data use the same pattern with the source's own key: for example `<glottocode>/phoible/<inventory id>`, `<glottocode>/wals/<feature id>` and `<glottocode>/grambank/<parameter id>`.
 
@@ -110,3 +133,5 @@ New kinds of data use the same pattern with the source's own key: for example `<
 - Speaker counts depend on how each census or survey asked. Compare with care.
 - Dialect lists mix sources that draw the line between dialect and language differently. Glottolog, the Census and older surveys often disagree (Badaga is a separate language in Glottolog and a Kannada mother tongue in the Census); the card shows both. Census mother-tongue names are not always dialects (some are tribe or caste names), and ambiguous ones are left without a Glottolog code.
 - Homeland theories are hypotheses and are shown as competing views.
+- Basic words are written in the sources' phonetic spelling (ASJP's simplified transcription converted to IPA by Lexibank), not in the language's own script, and many ASJP lists have only 40 of the 100 meanings. ASJP attaches some lists to a language code where a dialect code would fit; those show under the language.
+- Article 1 is matched to a language by ISO 639-3 code, so translations into dialects without their own code don't show yet.

@@ -262,3 +262,4 @@ console.log('ok');
   assert.match(cite(rec, { version: '5.4', updated: '2026-12-12', accessed: '2026-12-14' }).text, /data of 2026-12-12/, 'before the first tagged release');
   console.log(`ok record ids (${data.langs.length} languages, ${n} dialect keys)`);
 }
+await import('./words.test.mjs');

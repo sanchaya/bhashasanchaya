@@ -1,0 +1,45 @@
+name: Add words or a text
+description: Basic words or a short text in a language or dialect, for Sanchaya to add to its card.
+title: "[words] "
+labels: [words]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ಸಂಚಯದೊಂದಿಗೆ ಕೈಜೋಡಿಸಿ · Thank you for working with Sanchaya. Many languages and dialects have no basic word list or sample text in open datasets yet. Speakers can fill the gap here. The 100 meanings are listed in [data/concepts.json](https://github.com/sanchaya/bhashasanchaya/blob/main/data/concepts.json) (I, you, we, this, that, who, what … name).
+  - type: input
+    id: language
+    attributes:
+      label: Language or dialect
+      description: Its name, and the Glottolog code if you know it (it is in the page address, e.g. nucl1305 for Kannada).
+    validations:
+      required: true
+  - type: textarea
+    id: words
+    attributes:
+      label: Words
+      description: One meaning per line, then the word, e.g. "water = ನೀರು". Use the language's own script, a transliteration, or both, and say which.
+  - type: textarea
+    id: text
+    attributes:
+      label: A short text
+      description: A sentence or two (for example a proverb, a greeting, or Article 1 of the human rights declaration), with an English or Kannada translation.
+  - type: input
+    id: who
+    attributes:
+      label: Your name as it should be credited
+      description: Shown on the card next to what you add. Leave blank to be credited as "a speaker".
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: Say if you are a speaker, or give the book, recording or link the words come from.
+    validations:
+      required: true
+  - type: checkboxes
+    id: licence
+    attributes:
+      label: Licence
+      options:
+        - label: I agree that what I add can be shared under CC BY-SA 4.0 with credit, like the rest of the site.
+          required: true

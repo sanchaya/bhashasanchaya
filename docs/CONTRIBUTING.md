@@ -4,6 +4,10 @@
 
 Use the site's "Suggest a source or correction" link (a GitHub issue form). Every suggestion needs a citable source. Corrections to languages, families or status belong upstream in Glottolog or Wikidata, so the nightly refresh picks them up.
 
+## Add words or a text
+
+Where a card says no basic word list or sample text is recorded, speakers can add one with the site's "Add words or a text" link (a GitHub issue form), or get in touch through [sanchaya.org](https://sanchaya.org). Sanchaya adds what comes in to `data/words.json`, credited to the person who gave it.
+
 ## Edit curated data
 
 Stories, migrations, stages, dialects and Indian records are JSON files described in [DATA.md](DATA.md). Rules:

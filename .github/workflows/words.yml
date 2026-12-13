@@ -1,0 +1,32 @@
+name: Weekly words and texts refresh
+on:
+  schedule:
+    - cron: '30 22 * * 0' # Mondays 04:00 IST, after the nightly language refresh
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: languages
+jobs:
+  words:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch the latest Glottolog release (for dialect codes)
+        run: |
+          tag=$(curl -s https://api.github.com/repos/glottolog/glottolog-cldf/releases/latest | jq -r .tag_name)
+          git clone -q --depth 1 --branch "$tag" https://github.com/glottolog/glottolog-cldf glottolog-cldf
+      - name: Fetch UDHR in Unicode
+        run: git clone -q --depth 1 https://github.com/unicode-org/udhr udhr
+      - run: node test/langs.test.mjs
+      - run: node scripts/words.mjs glottolog-cldf udhr
+      - name: Commit the words if they changed
+        run: |
+          git add words
+          git diff --cached --quiet && exit 0
+          git config user.name "Om"
+          git config user.email "115216+omshivaprakash@users.noreply.github.com"
+          git commit -m "Weekly words and texts refresh"
+          git pull --rebase && git push

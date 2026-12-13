@@ -4,7 +4,7 @@ import { LANGS, translate } from './i18n.js';
 import { fillWords, loadedWords } from './words.js';
 import { STATUS, FAMILY_COLOURS, MACRO, visible, firstYear, silent, commonsFile, commonsPage, audioLabel,
   wikidataUrl, wikipediaUrl, archiveUrl, glottologRef, vocabulary, parseQuery, familyTree } from './langs.js';
-import { OFFICIAL, record, cite, rid, parseRid, dialectKey, indiaKeys, citeBtn } from './cite.js';
+import { OFFICIAL, record, cite, rid, parseRid, dialectKey, indiaKeys, citeBtn, walsValue as wv, gbValue as gv } from './cite.js';
 
 // If a CDN optimiser (e.g. Cloudflare Rocket Loader) deferred the map libraries, wait for them instead of failing.
 if (!window.d3 || !window.topojson) await new Promise(res => {
@@ -529,12 +529,13 @@ function card(l, push = true) {
 
 /* citations: every record has a stable id (cite.js), a permalink #<id> and a citation in four formats */
 let focusRid = '';
-const citeCtx = () => ({ data, byId, src, census, dialects, countryName, words: loadedWords });
+const citeCtx = () => ({ data, byId, src, census, dialects, countryName, words: loadedWords, sounds, grammar });
 // A permalink to one fact: highlight it once the file it lives in has loaded (the card re-renders as files arrive).
 function showFocus() {
   if (!focusRid) return;
   const rec = record(focusRid, citeCtx()), all = [...$('pbody').querySelectorAll('[data-rid]')], { lang: fl, kind: fk } = parseRid(focusRid);
   const el = rec && fk && (all.find(x => x.dataset.rid === rec.id) || all.find(x => x.dataset.rid.startsWith(rid(fl, fk) + '/'))); // e.g. an older speaker count: its section
+  if (el?.hidden && el.dataset.inv) $('pbody').querySelector(`[data-pick="${el.dataset.inv}"]`)?.click(); // another inventory of the same language
   if (el) { el.closest('details')?.setAttribute('open', ''); el.classList.add('hit'); el.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' }); }
 }
 const FORMATS = [['text', 'Text'], ['bibtex', 'BibTeX'], ['ris', 'RIS'], ['csl', 'CSL-JSON']];
@@ -627,11 +628,11 @@ function soundsHtml(l) {
   if (!hasTyp.s.has(l.id)) return `${head}<p class="muted">PHOIBLE has no phoneme inventory for this language yet. It lists ${num(typology.sounds.count)} languages so far.</p></div>`;
   const a = sounds?.langs[l.id];
   if (!a) return `${head}<p class="muted">${loadingTyp.s === 'failed' ? 'Could not load the sound inventories.' : 'ಲೋಡ್ ಆಗುತ್ತಿದೆ · Loading the sound inventory…'}</p></div>`;
-  const inv = (x, i) => `<div class="inv" data-inv="${i}"${i ? ' hidden' : ''}>
+  const inv = (x, i) => `<div class="inv" data-inv="${i}" data-rid="${esc(rid(l.id, 'phoible', x.i))}"${i ? ' hidden' : ''}>
     <p><b class="big">${x.k[0]}</b> consonants · <b class="big">${x.k[1]}</b> vowels${x.k[2] ? ` · <b class="big">${x.k[2]}</b> tones` : ''}</p>
     <table class="ipa"><tbody>${Object.entries(x.c).map(([m, t]) => `<tr><th>${MANNER[m] || esc(m)}</th><td>${segs(t)}</td></tr>`).join('')}
       ${x.v ? `<tr><th>ಸ್ವರಗಳು · Vowels</th><td>${segs(x.v)}</td></tr>` : ''}${x.t ? `<tr><th>ಟೋನ್‌ಗಳು · Tones</th><td>${segs(x.t)}</td></tr>` : ''}</tbody></table>
-    <p class="muted">${esc(x.n)}, from PHOIBLE's ${esc(x.d)} collection (${esc(sounds.sources[x.d] || x.d)}). Marginal sounds are in brackets. ${outLink(`PHOIBLE inventory ${x.i}`, `https://phoible.org/inventories/view/${x.i}`)} has the allophones and references.</p></div>`;
+    <p class="muted">${esc(x.n)}, from PHOIBLE's ${esc(x.d)} collection (${esc(sounds.sources[x.d] || x.d)}). Marginal sounds are in brackets. ${outLink(`PHOIBLE inventory ${x.i}`, `https://phoible.org/inventories/view/${x.i}`)} has the allophones and references.${citeBtn(rid(l.id, 'phoible', x.i))}</p></div>`;
   return `${head}
     ${a.length > 1 ? `<p class="muted">Sources describe the same language differently, so PHOIBLE keeps ${a.length} inventories for it.</p>
       <div class="row inv-pick" role="group" aria-label="Choose an inventory">${a.map((x, i) => `<button class="pill${i ? '' : ' solid'}" data-pick="${i}" aria-pressed="${!i}">${esc(x.d)}: ${esc(x.n)} · ${x.k[0] + x.k[1] + x.k[2]}</button>`).join('')}</div>` : ''}
@@ -644,12 +645,7 @@ const KEY_WALS = [['81A', 'ಪದಕ್ರಮ · Subject, object and verb'], ['8
 const KEY_GB = [['GB133', 'ಕ್ರಿಯಾಪದ ಕೊನೆಗೆ · Verb-final order'], ['GB131', 'ಕ್ರಿಯಾಪದ ಮೊದಲು · Verb-initial order'], ['GB074', 'ಪೂರ್ವಸರ್ಗಗಳು · Prepositions'], ['GB075', 'ಪರಸರ್ಗಗಳು · Postpositions'],
   ['GB070', 'ವಿಭಕ್ತಿ ಪ್ರತ್ಯಯ · Case on nouns'], ['GB409', 'ಎರ್ಗೇಟಿವ್ · Ergative case marking'], ['GB044', 'ಬಹುವಚನ · Plural on nouns'], ['GB030', 'ಸರ್ವನಾಮದಲ್ಲಿ ಲಿಂಗ · Gender in he/she'],
   ['GB028', 'ನಾವು: ಒಳಗೊಂಡು, ಹೊರತು · Inclusive and exclusive we'], ['GB057', 'ಸಂಖ್ಯಾ ವರ್ಗಕಗಳು · Numeral classifiers'], ['GB323', 'ಪರೋಕ್ಷ ಆಧಾರ · Marks indirect evidence']];
-function walsValue(f, c) { return c === '.' ? '' : grammar.wals.codes[f]?.[parseInt(c, 36) - 1] || c; }
-function gbValue(f, c) {
-  if (c === '.') return ''; if (c === '?') return 'Not known';
-  const codes = grammar.gb.codes[f] || {}, d = codes[c] || c;
-  return Object.keys(codes).length === 2 && codes[0] === 'absent' ? (c === '1' ? 'Yes' : 'No') : d.replace(/\.$/, '');
-}
+const walsValue = (f, c) => wv(grammar.wals, f, c), gbValue = (f, c) => gv(grammar.gb, f, c);
 function grammarHtml(l) {
   if (!typology) return '';
   const head = '<div class="sec" data-i="gram"><h3>ವ್ಯಾಕರಣ · Grammar</h3>';
@@ -658,23 +654,23 @@ function grammarHtml(l) {
   const w = grammar.wals.langs[l.id], g = grammar.gb.langs[l.id], W = grammar.wals, G = grammar.gb;
   const wl = f => outLink(`WALS ${f}`, `https://wals.info/feature/${f}`), gl = f => outLink(f, `https://grambank.clld.org/parameters/${f}`);
   const rows = [
-    ...(w ? KEY_WALS.map(([f, t]) => [t, walsValue(f, w[2][W.f.indexOf(f)]), wl(f)]) : []),
-    ...(g ? KEY_GB.map(([f, t]) => [t, gbValue(f, g[2][G.f.indexOf(f)]), gl(f)]) : []),
+    ...(w ? KEY_WALS.map(([f, t]) => [t, walsValue(f, w[2][W.f.indexOf(f)]), wl(f), rid(l.id, 'wals', f)]) : []),
+    ...(g ? KEY_GB.map(([f, t]) => [t, gbValue(f, g[2][G.f.indexOf(f)]), gl(f), rid(l.id, 'grambank', f)]) : []),
   ].filter(r => r[1]);
   const count = s => [...s].filter(c => c !== '.').length;
   const walsAll = w && (() => {
     const by = d3.group(W.f.map((f, i) => [f, i]).filter(([, i]) => w[2][i] !== '.'), ([, i]) => W.area[i]);
     return `<details><summary>ಎಲ್ಲವನ್ನೂ ತೋರಿಸಿ · All ${num(count(w[2]))} WALS features</summary>${[...by].map(([area, fs]) => `<h4>${esc(area)}</h4>
-      <table class="gram"><tbody>${fs.map(([f, i]) => `<tr><th>${outLink(`${f} ${W.names[i]}`, `https://wals.info/feature/${f}`)}</th><td>${esc(walsValue(f, w[2][i]))}</td></tr>`).join('')}</tbody></table>`).join('')}</details>`;
+      <table class="gram"><tbody>${fs.map(([f, i]) => `<tr data-rid="${esc(rid(l.id, 'wals', f))}"><th>${outLink(`${f} ${W.names[i]}`, `https://wals.info/feature/${f}`)}</th><td>${esc(walsValue(f, w[2][i]))}${citeBtn(rid(l.id, 'wals', f))}</td></tr>`).join('')}</tbody></table>`).join('')}</details>`;
   })();
   const gbAll = g && `<details><summary>ಎಲ್ಲವನ್ನೂ ತೋರಿಸಿ · All ${num(count(g[2]))} Grambank features</summary>
-    <table class="gram"><tbody>${G.f.map((f, i) => g[2][i] === '.' ? '' : `<tr><th>${outLink(`${f} ${G.names[i]}`, `https://grambank.clld.org/parameters/${f}`)}</th><td>${esc(gbValue(f, g[2][i]))}</td></tr>`).join('')}</tbody></table></details>`;
+    <table class="gram"><tbody>${G.f.map((f, i) => g[2][i] === '.' ? '' : `<tr data-rid="${esc(rid(l.id, 'grambank', f))}"><th>${outLink(`${f} ${G.names[i]}`, `https://grambank.clld.org/parameters/${f}`)}</th><td>${esc(gbValue(f, g[2][i]))}${citeBtn(rid(l.id, 'grambank', f))}</td></tr>`).join('')}</tbody></table></details>`;
   const as = (e, name, url) => `${outLink(`${name} as “${e[1]}”`, url)}${e[3]?.length ? ` <span class="muted">(also coded: ${esc(e[3].join(', '))})</span>` : ''}`;
   return `${head}
-    ${rows.length ? `<table class="gram key"><tbody>${rows.map(([t, v, s]) => `<tr><th>${t}</th><td>${esc(v)}</td><td>${s}</td></tr>`).join('')}</tbody></table>` : ''}
+    ${rows.length ? `<table class="gram key"><tbody>${rows.map(([t, v, s, id]) => `<tr data-rid="${esc(id)}"><th>${t}</th><td>${esc(v)}</td><td>${s}${citeBtn(id)}</td></tr>`).join('')}</tbody></table>` : ''}
     <p class="muted">${w ? `WALS codes ${num(count(w[2]))} of its ${num(W.f.length)} features for this language` : 'WALS has not coded this language'}; ${g ? `Grambank codes ${num(count(g[2]))} of ${num(G.f.length)}` : 'Grambank has not coded it'}. The two ask different questions, so read each answer with its source.</p>
     ${walsAll || ''}${gbAll || ''}
-    <p class="muted">Sources: ${[w && as(w, W.version, `https://wals.info/languoid/lect/wals_code_${w[0]}`), g && as(g, G.version, `https://grambank.clld.org/languages/${g[0]}`)].filter(Boolean).join(' · ')}, each CC BY 4.0.</p></div>`;
+    <p class="muted">Sources: ${[w && as(w, W.version, `https://wals.info/languoid/lect/wals_code_${w[0]}`) + citeBtn(rid(l.id, 'wals')), g && as(g, G.version, `https://grambank.clld.org/languages/${g[0]}`) + citeBtn(rid(l.id, 'grambank'))].filter(Boolean).join(' · ')}, each CC BY 4.0.</p></div>`;
 }
 
 function stageHtml(l) {

@@ -52,6 +52,7 @@ If Wikidata or Commons can't be reached, yesterday's values are kept. Changes ar
 | Field | Meaning |
 |---|---|
 | `n`, `nn` | Name; name in Kannada or in its own script (curated or Wikidata) |
+| `aka` | Other names, from the curated list where it names the dialect differently (e.g. Kundagannada for Glottolog's Kundapura Kannada); search finds these too |
 | `id` | Glottolog code of the dialect, when Glottolog has one |
 | `p` | Parent dialect's Glottolog code, for nested dialects (e.g. Basti under Northern Standard Bhojpuri) |
 | `q`, `wp`, `kn` | Wikidata item; English and Kannada Wikipedia titles |

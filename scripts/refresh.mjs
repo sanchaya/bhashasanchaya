@@ -203,7 +203,7 @@ export function buildDialects(languages, values, langs, { census, curated, wd, w
   // 4. Curated, cited entries: add sources and notes to a matching entry, else add.
   for (const [lid, a] of Object.entries(curated?.langs || {})) for (const c of a) {
     const x = find(lid, c);
-    if (x) { x.src = [...(x.src || []), ...c.src]; if (c.note) x.note = c.note; if (c.nn && !x.nn) x.nn = c.nn; if (c.sep && !x.sep) x.sep = c.sep; }
+    if (x) { x.src = [...(x.src || []), ...c.src]; if (c.note) x.note = c.note; if (c.nn && !x.nn) x.nn = c.nn; if (c.sep && !x.sep) x.sep = c.sep; if (c.n.toLowerCase() !== x.n.toLowerCase()) x.aka = [...new Set([...(x.aka || []), c.n])]; }
     else list(lid).push({ ...c, via: [] });
     const e = find(lid, c);
     if (e.sep && byId[e.sep] && !e.sepn) e.sepn = byId[e.sep].Name;

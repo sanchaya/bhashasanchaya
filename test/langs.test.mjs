@@ -154,13 +154,14 @@ console.log('ok');
   const V = [{ Language_ID: 'areb1239', Parameter_ID: 'classification', Value: 'drav1251/nucl1305/sout3362' }, { Language_ID: 'havy1234', Parameter_ID: 'classification', Value: 'drav1251/nucl1305' }];
   const langs = [{ id: 'nucl1305', c: 'IN' }, { id: 'bada1257', c: 'IN' }, { id: 'away1234', c: 'FR' }];
   const census = { groups: [{ n: 'KANNADA', id: 'nucl1305', total: 10, mt: [['Badaga', 3, 'bada1257'], ['Kannada', 5, 'nucl1305'], ['Prakritha', 1], ['Others', 1]] }] };
-  const curated = { langs: { nucl1305: [{ n: 'Havyaka Kannada', id: 'havy1234', nn: 'ಹವ್ಯಕ ಕನ್ನಡ', note: 'n', src: [['S', 'https://x']] }, { n: 'Badaga', sep: 'bada1257', src: [['T', 'https://y']] }, { n: 'Hatkar Kannada', src: [['U', 'https://z']] }] } };
+  const curated = { langs: { nucl1305: [{ n: 'Havyaka Kannada', id: 'havy1234', nn: 'ಹವ್ಯಕ ಕನ್ನಡ', note: 'n', src: [['S', 'https://x']] }, { n: 'Badaga', sep: 'bada1257', src: [['T', 'https://y']] }, { n: 'Hatkar Kannada', src: [['U', 'https://z']] }, { n: 'Are Bhashe', id: 'areb1239', src: [['V', 'https://w']] }] } };
   const wdd = wikidataDialectRows([{ pgc: { value: 'nucl1305' }, d: { value: 'http://www.wikidata.org/entity/Q1' }, gc: { value: 'havy1234' }, en: { value: 'Havigannada' } },
     { pgc: { value: 'nucl1305' }, d: { value: 'http://www.wikidata.org/entity/Q2' }, en: { value: 'Nanjangud Kannada' }, enw: { value: 'https://en.wikipedia.org/wiki/Nanjangud_Kannada' } }]);
   const d = buildDialects(L, V, langs, { census, curated, wd: { havy1234: { q: 'Q1', wp: 'Havyaka' } }, wdd });
   const kn = Object.fromEntries(d.langs.nucl1305.map(e => [e.n, e]));
   assert.deepEqual(Object.keys(kn), ['Arebhashe', 'Badaga', 'Hatkar Kannada', 'Havyaka Kannada', 'Nanjangud Kannada', 'Prakritha', 'Southern Kannada'], 'own row and Others are not varieties');
   assert.equal(kn.Arebhashe.p, 'sout3362', 'dialect of a dialect keeps its parent');
+  assert.deepEqual([kn.Arebhashe.aka, kn['Havyaka Kannada'].aka], [['Are Bhashe'], undefined], 'a curated name that differs is kept for search');
   assert.deepEqual([kn['Havyaka Kannada'].via, kn['Havyaka Kannada'].q, kn['Havyaka Kannada'].nn, kn['Havyaka Kannada'].src.length], [['glottolog', 'wikidata'], 'Q1', 'ಹವ್ಯಕ ಕನ್ನಡ', 1]);
   assert.deepEqual([kn.Badaga.sep, kn.Badaga.sp, kn.Badaga.via, kn.Badaga.src.length], ['bada1257', [2011, 3], ['census'], 1], 'Census and curated agree on one entry, marked separate in Glottolog');
   assert.deepEqual(d.under.bada1257, [['nucl1305', 'Badaga', 3], ['nucl1305', 'Badaga', 0, 'T', 'https://y']], 'the separate language knows who counts it under Kannada');

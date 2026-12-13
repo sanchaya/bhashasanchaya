@@ -147,6 +147,9 @@ a{color:var(--primary)}
 .news li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
 .news li button{border:0;background:none;color:var(--primary);font-weight:600;padding:0}
 .dialects small{font-size:12px}
+.dialects li.hit{background:var(--hover);border-radius:8px;padding:6px 8px;margin:0 -8px}
+.dline{margin:4px 0 8px}
+.dline button{border:0;background:none;padding:0;color:var(--primary);font-weight:600;text-decoration:underline}
 .dialects small a{color:var(--ink-soft)}
 .dialects .news{margin:6px 0 0 14px}
 .dialects .news li{border-bottom:0;padding:6px 0 0}

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-13
+- Search finds dialects: type a dialect's name in English or Kannada (Havyaka, ಕುಂದಗನ್ನಡ, Are Bhashe, Basti) and its language opens at that dialect. The suggestions list dialects too.
+- Dialect totals beside the language totals in the list, in the India view, in Did you know? and on the sources page; share preview text mentions dialects.
+
 ## 2026-12-12
 - Dialects and varieties on each language card: 1,344 for 226 languages of India, from Glottolog, Wikidata, Census of India 2011 mother tongues (Statement 1) and a cited list for what they miss. Nested where Glottolog nests them; where sources disagree on dialect or language, both are shown.
 - Kannada: 38 dialects and varieties, including Havyaka, Kundagannada, Arebhashe, Dharwad, Mangalore, Mandya, Nanjangudu and Kalaburagi Kannada, and the Kannadoid languages (Badaga, Holiya, Sholaga, Kurumba) with their standing.

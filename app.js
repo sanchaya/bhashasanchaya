@@ -337,7 +337,8 @@ const totalsHtml = on => {
   const [dn, dm] = dialectsOf(on), k = on.includes(byId.get('nucl1305')) && dialects?.langs.nucl1305?.length;
   return `<div class="totals"><p><b>${num(on.length)}</b><span>ಭಾಷೆಗಳು · ${on.length === 1 ? 'language' : 'languages'}</span></p>
     ${dialects ? `<p><b>${num(dn)}</b><span>ಉಪಭಾಷೆಗಳು · dialects and varieties</span></p>` : ''}</div>
-    ${dialects && dn ? `<p class="muted dline">Dialects are listed for ${num(dm)} of these languages${k ? `, ${num(k)} for <button data-id="nucl1305">Kannada</button>` : ''}. Search for any dialect by name.</p>` : ''}`;
+    ${dialects && dn ? `<p class="muted dline">Dialects are listed for ${num(dm)} of these languages${k ? `, ${num(k)} for <button data-id="nucl1305">Kannada</button>` : ''}. Search for any dialect by name.</p>` : ''}
+    ${typology ? (([a, b]) => `<p class="muted dline">Sound inventories for ${num(a)} of these and grammar features for ${num(b)}, from PHOIBLE, WALS and Grambank. Open a language to see them.</p>`)([on.filter(l => hasTyp.s.has(l.id)).length, on.filter(l => hasTyp.g.has(l.id)).length]) : ''}`;
 };
 const row = l => `<li><button data-id="${l.id}"><i style="background:${colourOf(l)}"></i><b>${esc(l.n)}</b><em>${esc(l.nn || '')}</em>
       <small>${esc([STATUS[l.s].en, data.groups[l.cl[0]] || 'isolate', l.st || (l.c && countryName(l.c.split(';')[0]))].filter(Boolean).join(' · '))}</small></button></li>`;
@@ -473,11 +474,13 @@ function card(l, push = true) {
     ${speakersHtml(l)}
     ${recordsHtml(l)}
     <div class="sec" data-i="pen" data-rid="${esc(rid(l.id, 'script'))}"><h3>ಲಿಪಿ · Script${l.w?.length ? citeBtn(rid(l.id, 'script')) : ''}</h3><p class="lead">${l.w?.length ? l.w.map(c => esc(data.scripts[c]?.[0] || c) + (data.scripts[c]?.[1] ? ' · ' + esc(data.scripts[c][1]) : '')).join(', ') : '<span class="muted">No script recorded: many languages are mainly spoken.</span>'}</p></div>
+    ${soundsHtml(l)}
     <div class="sec" data-i="sound"><h3>ಕೇಳಿ · Hear it</h3>
       ${l.au?.length ? `<div class="hear">${l.au.map(f => `<figure><audio controls preload="none" src="${esc(commonsFile(f))}"></audio><figcaption>${esc(audioLabel(f))} · <a href="${esc(commonsPage(f))}" target="_blank" rel="noopener">Commons ↗</a></figcaption></figure>`).join('')}</div>`
         : `<p class="muted">No recording linked yet. Record one on <a href="https://lingualibre.org" target="_blank" rel="noopener">Lingua Libre</a> and it appears here after the nightly refresh.</p>`}
       <a class="chip" href="${esc(archiveUrl(l, 'audio'))}" target="_blank" rel="noopener">Recordings on Archive.org ↗</a></div>
     <div id="wordsbox"></div>
+    ${grammarHtml(l)}
     <div class="sec" data-i="book" id="wikibox" hidden><h3>Wikipedia</h3><p id="wiki"></p></div>
     <div class="row links">
       <a class="pill" href="https://glottolog.org/resource/languoid/id/${esc(l.id)}" target="_blank" rel="noopener">Glottolog ↗</a>
@@ -490,6 +493,11 @@ function card(l, push = true) {
     </div>`;
   show('lang', l.n, html, { push: push && view.name !== 'lang' });
   $('pbody').querySelector('[data-tree]')?.addEventListener('click', e => { treeRoot = e.currentTarget.dataset.tree; open('tree'); });
+  $('pbody').querySelectorAll('[data-pick]').forEach(b => b.onclick = () => {
+    $('pbody').querySelectorAll('[data-pick]').forEach(x => { const on = x === b; x.classList.toggle('solid', on); x.setAttribute('aria-pressed', on); });
+    $('pbody').querySelectorAll('[data-inv]').forEach(x => { x.hidden = x.dataset.inv !== b.dataset.pick; });
+  });
+  ensureTyp(l);
   $('pbody').querySelector('.ref')?.addEventListener('click', e => e.currentTarget.classList.toggle('open'));
   if ($('descent')) $('descent').onclick = () => {
     if (narrow()) size('peek');
@@ -599,6 +607,74 @@ function dialectHtml(l) {
       return c ? `<p>The 2011 Census of India counts “${esc(n)}” (${num(c)} speakers) as a mother tongue under ${lang}.</p>` : `<p>Listed as a variety of ${lang} by ${link([t, h])}.</p>`; }).join('')}
     ${a.length ? `<p class="muted">${num(a.length)} listed from Glottolog and Wikidata, and for India the 2011 Census and cited studies. Sources do not always agree on what is a dialect and what is a separate language; where they differ, both are shown.</p>
       ${many ? `<details><summary>ಎಲ್ಲವನ್ನೂ ತೋರಿಸಿ · Show all ${num(a.length)}</summary>${list}</details>` : list}` : ''}</div>`;
+}
+
+// Sounds (PHOIBLE) and grammar (WALS, Grambank), joined by Glottolog code. typology.json says who has data and is small;
+// sounds.json and grammar.json load the first time a card that has some opens.
+let typology = null, sounds = null, grammar = null;
+const hasTyp = { s: new Set(), g: new Set() }, loadingTyp = {};
+function ensureTyp(l) {
+  const want = [['s', 'sounds.json', d => { sounds = d; }], ['g', 'grammar.json', d => { grammar = d; }]];
+  for (const [k, f, set] of want) if (hasTyp[k].has(l.id) && !(k === 's' ? sounds : grammar) && !loadingTyp[k])
+    loadingTyp[k] = get(f).then(d => { set(d); if (sel && view.name === 'lang' && hasTyp[k].has(sel.id)) card(sel, false); }, () => { loadingTyp[k] = 'failed'; });
+}
+const MANNER = { plosive: 'ಸ್ಪರ್ಶ · Plosives', nasal: 'ಅನುನಾಸಿಕ · Nasals', affricate: 'ಸ್ಪರ್ಶ-ಘರ್ಷ · Affricates', fricative: 'ಊಷ್ಮ · Fricatives', trill: 'ಕಂಪಿತ, ತಾಡಿತ · Trills and taps', lateral: 'ಪಾರ್ಶ್ವಿಕ · Laterals', approximant: 'ಅಂತಸ್ಥ · Approximants', click: 'ಕ್ಲಿಕ್ · Clicks', other: 'ಇತರ · Other' };
+const segs = t => t.split(' ').filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('');
+const outLink = (t, h) => `<a href="${esc(h)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`;
+function soundsHtml(l) {
+  if (!typology) return '';
+  const head = '<div class="sec" data-i="ipa"><h3>ಧ್ವನಿಮಾಗಳು · Sounds</h3>';
+  if (!hasTyp.s.has(l.id)) return `${head}<p class="muted">PHOIBLE has no phoneme inventory for this language yet. It lists ${num(typology.sounds.count)} languages so far.</p></div>`;
+  const a = sounds?.langs[l.id];
+  if (!a) return `${head}<p class="muted">${loadingTyp.s === 'failed' ? 'Could not load the sound inventories.' : 'ಲೋಡ್ ಆಗುತ್ತಿದೆ · Loading the sound inventory…'}</p></div>`;
+  const inv = (x, i) => `<div class="inv" data-inv="${i}"${i ? ' hidden' : ''}>
+    <p><b class="big">${x.k[0]}</b> consonants · <b class="big">${x.k[1]}</b> vowels${x.k[2] ? ` · <b class="big">${x.k[2]}</b> tones` : ''}</p>
+    <table class="ipa"><tbody>${Object.entries(x.c).map(([m, t]) => `<tr><th>${MANNER[m] || esc(m)}</th><td>${segs(t)}</td></tr>`).join('')}
+      ${x.v ? `<tr><th>ಸ್ವರಗಳು · Vowels</th><td>${segs(x.v)}</td></tr>` : ''}${x.t ? `<tr><th>ಟೋನ್‌ಗಳು · Tones</th><td>${segs(x.t)}</td></tr>` : ''}</tbody></table>
+    <p class="muted">${esc(x.n)}, from PHOIBLE's ${esc(x.d)} collection (${esc(sounds.sources[x.d] || x.d)}). Marginal sounds are in brackets. ${outLink(`PHOIBLE inventory ${x.i}`, `https://phoible.org/inventories/view/${x.i}`)} has the allophones and references.</p></div>`;
+  return `${head}
+    ${a.length > 1 ? `<p class="muted">Sources describe the same language differently, so PHOIBLE keeps ${a.length} inventories for it.</p>
+      <div class="row inv-pick" role="group" aria-label="Choose an inventory">${a.map((x, i) => `<button class="pill${i ? '' : ' solid'}" data-pick="${i}" aria-pressed="${!i}">${esc(x.d)}: ${esc(x.n)} · ${x.k[0] + x.k[1] + x.k[2]}</button>`).join('')}</div>` : ''}
+    ${a.map(inv).join('')}
+    <p class="muted">Source: ${outLink(sounds.version, 'https://phoible.org')}, ${esc(sounds.license)}. Sounds are grouped by how they are made and ordered front to back, as in an IPA chart.</p></div>`;
+}
+// A handful of features a linguist looks for first; the full lists follow in "Show all".
+const KEY_WALS = [['81A', 'ಪದಕ್ರಮ · Subject, object and verb'], ['85A', 'ಪೂರ್ವಸರ್ಗ, ಪರಸರ್ಗ · Adpositions'], ['86A', 'ಷಷ್ಠಿ ಮತ್ತು ನಾಮಪದ · Genitive and noun'], ['87A', 'ಗುಣವಾಚಕ ಮತ್ತು ನಾಮಪದ · Adjective and noun'],
+  ['90A', 'ಸಂಬಂಧಸೂಚಕ ಉಪವಾಕ್ಯ · Relative clause and noun'], ['26A', 'ಪ್ರತ್ಯಯಗಳು · Prefixes or suffixes'], ['49A', 'ವಿಭಕ್ತಿಗಳು · Number of cases'], ['98A', 'ಕರ್ತೃ, ಕರ್ಮ · Case alignment of nouns'], ['30A', 'ಲಿಂಗಗಳು · Number of genders'], ['13A', 'ಟೋನ್ · Tone']];
+const KEY_GB = [['GB133', 'ಕ್ರಿಯಾಪದ ಕೊನೆಗೆ · Verb-final order'], ['GB131', 'ಕ್ರಿಯಾಪದ ಮೊದಲು · Verb-initial order'], ['GB074', 'ಪೂರ್ವಸರ್ಗಗಳು · Prepositions'], ['GB075', 'ಪರಸರ್ಗಗಳು · Postpositions'],
+  ['GB070', 'ವಿಭಕ್ತಿ ಪ್ರತ್ಯಯ · Case on nouns'], ['GB409', 'ಎರ್ಗೇಟಿವ್ · Ergative case marking'], ['GB044', 'ಬಹುವಚನ · Plural on nouns'], ['GB030', 'ಸರ್ವನಾಮದಲ್ಲಿ ಲಿಂಗ · Gender in he/she'],
+  ['GB028', 'ನಾವು: ಒಳಗೊಂಡು, ಹೊರತು · Inclusive and exclusive we'], ['GB057', 'ಸಂಖ್ಯಾ ವರ್ಗಕಗಳು · Numeral classifiers'], ['GB323', 'ಪರೋಕ್ಷ ಆಧಾರ · Marks indirect evidence']];
+function walsValue(f, c) { return c === '.' ? '' : grammar.wals.codes[f]?.[parseInt(c, 36) - 1] || c; }
+function gbValue(f, c) {
+  if (c === '.') return ''; if (c === '?') return 'Not known';
+  const codes = grammar.gb.codes[f] || {}, d = codes[c] || c;
+  return Object.keys(codes).length === 2 && codes[0] === 'absent' ? (c === '1' ? 'Yes' : 'No') : d.replace(/\.$/, '');
+}
+function grammarHtml(l) {
+  if (!typology) return '';
+  const head = '<div class="sec" data-i="gram"><h3>ವ್ಯಾಕರಣ · Grammar</h3>';
+  if (!hasTyp.g.has(l.id)) return `${head}<p class="muted">Neither WALS nor Grambank has coded this language yet. Together they cover ${num(typology.grammar)} languages.</p></div>`;
+  if (!grammar) return `${head}<p class="muted">${loadingTyp.g === 'failed' ? 'Could not load the grammar features.' : 'ಲೋಡ್ ಆಗುತ್ತಿದೆ · Loading the grammar features…'}</p></div>`;
+  const w = grammar.wals.langs[l.id], g = grammar.gb.langs[l.id], W = grammar.wals, G = grammar.gb;
+  const wl = f => outLink(`WALS ${f}`, `https://wals.info/feature/${f}`), gl = f => outLink(f, `https://grambank.clld.org/parameters/${f}`);
+  const rows = [
+    ...(w ? KEY_WALS.map(([f, t]) => [t, walsValue(f, w[2][W.f.indexOf(f)]), wl(f)]) : []),
+    ...(g ? KEY_GB.map(([f, t]) => [t, gbValue(f, g[2][G.f.indexOf(f)]), gl(f)]) : []),
+  ].filter(r => r[1]);
+  const count = s => [...s].filter(c => c !== '.').length;
+  const walsAll = w && (() => {
+    const by = d3.group(W.f.map((f, i) => [f, i]).filter(([, i]) => w[2][i] !== '.'), ([, i]) => W.area[i]);
+    return `<details><summary>ಎಲ್ಲವನ್ನೂ ತೋರಿಸಿ · All ${num(count(w[2]))} WALS features</summary>${[...by].map(([area, fs]) => `<h4>${esc(area)}</h4>
+      <table class="gram"><tbody>${fs.map(([f, i]) => `<tr><th>${outLink(`${f} ${W.names[i]}`, `https://wals.info/feature/${f}`)}</th><td>${esc(walsValue(f, w[2][i]))}</td></tr>`).join('')}</tbody></table>`).join('')}</details>`;
+  })();
+  const gbAll = g && `<details><summary>ಎಲ್ಲವನ್ನೂ ತೋರಿಸಿ · All ${num(count(g[2]))} Grambank features</summary>
+    <table class="gram"><tbody>${G.f.map((f, i) => g[2][i] === '.' ? '' : `<tr><th>${outLink(`${f} ${G.names[i]}`, `https://grambank.clld.org/parameters/${f}`)}</th><td>${esc(gbValue(f, g[2][i]))}</td></tr>`).join('')}</tbody></table></details>`;
+  const as = (e, name, url) => `${outLink(`${name} as “${e[1]}”`, url)}${e[3]?.length ? ` <span class="muted">(also coded: ${esc(e[3].join(', '))})</span>` : ''}`;
+  return `${head}
+    ${rows.length ? `<table class="gram key"><tbody>${rows.map(([t, v, s]) => `<tr><th>${t}</th><td>${esc(v)}</td><td>${s}</td></tr>`).join('')}</tbody></table>` : ''}
+    <p class="muted">${w ? `WALS codes ${num(count(w[2]))} of its ${num(W.f.length)} features for this language` : 'WALS has not coded this language'}; ${g ? `Grambank codes ${num(count(g[2]))} of ${num(G.f.length)}` : 'Grambank has not coded it'}. The two ask different questions, so read each answer with its source.</p>
+    ${walsAll || ''}${gbAll || ''}
+    <p class="muted">Sources: ${[w && as(w, W.version, `https://wals.info/languoid/lect/wals_code_${w[0]}`), g && as(g, G.version, `https://grambank.clld.org/languages/${g[0]}`)].filter(Boolean).join(' · ')}, each CC BY 4.0.</p></div>`;
 }
 
 function stageHtml(l) {
@@ -732,6 +808,7 @@ function computedFacts() {
   if (dialects) { const [di, dv] = d3.greatest(Object.entries(dialects.langs), ([, v]) => v.length), dl = byId.get(di);
     const some = dv.slice(0, 3).map(e => e.n).join(', ');
     out.push({ k: 'ಉಪಭಾಷೆಗಳು', big: num(dialects.count), id: di, t: `${num(dialects.count)} dialects and varieties of ${num(Object.keys(dialects.langs).length)} languages are listed, ${num(dialects.langs.nucl1305?.length || 0)} of them for Kannada.${dl ? ` ${dl.n} has the most, ${num(dv.length)}, among them ${some}.` : ''}`, src: ['Glottolog and Wikidata; Census of India 2011', 'https://glottolog.org'] }); }
+  if (typology) out.push(...typology.facts.filter(f => !f.id || byId.has(f.id)));
   const ms = d3.greatest(langs.filter(l => l.w), l => l.w.length);
   if (ms) out.push({ k: 'ಹೆಚ್ಚು ಲಿಪಿಗಳು', big: num(ms.w.length), id: ms.id, t: `${ms.n} is written in ${ms.w.length} scripts: ${ms.w.map(c => data.scripts[c]?.[0] || c).join(', ')}.`, src: ['Wikidata and Unicode CLDR', 'https://cldr.unicode.org'] });
   return out;
@@ -981,6 +1058,8 @@ async function main() {
   get('data/census.json').then(c => { census ||= c; if (sel && view.name === 'lang') card(sel, false); }, () => {});
   get('migrations.json').then(m => { migrations = m; }, () => {});
   get('dialects.json').then(d => { dialects = d; indexDialects(); if (sel && view.name === 'lang') card(sel, false); else if (['list', 'search', 'india', 'facts'].includes(view.name)) open(view.name, false); }, () => {});
+  get('typology.json').then(t => { typology = t; hasTyp.s = new Set(t.ids.s); hasTyp.g = new Set(t.ids.g);
+    if (sel && view.name === 'lang') card(sel, false); else if (['list', 'facts'].includes(view.name)) open(view.name, false); }, () => {});
   get('stages.json').then(s => { stages = s.filter(x => byId.has(x.from) && byId.has(x.to)); if (sel && view.name === 'lang') card(sel, false); }, () => {});
 }
 addEventListener('hashchange', () => {

@@ -21,7 +21,7 @@
 | ಭಾಷೆ · Language | Interface in Kannada, Hindi, English, Tamil, Telugu or Malayalam. |
 | ಬಣ್ಣ · Themes | Six colour themes, including dark and high contrast. |
 
-Each **language card** shows: name in its own script; status with the reference it rests on; line of descent and a collapsible family tree; a branch layer on the map; older and newer stages (Old Kannada → Kannada); speakers today and over time; official status (Unicode CLDR, Indian Constitution, classical status, state languages); finders for gazettes, census reports, Constituent Assembly debates and books; scripts; recordings from Lingua Libre; the oldest description on record; a Wikipedia summary; share and cite buttons. Every fact on the card has a stable id, a permalink and a ❝ Cite button (text, BibTeX, RIS, CSL-JSON); see [Record ids and citation](docs/DATA.md#record-ids-and-citation).
+Each **language card** shows: name in its own script; status with the reference it rests on; line of descent and a collapsible family tree; a branch layer on the map; older and newer stages (Old Kannada → Kannada); speakers today and over time; official status (Unicode CLDR, Indian Constitution, classical status, state languages); finders for gazettes, census reports, Constituent Assembly debates and books; scripts; sounds (phoneme inventories from PHOIBLE, grouped as in an IPA chart); grammar features from WALS and Grambank (word order, adpositions, case, gender, tone and the full lists); recordings from Lingua Libre; the oldest description on record; a Wikipedia summary; share and cite buttons. Every fact on the card has a stable id, a permalink and a ❝ Cite button (text, BibTeX, RIS, CSL-JSON); see [Record ids and citation](docs/DATA.md#record-ids-and-citation).
 
 ## Documentation
 
@@ -49,6 +49,6 @@ Data, stories and text: [CC BY-SA 4.0](LICENSE-DATA.md). Code: [MIT](LICENSE). R
 
 > [Omshivaprakash](https://omshivaprakash.github.io). *Bhasha Sanchaya (ಭಾಷಾ ಸಂಚಯ): world language map.* [ಸಂಚಯ (Sanchaya)](https://sanchaya.org), 2026. https://bhasha.sanchaya.net
 
-GitHub's "Cite this repository" button uses [CITATION.cff](CITATION.cff). Upstream sources keep their own licences: Glottolog (CC BY 4.0), Wikidata (CC0), Wikipedia (CC BY-SA), Unicode CLDR (Unicode License), Natural Earth (public domain), Lingua Libre / Wikimedia Commons (per file).
+GitHub's "Cite this repository" button uses [CITATION.cff](CITATION.cff). Upstream sources keep their own licences: Glottolog (CC BY 4.0), Wikidata (CC0), Wikipedia (CC BY-SA), Unicode CLDR (Unicode License), Natural Earth (public domain), Lingua Libre / Wikimedia Commons (per file), PHOIBLE (CC BY-SA 3.0), WALS and Grambank (CC BY 4.0).
 
 © [ಸಂಚಯ](https://sanchaya.org) ಮತ್ತು [ಸಂಚಿ ಫೌಂಡೇಶನ್](https://sanchifoundation.org)

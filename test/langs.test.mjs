@@ -199,3 +199,4 @@ console.log('ok');
   for (const id of Object.keys(built.langs)) assert.ok(ids.has(id), `built dialects: ${id} is mapped`);
   console.log('ok census mother tongues, curated dialects');
 }
+await import('./words.test.mjs');

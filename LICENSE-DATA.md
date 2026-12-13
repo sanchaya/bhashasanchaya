@@ -3,7 +3,7 @@
 Bhasha Sanchaya (ಭಾಷಾ ಸಂಚಯ) was conceived and developed by **[Omshivaprakash](https://omshivaprakash.github.io)**.
 
 The compiled data, stories and text in this repository (`languages.json`, `sources.json`,
-`changes.json`, `feed.xml`, `stages.json`, `stories.json`, `migrations.json`, `data/`)
+`changes.json`, `feed.xml`, `stages.json`, `stories.json`, `migrations.json`, `data/`, `words/`)
 are licensed under the
 [Creative Commons Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0)](https://creativecommons.org/licenses/by-sa/4.0/).
 
@@ -25,3 +25,5 @@ This work builds on sources that keep their own licences and must be credited as
 - Unicode CLDR (Unicode License): official status by country, script names
 - Natural Earth (public domain): state and province boundaries
 - Lingua Libre and Wikimedia Commons (per-file licences, mostly CC BY-SA): recordings
+- ASJP Database and Lexibank datasets (CC BY 4.0): basic words
+- Universal Declaration of Human Rights, Article 1, from the OHCHR translation project via UDHR in Unicode: sample texts. No licence is stated for these translations, so they are quoted with credit and are **not** covered by this repository's CC BY-SA licence.

@@ -10,7 +10,7 @@ Every fact on the site comes from a named source and links back to it. Nothing i
 | [Wikidata](https://www.wikidata.org) (via Glottolog code P1394) | Item links, English and Kannada Wikipedia articles, scripts (P282), native names (P1705, or the item's label in its own language), speaker counts with dates (P1098 with P585, first/second language via P518), older and newer stages (P1365, P144), dialects (P4913 "dialect of") | CC0 |
 | [Wikipedia](https://www.wikipedia.org) | Summaries on cards (fetched live), and the sources for stories, migrations, stages and Indian official records | CC BY-SA |
 | [Census of India 2011, Paper 1 of 2018, Statement 5](https://cdn.downtoearth.org.in/library/0.58521300_1530794876_census-of-india-2011.pdf) | Speakers of the 22 scheduled languages, 1971–2011 | Government of India |
-| [Census of India 2011, Paper 1 of 2018, Statement 1](https://cdn.downtoearth.org.in/library/0.58521300_1530794876_census-of-india-2011.pdf) | Mother tongues grouped under each language, with speakers (dialects and varieties) | Government of India |
+| [Census of India 2011, Paper 1 of 2018, Statement 1](https://cdn.downtoearth.org.in/library/0.58521300_1530794876_census-of-india-2011.pdf) | Mother tongues grouped under each language, with speakers (dialects and varieties in India) | Government of India |
 | [Unicode CLDR](https://cldr.unicode.org) 46 | Official status by country, script names, native names | Unicode License |
 | [Natural Earth](https://www.naturalearthdata.com) admin-1 | Which state or province each language point falls in | Public domain |
 | [Lingua Libre](https://lingualibre.org) on Wikimedia Commons | Recordings | Per file, mostly CC BY-SA |
@@ -23,7 +23,7 @@ Recordings come only from Lingua Libre: Wikidata's audio on language items is us
 
 1. Clones the latest Glottolog CLDF release and downloads Natural Earth admin-1.
 2. Runs the tests.
-3. Runs `node scripts/refresh.mjs glottolog-cldf admin1.geojson`, which builds languages, adds Wikidata links, speaker counts and native names, Lingua Libre recordings (paced, with back-off), CLDR and Indian records, states, dialects (Glottolog dialect languoids, Wikidata P4913, Census 2011 mother tongues and the curated list), then compares with yesterday.
+3. Runs `node scripts/refresh.mjs glottolog-cldf admin1.geojson`, which builds languages, adds Wikidata links, speaker counts and native names, Lingua Libre recordings (paced, with back-off), CLDR and Indian records, states, dialects (Glottolog dialect languoids and Wikidata P4913 for every language; Census 2011 mother tongues and the curated list for India), then compares with yesterday.
 4. Commits the generated files as Om.
 
 If Wikidata or Commons can't be reached, yesterday's values are kept. Changes are only logged as findings when there was a previous value to compare with.
@@ -47,11 +47,12 @@ If Wikidata or Commons can't be reached, yesterday's values are kept. Changes ar
 | `of`, `in` | Official status by country (CLDR); Indian records (Constitution, classical, union, state, debates) |
 | `au` | Lingua Libre recording file names |
 
-**`dialects.json`**: `{ version, updated, count, langs, under, census }`, for languages spoken in India. `langs` maps a language id to its dialects and varieties, sorted by name. Each entry:
+**`dialects.json`**: `{ version, updated, count, langs, under, census }`, for every language on the map (Census and curated entries for India only). `langs` maps a language id to its dialects and varieties, sorted by name. Each entry:
 
 | Field | Meaning |
 |---|---|
 | `n`, `nn` | Name; name in Kannada or in its own script (curated or Wikidata) |
+| `aka` | Other names, from the curated list where it names the dialect differently (e.g. Kundagannada for Glottolog's Kundapura Kannada); search finds these too |
 | `id` | Glottolog code of the dialect, when Glottolog has one |
 | `p` | Parent dialect's Glottolog code, for nested dialects (e.g. Basti under Northern Standard Bhojpuri) |
 | `q`, `wp`, `kn` | Wikidata item; English and Kannada Wikipedia titles |

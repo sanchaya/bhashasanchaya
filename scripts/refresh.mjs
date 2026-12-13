@@ -152,12 +152,12 @@ export function wikidataDialectRows(bindings) {
 }
 
 // Dialects and varieties of the mapped languages of India, merged from four sources, each entry naming its sources:
-// Glottolog's dialect-level languoids, Wikidata "dialect of", the 2011 Census mother-tongue groupings (data/mothertongues.json)
+// Dialects of every language on the map: Glottolog's dialect-level languoids, Wikidata "dialect of", the 2011 Census mother-tongue groupings (data/mothertongues.json)
 // and a curated, cited list (data/dialects.json). Where the Census or a curated source groups under a language something
 // Glottolog counts as a separate language, the entry says so (sep), and the separate language's card shows it (under).
 export const key = s => s.toLowerCase().normalize('NFKD').replace(/\(.*?\)|\[.*?\]/g, '').replace(/[^a-z]/g, '');
 export function buildDialects(languages, values, langs, { census, curated, wd, wdd, prev } = {}) {
-  const inIndia = new Set(langs.filter(l => (l.c || '').split(';').includes('IN')).map(l => l.id));
+  const onMap = new Set(langs.map(l => l.id));
   const byId = Object.fromEntries(languages.map(l => [l.ID, l]));
   const cls = {};
   for (const v of values) if (v.Parameter_ID === 'classification') cls[v.Language_ID] = v.Value.split('/');
@@ -169,7 +169,7 @@ export function buildDialects(languages, values, langs, { census, curated, wd, w
   const via = (x, v) => { if (!x.via.includes(v)) x.via.push(v); };
   // 1. Glottolog: dialect-level languoids; a dialect of a dialect keeps its parent (p).
   for (const l of languages) {
-    if (l.Level !== 'dialect' || !inIndia.has(l.Language_ID)) continue;
+    if (l.Level !== 'dialect' || !onMap.has(l.Language_ID)) continue;
     const up = (cls[l.ID] || []).at(-1), e = { n: l.Name, id: l.ID, ...(up && byId[up]?.Level === 'dialect' && { p: up }), via: ['glottolog'] };
     const w = wd ? wd[l.ID] : old[l.Language_ID + l.ID];
     for (const k of ['q', 'wp', 'kn', 'nn']) if (w?.[k] && w[k] !== l.Name) e[k] = w[k];
@@ -178,7 +178,7 @@ export function buildDialects(languages, values, langs, { census, curated, wd, w
   // 2. Wikidata "dialect of": merge into a Glottolog dialect with the same code or name, else add.
   const wrows = wdd ?? Object.entries(prev?.langs || {}).flatMap(([p, a]) => a.filter(e => e.via.includes('wikidata') && e.q).map(e => ({ ...e, gc: e.id || e.sep, p })));
   for (const r of wrows) {
-    if (!inIndia.has(r.p) || r.gc === r.p) continue;
+    if (!onMap.has(r.p) || r.gc === r.p) continue;
     const own = r.gc && byId[r.gc]?.Level === 'dialect' && byId[r.gc].Language_ID === r.p;
     const e = { n: r.n, q: r.q, ...(own && { id: r.gc }), ...(r.gc && byId[r.gc] && !own && { sep: r.gc, sepn: byId[r.gc].Name }) };
     const x = find(r.p, e);
@@ -188,7 +188,7 @@ export function buildDialects(languages, values, langs, { census, curated, wd, w
   // 3. Census 2011 mother tongues grouped under a language (the language's own row and "Others" are not varieties).
   const under = {};
   for (const g of census?.groups || []) {
-    if (!g.id || !inIndia.has(g.id)) continue;
+    if (!g.id || !onMap.has(g.id)) continue;
     for (const [n, c, gc] of g.mt) {
       if (n === 'Others' || gc === g.id || key(n) === key(g.n)) continue;
       const lv = gc && byId[gc]?.Level, e = { n, ...(lv === 'dialect' && byId[gc].Language_ID === g.id && { id: gc }), ...(lv === 'language' && { sep: gc }), ...(lv === 'dialect' && byId[gc].Language_ID !== g.id && { sep: gc }) };
@@ -203,7 +203,7 @@ export function buildDialects(languages, values, langs, { census, curated, wd, w
   // 4. Curated, cited entries: add sources and notes to a matching entry, else add.
   for (const [lid, a] of Object.entries(curated?.langs || {})) for (const c of a) {
     const x = find(lid, c);
-    if (x) { x.src = [...(x.src || []), ...c.src]; if (c.note) x.note = c.note; if (c.nn && !x.nn) x.nn = c.nn; if (c.sep && !x.sep) x.sep = c.sep; }
+    if (x) { x.src = [...(x.src || []), ...c.src]; if (c.note) x.note = c.note; if (c.nn && !x.nn) x.nn = c.nn; if (c.sep && !x.sep) x.sep = c.sep; if (c.n.toLowerCase() !== x.n.toLowerCase()) x.aka = [...new Set([...(x.aka || []), c.n])]; }
     else list(lid).push({ ...c, via: [] });
     const e = find(lid, c);
     if (e.sep && byId[e.sep] && !e.sepn) e.sepn = byId[e.sep].Name;

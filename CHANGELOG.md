@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-12
+- Dialects and varieties on each language card: 1,344 for 226 languages of India, from Glottolog, Wikidata, Census of India 2011 mother tongues (Statement 1) and a cited list for what they miss. Nested where Glottolog nests them; where sources disagree on dialect or language, both are shown.
+- Kannada: 38 dialects and varieties, including Havyaka, Kundagannada, Arebhashe, Dharwad, Mangalore, Mandya, Nanjangudu and Kalaburagi Kannada, and the Kannadoid languages (Badaga, Holiya, Sholaga, Kurumba) with their standing.
+
 ## 2026-12-11
 - Menu as line icons with short labels (icons only on phones); themes as a palette icon.
 - Credit, licences and the Install button pinned at the foot of the side panel; the language list loads as you scroll.

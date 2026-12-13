@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-13
+- Search shows dialects alongside languages. As you type, a list under the box shows matching languages and dialects, each dialect labelled with its language (ಉಪಭಾಷೆ · dialect of Kannada). Pressing Enter on a name that is not exact opens a results page with two sections, Languages and Dialects, instead of jumping to the first language. Keyboard: arrows to move, Enter to open, Esc to close.
 - Dialects for every language on the map, not only India: 13,916 for 3,133 languages from Glottolog (Wikidata's join on the next nightly refresh). Japanese (119), English (115) and Modern Greek (71) have the most; India keeps its Census and cited entries.
 - Main list opens with two totals: languages shown and their dialects and varieties, following the filters.
 - Search finds dialects: type a dialect's name in English or Kannada (Havyaka, ಕುಂದಗನ್ನಡ, Are Bhashe, Basti) and its language opens at that dialect. The suggestions list dialects too.

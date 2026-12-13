@@ -6,7 +6,7 @@ A static site: GitHub Pages serves the files as they are. There is no server, da
 
 | File | Role |
 |---|---|
-| `index.html` | Page shell: header and icon menu, map canvas, search and filters, zoom and globe buttons, time bar, side panel (`#panel` with `#pbody` and the pinned footer `#pfoot`), and the About template. Share-preview (Open Graph) tags point at `img/og.png`. |
+| `index.html` | Page shell: header and icon menu, map canvas, search (with the `#sugg` suggestions list) and filters, zoom and globe buttons, time bar, side panel (`#panel` with `#pbody` and the pinned footer `#pfoot`), and the About template. Share-preview (Open Graph) tags point at `img/og.png`. |
 | `style.css` | All styles. Sanchaya colours as CSS variables using `light-dark()`; themes via `html[data-theme=…]`; the panel becomes a bottom sheet below 760 px. |
 | `app.js` | The application (ES module). See below. |
 | `langs.js` | Pure helpers shared by the app and the tests: status labels and colours, filters, URLs, citation text, plain-language query parser, family tree builder. |
@@ -26,8 +26,9 @@ A static site: GitHub Pages serves the files as they are. There is no server, da
 2. **State and filtering.** `state` holds the filters (status set, family, continent, country, state, script, year). `matches()` decides if a language is shown; `apply()` recomputes, recolours (`paint()` gives colours to the biggest families or scripts *among the languages shown*) and redraws.
 3. **Map.** One `<canvas>`, drawn with d3-geo: Equal Earth (flat, zoomable) or orthographic (globe). `draw()` paints sea, land, borders, then dots (extinct languages as rings), census bubbles, overlay lines and labels. CSS colours are resolved through a hidden probe element because canvas can't read `light-dark()`.
 4. **Overlays.** `play(o)` animates line overlays: `descent()` (a family branching from its point to its branches to its languages, optionally coloured by main branch), `routes()` (migration theories), story pins.
-5. **Panel views.** `show(name, title, html)` renders into `#pbody` and keeps a back stack. Views: list, filters, language card, family tree, stories and story steps, India, fun facts, origins and migrations, findings, about, themes, language. `open(name)` routes the menu.
-6. **Interface language.** When the language isn't Kannada, a `MutationObserver` passes every new text node through `translate()`. Changing language reloads the page.
+5. **Panel views.** `show(name, title, html)` renders into `#pbody` and keeps a back stack. Views: list, search results, filters, language card, family tree, stories and story steps, India, fun facts, origins and migrations, findings, about, themes, language. `open(name)` routes the menu.
+6. **Search.** `index` holds every language name, native name and ISO code, and once `dialects.json` loads every dialect name and other name, keyed by `nk()` (lower case, no spaces or punctuation, so "Are Bhashe" finds Arebhashe). `findNames(q)` ranks exact, then starts-with, then contains, languages before dialects. Typing fills `#sugg` with the top 10; Enter on an exact language or dialect opens it, a plain question goes to `parseQuery()`, and anything else opens the `search` view with Languages and Dialects sections. A dialect opens its language's card with that dialect highlighted.
+7. **Interface language.** When the language isn't Kannada, a `MutationObserver` passes every new text node through `translate()`. Changing language reloads the page.
 
 ## Mobile
 

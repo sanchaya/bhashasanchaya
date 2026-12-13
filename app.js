@@ -321,6 +321,7 @@ function open(name, push = true) {
   else if (name === 'facts') renderFacts(push);
   else if (name === 'langs') renderLangs(push);
   else if (name === 'lang' && sel) card(sel, push);
+  else if (name === 'search' && lastQ) searchResults(lastQ, push);
   else renderList(push);
 }
 document.querySelector('.views').addEventListener('click', e => { const v = e.target.closest('[data-view]')?.dataset.view; if (v) open(v); });
@@ -794,46 +795,98 @@ function renderAbout(push = true) {
   $('pbody').append(n);
 }
 
-/* search: a language or dialect name opens it; anything else is read as a question */
-const byName = new Map(), byId = new Map(), byDialect = new Map();
+/* search: languages and dialects as you type; a name opens it; anything else is read as a question */
+const byName = new Map(), byId = new Map();
 let dialectFocus = '';
-const nk = s => s.toLowerCase().replace(/[\s\-–'’.]/g, ''); // "Are Bhashe" finds Arebhashe
-// Dialect names (English and Kannada or native) lead to their language's card, opened at the dialect.
+const nk = s => s.toLowerCase().normalize('NFC').replace(/[\s\-–'’.,()]/g, ''); // "Are Bhashe" finds Arebhashe
+// One search index: every language (name, own-script name, ISO code) and, once dialects.json loads, every dialect name.
+let index = [];
+const indexLangs = () => { index = langs.flatMap(l => [l.n, l.nn].filter(Boolean).map(t => ({ k: nk(t), t, l }))).concat(langs.filter(l => l.iso).map(l => ({ k: nk(l.iso), t: l.n, l, iso: 1 }))); };
 function indexDialects() {
-  const opts = [];
   for (const [id, list] of Object.entries(dialects.langs)) {
     const l = byId.get(id); if (!l) continue;
-    for (const e of list) for (const name of [e.n, e.nn, ...(e.aka || [])]) {
-      const k = name && nk(name);
-      if (!k || byName.has(name.toLowerCase()) || byDialect.has(k)) continue;
-      byDialect.set(k, [l, e.n]); opts.push(`<option value="${esc(name)}" label="Dialect of ${esc(l.n)}">`);
+    for (const e of list) for (const t of [e.n, e.nn, ...(e.aka || [])]) {
+      const k = t && nk(t); if (!k) continue;
+      index.push({ k, t, l, d: e.n });
     }
   }
-  $('names').insertAdjacentHTML('beforeend', opts.join(''));
 }
+// ISO codes count only when typed whole. Matches ranked: exact, then starts with, then contains; languages before dialects at the same rank; one row per thing.
+function findNames(q, max = 40) {
+  const nq = nk(q); if (!nq) return [];
+  const hits = [];
+  for (const x of index) { const at = x.k.indexOf(nq); if (at < 0 || (x.iso && x.k !== nq)) continue; hits.push([x.k === nq ? 0 : at === 0 ? 1 : 2, x.d ? 1 : 0, x]); }
+  hits.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2].t.length - b[2].t.length);
+  const seen = new Set(), out = [];
+  for (const [, , x] of hits) { const id = x.l.id + '|' + (x.d || ''); if (seen.has(id)) continue; seen.add(id); out.push(x); if (out.length >= max) break; }
+  return out;
+}
+const hitLabel = x => x.d ? `ಉಪಭಾಷೆ · dialect of ${x.l.n}` : [STATUS[x.l.s].en, data.groups[x.l.cl[0]] || 'isolate', x.l.st || (x.l.c && countryName(x.l.c.split(';')[0]))].filter(Boolean).join(' · ');
+const hitName = x => x.d ? (x.t === x.d ? x.d : `${x.t} (${x.d})`) : (x.t === x.l.n ? x.l.n : `${x.t} · ${x.l.n}`);
+function openHit(x) { hideSugg(); if (x.d) openDialect([x.l, x.d]); else { select(x.l, true); $('q').blur(); } }
 function openDialect([l, name]) { dialectFocus = name; select(l, true); $('q').blur(); }
-$('searchForm').addEventListener('submit', e => { e.preventDefault(); search($('q').value); });
-$('q').addEventListener('change', e => { const v = e.target.value.trim(), l = byName.get(v.toLowerCase()); if (l) { select(l, true); e.target.blur(); } else if (byDialect.has(nk(v))) openDialect(byDialect.get(nk(v))); });
+
+// Suggestions under the search box (a datalist cannot show which language a dialect belongs to, and some browsers hide it).
+let sugg = [], suggAt = -1, suggTimer = 0;
+const hideSugg = () => { $('sugg').hidden = true; $('q').setAttribute('aria-expanded', 'false'); suggAt = -1; };
+function showSugg() {
+  const q = $('q').value.trim();
+  sugg = q.length >= 2 ? findNames(q, 10) : [];
+  if (!sugg.length) return hideSugg();
+  suggAt = -1;
+  $('sugg').innerHTML = sugg.map((x, i) => `<li role="option" id="sg${i}" data-i="${i}"><b>${esc(hitName(x))}</b><small>${esc(hitLabel(x))}</small></li>`).join('');
+  $('sugg').hidden = false; $('q').setAttribute('aria-expanded', 'true');
+}
+function moveSugg(d) {
+  if ($('sugg').hidden) return;
+  const n = sugg.length + 1; // the extra slot is "nothing picked", back in the search box
+  suggAt = ((suggAt + 1 + d) % n + n) % n - 1;
+  $('sugg').querySelectorAll('li').forEach((li, i) => li.setAttribute('aria-selected', i === suggAt));
+  if (suggAt >= 0) $('q').setAttribute('aria-activedescendant', 'sg' + suggAt); else $('q').removeAttribute('aria-activedescendant');
+}
+$('q').addEventListener('input', () => { clearTimeout(suggTimer); suggTimer = setTimeout(showSugg, 80); });
+$('q').addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown') { e.preventDefault(); moveSugg(1); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); moveSugg(-1); }
+  else if (e.key === 'Escape') hideSugg();
+  else if (e.key === 'Enter' && suggAt >= 0 && !$('sugg').hidden) { e.preventDefault(); openHit(sugg[suggAt]); }
+});
+$('q').addEventListener('blur', () => setTimeout(hideSugg, 150));
+$('sugg').addEventListener('pointerdown', e => { const li = e.target.closest('li[data-i]'); if (li) { e.preventDefault(); openHit(sugg[+li.dataset.i]); } });
+$('searchForm').addEventListener('submit', e => { e.preventDefault(); hideSugg(); search($('q').value); });
+
 function search(q) {
   q = q.trim(); if (!q) return;
   const lq = q.toLowerCase();
   const l = byName.get(lq) || langs.find(l => l.iso === lq || l.id === lq || (l.nn && l.nn.toLowerCase() === lq));
   if (l) { select(l, true); $('q').blur(); return; }
-  if (byDialect.has(nk(q))) return openDialect(byDialect.get(nk(q)));
+  // A dialect name opens its card only when nothing else has that name (Marwari is also two languages, so it lists all three).
+  const exact = findNames(q, 200).filter(x => x.k === nk(q));
+  if (exact.length === 1 && exact[0].d && !langs.some(l => nk(l.n).startsWith(nk(q)))) return openHit(exact[0]);
+  if (exact.length) return searchResults(q);
   const f = parseQuery(q, vocab);
-  if (!Object.keys(f).length) {
-    const hit = langs.find(l => l.n.toLowerCase().startsWith(lq));
-    if (hit) { select(hit, true); return; }
-    const nq = nk(q), dk = nq && ([...byDialect.keys()].find(k => k.startsWith(nq)) || (nq.length > 3 && [...byDialect.keys()].find(k => k.includes(nq))));
-    if (dk) return openDialect(byDialect.get(dk));
-    show('list', `Nothing understood in “${q}”`, '<p class="muted">Try a language name, a place (Karnataka, Peru, Africa), a family (Dravidian), a script (Kannada script), a status (extinct, endangered) or a year (before 1900).</p>');
-    return;
-  }
+  if (!Object.keys(f).length) return searchResults(q);
   stop(); state = F0();
   if (f.status) state.status = new Set(f.status);
   for (const k of ['group', 'macro', 'country', 'state', 'script']) if (f[k]) state[k] = f[k];
   if (f.year) setYear(f.year, false); else setYear(9999, false);
   listLimit = 150; sel = null; apply({ fit: true }); renderList(true); $('q').blur();
+}
+// Every language and dialect whose name holds the words, languages first.
+let lastQ = '';
+function searchResults(q, push = true) {
+  lastQ = q;
+  const hits = findNames(q, 200), ls = hits.filter(x => !x.d), ds = hits.filter(x => x.d);
+  if (hits.length === 1) return openHit(hits[0]);
+  const tip = '<p class="muted">Try a language or dialect name, a place (Karnataka, Peru, Africa), a family (Dravidian), a script (Kannada script), a status (extinct, endangered) or a year (before 1900).</p>';
+  if (!hits.length) return show('search', `Nothing found for “${q}”`, (dialects ? '' : '<p class="muted">Dialects are still loading; try again in a moment.</p>') + tip, { push });
+  const li = x => `<li><button data-hit="${hits.indexOf(x)}"><i style="background:${colourOf(x.l)}"></i><b>${esc(hitName(x))}</b><small>${esc(hitLabel(x))}</small></button></li>`;
+  show('search', `“${q}” · ${num(ls.length)} ${ls.length === 1 ? 'language' : 'languages'}, ${num(ds.length)} ${ds.length === 1 ? 'dialect' : 'dialects'}`, `
+    ${ls.length ? `<h3>ಭಾಷೆಗಳು · Languages</h3><ul class="list">${ls.map(li).join('')}</ul>` : ''}
+    ${ds.length ? `<h3>ಉಪಭಾಷೆಗಳು · Dialects and varieties</h3><ul class="list">${ds.map(li).join('')}</ul>` : ''}
+    ${hits.length >= 200 ? '<p class="muted">Showing the first 200. Type more of the name to narrow it.</p>' : ''}`, { push });
+  $('pbody').querySelectorAll('[data-hit]').forEach(b => b.onclick = () => openHit(hits[+b.dataset.hit]));
+  $('q').blur();
 }
 
 /* theme and install */
@@ -874,7 +927,7 @@ async function main() {
   data.top = [...fam].filter(([k]) => k).sort((a, b) => b[1] - a[1]).map(([k]) => k);
   data.scripts ||= {};
   for (const l of langs) { l.on = true; byName.set(l.n.toLowerCase(), l); byId.set(l.id, l); }
-  $('names').innerHTML = langs.map(l => `<option value="${esc(l.n)}">`).join('');
+  indexLangs();
   vocab = vocabulary(data, countryName);
   new ResizeObserver(resize).observe(canvas);
   resize(); apply(); renderList();
@@ -885,7 +938,7 @@ async function main() {
   get('stories.json').then(s => { stories = s; }, () => {});
   get('data/census.json').then(c => { census ||= c; if (sel && view.name === 'lang') card(sel, false); }, () => {});
   get('migrations.json').then(m => { migrations = m; }, () => {});
-  get('dialects.json').then(d => { dialects = d; indexDialects(); if (sel && view.name === 'lang') card(sel, false); else if (['list', 'india', 'facts'].includes(view.name)) open(view.name, false); }, () => {});
+  get('dialects.json').then(d => { dialects = d; indexDialects(); if (sel && view.name === 'lang') card(sel, false); else if (['list', 'search', 'india', 'facts'].includes(view.name)) open(view.name, false); }, () => {});
   get('stages.json').then(s => { stages = s.filter(x => byId.has(x.from) && byId.has(x.to)); if (sel && view.name === 'lang') card(sel, false); }, () => {});
 }
 addEventListener('hashchange', () => { const l = byId.get(location.hash.slice(1)); if (l && l !== sel) select(l, true); });

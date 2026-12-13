@@ -145,9 +145,9 @@ console.log('ok');
 {
   const { buildDialects, wikidataDialectRows } = await import('../scripts/refresh.mjs');
   const L = [
-    { ID: 'nucl1305', Name: 'Kannada', Level: 'language' }, { ID: 'bada1257', Name: 'Badaga', Level: 'language' },
-    { ID: 'sout3362', Name: 'Southern Kannada', Level: 'dialect', Language_ID: 'nucl1305' },
-    { ID: 'areb1239', Name: 'Arebhashe', Level: 'dialect', Language_ID: 'nucl1305' },
+    { ID: 'nucl1305', Name: 'Kannada', Level: 'language', Latitude: '14.0', Longitude: '76.0' }, { ID: 'bada1257', Name: 'Badaga', Level: 'language' },
+    { ID: 'sout3362', Name: 'Southern Kannada', Level: 'dialect', Language_ID: 'nucl1305', Latitude: '14.0', Longitude: '76.0' },
+    { ID: 'areb1239', Name: 'Arebhashe', Level: 'dialect', Language_ID: 'nucl1305', Latitude: '12.43219', Longitude: '75.7389' },
     { ID: 'havy1234', Name: 'Havyaka Kannada', Level: 'dialect', Language_ID: 'nucl1305' },
     { ID: 'else1234', Name: 'Elsewhere', Level: 'dialect', Language_ID: 'away1234' },
     { ID: 'nomp1234', Name: 'Unmapped', Level: 'dialect', Language_ID: 'gone1234' },
@@ -168,6 +168,7 @@ console.log('ok');
   assert.deepEqual(d.under.bada1257, [['nucl1305', 'Badaga', 3], ['nucl1305', 'Badaga', 0, 'T', 'https://y']], 'the separate language knows who counts it under Kannada');
   assert.equal(kn['Nanjangud Kannada'].wp, 'Nanjangud Kannada');
   assert.deepEqual([d.langs.away1234?.[0].n, d.langs.gone1234], ['Elsewhere', undefined], 'every language on the map, not only India');
+  assert.deepEqual([kn.Arebhashe.la, kn.Arebhashe.lo, kn['Southern Kannada'].la, kn['Hatkar Kannada'].la], [12.432, 75.739, undefined, undefined], 'a point only where Glottolog places the dialect apart from its language');
   assert.equal(d.count, 8);
   // Wikidata unreachable: yesterday's Wikidata rows and links stay.
   const again = buildDialects(L, V, langs, { census, curated, prev: d });

@@ -167,10 +167,13 @@ export function buildDialects(languages, values, langs, { census, curated, wd, w
   const find = (id, e) => (out[id] || []).find(x => (e.id && x.id === e.id) || (e.sep && x.sep === e.sep) || (e.q && x.q === e.q) || key(x.n) === key(e.n)
     || x.n.split('/').some(a => e.n.split('/').some(b => key(a) && key(a) === key(b))));
   const via = (x, v) => { if (!x.via.includes(v)) x.via.push(v); };
-  // 1. Glottolog: dialect-level languoids; a dialect of a dialect keeps its parent (p).
+  // 1. Glottolog: dialect-level languoids; a dialect of a dialect keeps its parent (p); la/lo where it has its own location.
   for (const l of languages) {
     if (l.Level !== 'dialect' || !onMap.has(l.Language_ID)) continue;
     const up = (cls[l.ID] || []).at(-1), e = { n: l.Name, id: l.ID, ...(up && byId[up]?.Level === 'dialect' && { p: up }), via: ['glottolog'] };
+    // A place of its own only where Glottolog gives one; most dialects just repeat their language's point.
+    const pl = byId[l.Language_ID];
+    if (l.Latitude && pl && (l.Latitude !== pl.Latitude || l.Longitude !== pl.Longitude)) { e.la = +(+l.Latitude).toFixed(3); e.lo = +(+l.Longitude).toFixed(3); }
     const w = wd ? wd[l.ID] : old[l.Language_ID + l.ID];
     for (const k of ['q', 'wp', 'kn', 'nn']) if (w?.[k] && w[k] !== l.Name) e[k] = w[k];
     list(l.Language_ID).push(e);
@@ -203,7 +206,7 @@ export function buildDialects(languages, values, langs, { census, curated, wd, w
   // 4. Curated, cited entries: add sources and notes to a matching entry, else add.
   for (const [lid, a] of Object.entries(curated?.langs || {})) for (const c of a) {
     const x = find(lid, c);
-    if (x) { x.src = [...(x.src || []), ...c.src]; if (c.note) x.note = c.note; if (c.nn && !x.nn) x.nn = c.nn; if (c.sep && !x.sep) x.sep = c.sep; if (c.n.toLowerCase() !== x.n.toLowerCase()) x.aka = [...new Set([...(x.aka || []), c.n])]; }
+    if (x) { x.src = [...(x.src || []), ...c.src]; if (c.note) x.note = c.note; if (c.nn && !x.nn) x.nn = c.nn; if (c.sep && !x.sep) x.sep = c.sep; if (c.la != null && x.la == null) { x.la = c.la; x.lo = c.lo; } if (c.n.toLowerCase() !== x.n.toLowerCase()) x.aka = [...new Set([...(x.aka || []), c.n])]; }
     else list(lid).push({ ...c, via: [] });
     const e = find(lid, c);
     if (e.sep && byId[e.sep] && !e.sepn) e.sepn = byId[e.sep].Name;

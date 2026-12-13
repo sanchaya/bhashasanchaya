@@ -1,6 +1,8 @@
 # Changelog
 
 ## 2026-12-13
+- Cite any fact. Every language, dialect and fact on a card (status, line of descent, speakers, oldest description, scripts, official status, Indian records, each word list and sample text) has a stable id built from its source's own ids, such as `nucl1305/speakers/2011`, `nucl1305/dialect/kund1259` or `nucl1305/text/udhr:kan`, and a permalink that opens the card at it. The ❝ Cite button beside each one gives the citation as text, BibTeX, RIS or CSL-JSON, with the data release, the original source and the date accessed.
+- Data releases for citations: each nightly build that changes the data gets a release name (its date) and a `data-<release>` tag in the repository, so a cited value can be found again.
 - Basic words on each language card: the 100-meaning Swadesh list (ASJP), with Kannada and English glosses, for 6,059 languages and 102 dialects, from the ASJP Database and six Lexibank datasets (DravLex for Dravidian, NorthEuraLex, Austro-Asiatic, Sino-Tibetan, Kho-Bwa, Southern Chin). Kannada has 5 lists. A picker switches between lists and dialects; each list links to its source.
 - Sample text on each card: Article 1 of the Universal Declaration of Human Rights in 432 languages (UDHR in Unicode, from OHCHR), with the Kannada and English text to compare.
 - Where a card has no words or text, it asks speakers to add them with Sanchaya ("Add words or a text" form, or the Sanchaya contact page). Contributions go in `data/words.json`, credited by name.

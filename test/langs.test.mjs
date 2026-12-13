@@ -200,6 +200,68 @@ console.log('ok');
   console.log('ok census mother tongues, curated dialects');
 }
 
+// Stable record ids, permalinks and citations: every language, dialect and fact resolves, and ids survive rebuilds.
+{
+  const { rid, parseRid, permalink, slug, dialectKey, dialectKeys, record, cite, nextRelease, indiaKeys, speakerRecords } = await import('../cite.js');
+  assert.equal(rid('nucl1305', 'dialect', 'kund1259'), 'nucl1305/dialect/kund1259');
+  assert.equal(rid('nucl1305', '', ''), 'nucl1305');
+  assert.deepEqual(parseRid('#nucl1305/speakers/2011'), { lang: 'nucl1305', kind: 'speakers', key: '2011' });
+  assert.deepEqual(parseRid(permalink('nucl1305/dialect/ಹವ್ಯಕ').split('#')[1]), { lang: 'nucl1305', kind: 'dialect', key: 'ಹವ್ಯಕ' }, 'permalinks round-trip any script');
+  assert.equal(slug('Are Bhashe (Gowda)'), 'are-bhashe-gowda');
+  assert.equal(dialectKey({ n: 'X', q: 'Q1', id: 'abcd1234' }), 'abcd1234');
+  assert.equal(dialectKey({ n: 'Are Bhashe', q: 'Q1' }), 'Q1');
+  assert.deepEqual(dialectKeys({ n: 'Kundapura Kannada', aka: ['Kundagannada'], id: 'kund1259' }), ['kund1259', 'kundapura-kannada', 'kundagannada']);
+  assert.deepEqual(indiaKeys([{ k: 'state' }, { k: 'classical' }, { k: 'state' }]), ['state', 'classical', 'state-2']);
+  // Release names change only when the data does; a second build on the same day gets ".2".
+  assert.equal(nextRelease('2026-12-12', '2026-12-13', false), '2026-12-12');
+  assert.equal(nextRelease('2026-12-12', '2026-12-13', true), '2026-12-13');
+  assert.equal(nextRelease('2026-12-13', '2026-12-13', true), '2026-12-13.2');
+  assert.equal(nextRelease('2026-12-13.2', '2026-12-13', true), '2026-12-13.3');
+  assert.equal(nextRelease(undefined, '2026-12-13', false), '2026-12-13');
+
+  const data = JSON.parse(readFileSync(new URL('../languages.json', import.meta.url)));
+  const dialects = JSON.parse(readFileSync(new URL('../dialects.json', import.meta.url)));
+  const census = JSON.parse(readFileSync(new URL('../data/census.json', import.meta.url)));
+  const src = JSON.parse(readFileSync(new URL('../sources.json', import.meta.url)));
+  const byId = new Map(data.langs.map(l => [l.id, l])), ctx = { data, byId, src, census, dialects };
+  for (const l of data.langs) {
+    const r = record(l.id, ctx);
+    assert.ok(r && r.id === l.id && r.source[1].includes(l.id), `${l.id} resolves`);
+    for (const k of ['status', 'family']) assert.equal(record(rid(l.id, k), ctx).id, rid(l.id, k));
+    for (const s of speakerRecords(l, census)) assert.equal(record(rid(l.id, 'speakers', s.key), ctx).id, rid(l.id, 'speakers', s.key), `${l.id} speakers ${s.key}`);
+    indiaKeys(l.in).forEach((k, i) => assert.equal(record(rid(l.id, 'india', k), ctx).value, l.in[i].t));
+  }
+  let n = 0;
+  for (const [lid, list] of Object.entries(dialects.langs)) {
+    const keys = list.map(dialectKey);
+    assert.equal(new Set(keys).size, keys.length, `${lid}: dialect ids are unique`);
+    for (const e of list) for (const k of dialectKeys(e)) {
+      const r = record(rid(lid, 'dialect', k), ctx);
+      assert.ok(r && r.id === rid(lid, 'dialect', dialectKey(e)), `${lid}/dialect/${k} resolves to ${e.n}`); n++;
+    }
+  }
+  const kn = data.langs.find(l => l.n === 'Kannada');
+  assert.equal(record(rid(kn.id, 'speakers'), ctx).id, rid(kn.id, 'speakers', '2011'), 'Kannada speakers: the Census, as the card shows');
+  assert.match(record(rid(kn.id, 'official', 'in'), ctx).value, /IN: official in a region/);
+  assert.equal(record(rid(kn.id, 'dialect', 'nope'), ctx), null);
+  assert.equal(record('zzzz9999', ctx), null);
+
+  const rec = record(rid(kn.id, 'speakers', '2011'), ctx);
+  const c = cite(rec, { release: '2026-12-13', version: '5.4', updated: '2026-12-12', accessed: '2026-12-14' });
+  assert.match(c.text, /nucl1305\/speakers\/2011/);
+  assert.match(c.text, /data release 2026-12-13 \(Glottolog 5\.4\)/);
+  assert.match(c.text, /accessed 2026-12-14/);
+  assert.match(c.text, /Census of India/);
+  assert.match(c.text, /blob\/data-2026-12-13\/data\/census\.json/);
+  assert.equal(c.url, 'https://bhasha.sanchaya.net/#nucl1305/speakers/2011');
+  assert.equal([...c.bibtex].filter(x => x === '{').length, [...c.bibtex].filter(x => x === '}').length, 'BibTeX braces balance');
+  assert.match(c.bibtex, /^@misc\{bhashasanchaya:nucl1305-speakers-2011,/);
+  assert.match(c.ris, /^TY  - DATA[\s\S]*\nER  - $/);
+  const csl = JSON.parse(c.csl)[0];
+  assert.deepEqual([csl.type, csl.id, csl.issued['date-parts'][0], csl.accessed['date-parts'][0]], ['dataset', rec.id, [2026, 12, 13], [2026, 12, 14]]);
+  assert.match(cite(rec, { version: '5.4', updated: '2026-12-12', accessed: '2026-12-14' }).text, /data of 2026-12-12/, 'before the first tagged release');
+  console.log(`ok record ids (${data.langs.length} languages, ${n} dialect keys)`);
+}
 // Sounds (PHOIBLE) and grammar (WALS, Grambank): manner and order of segments, dialect roll-up, the generated files.
 {
   const { manner, place, vowelKey, buildSounds, buildFeatures, rollUp, MANNERS } = await import('../scripts/typology.mjs');

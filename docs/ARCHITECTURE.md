@@ -10,6 +10,7 @@ A static site: GitHub Pages serves the files as they are. There is no server, da
 | `style.css` | All styles. Sanchaya colours as CSS variables using `light-dark()`; themes via `html[data-theme=…]`; the panel becomes a bottom sheet below 760 px. |
 | `app.js` | The application (ES module). See below. |
 | `langs.js` | Pure helpers shared by the app and the tests: status labels and colours, filters, URLs, citation text, plain-language query parser, family tree builder. |
+| `cite.js` | Pure helpers shared by the app, the refresh and the tests: stable record ids, permalinks, what an id points to (`record()`), citations in four formats (`cite()`), release names. See [DATA.md](DATA.md#record-ids-and-citation). |
 | `words.js` | Basic words and sample text on a card: loads `words/meta.json` and the card's shard when the card opens, renders the list picker, table and text, and the invitation to add words with Sanchaya where nothing is recorded. |
 | `i18n.js` | Interface translations and `translate()` (see [TRANSLATING.md](TRANSLATING.md)). |
 | `sw.js` | Service worker for offline use and install. Registered only on `*.sanchaya.net` and `*.github.io`. |
@@ -31,7 +32,8 @@ A static site: GitHub Pages serves the files as they are. There is no server, da
 4. **Overlays.** `play(o)` animates line overlays: `descent()` (a family branching from its point to its branches to its languages, optionally coloured by main branch), `routes()` (migration theories), story pins.
 5. **Panel views.** `show(name, title, html)` renders into `#pbody` and keeps a back stack. Views: list, search results, filters, language card, family tree, stories and story steps, India, fun facts, origins and migrations, findings, about, themes, language. `open(name)` routes the menu.
 6. **Search.** `index` holds every language name, native name and ISO code, and once `dialects.json` loads every dialect name and other name, keyed by `nk()` (lower case, no spaces or punctuation, so "Are Bhashe" finds Arebhashe). `findNames(q)` ranks exact, then starts-with, then contains, languages before dialects. Typing fills `#sugg` with the top 10; Enter on an exact language or dialect opens it, a plain question goes to `parseQuery()`, and anything else opens the `search` view with Languages and Dialects sections. A dialect opens its language's card with that dialect highlighted.
-7. **Interface language.** When the language isn't Kannada, a `MutationObserver` passes every new text node through `translate()`. Changing language reloads the page.
+7. **Citations.** Facts on the card carry `data-rid` and a `data-cite` button; `citeBox(id)` opens a `<dialog>` with the citation in text, BibTeX, RIS and CSL-JSON. A hash like `#nucl1305/dialect/kund1259` opens the language and highlights that fact once its file has loaded.
+8. **Interface language.** When the language isn't Kannada, a `MutationObserver` passes every new text node through `translate()`. Changing language reloads the page.
 
 ## Mobile
 

@@ -32,7 +32,7 @@ Recordings come only from Lingua Libre: Wikidata's audio on language items is us
 2. Runs the tests.
 3. Runs `node scripts/refresh.mjs glottolog-cldf admin1.geojson`, which builds languages, adds Wikidata links, speaker counts and native names, Lingua Libre recordings (paced, with back-off), CLDR and Indian records, states, dialects (Glottolog dialect languoids and Wikidata P4913 for every language; Census 2011 mother tongues and the curated list for India), then compares with yesterday.
 4. Clones the latest PHOIBLE, WALS and Grambank releases and runs `node scripts/typology.mjs glottolog-cldf phoible wals grambank` (sounds and grammar). This step may fail without stopping the refresh; yesterday's files then stay.
-5. Commits the generated files as Om.
+5. Commits the generated files as Om, and tags the commit `data-<release>` when the data changed.
 
 If Wikidata or Commons can't be reached, yesterday's values are kept. Changes are only logged as findings when there was a previous value to compare with.
 
@@ -42,7 +42,7 @@ If Wikidata or Commons can't be reached, yesterday's values are kept. Changes ar
 
 ## Generated files
 
-**`languages.json`**: `{ version, updated, count, groups, gp, langs, cite, credit, license, scripts }`. `groups` maps Glottolog ids to names, `gp` gives each family or branch its centre point, `scripts` maps ISO 15924 codes to [English, Kannada] names. Each entry in `langs`:
+**`languages.json`**: `{ version, updated, release, count, groups, gp, langs, cite, credit, license, scripts }` (`release`: see [Record ids and citation](#record-ids-and-citation)). `groups` maps Glottolog ids to names, `gp` gives each family or branch its centre point, `scripts` maps ISO 15924 codes to [English, Kannada] names. Each entry in `langs`:
 
 | Field | Meaning |
 |---|---|
@@ -59,7 +59,7 @@ If Wikidata or Commons can't be reached, yesterday's values are kept. Changes ar
 | `of`, `in` | Official status by country (CLDR); Indian records (Constitution, classical, union, state, debates) |
 | `au` | Lingua Libre recording file names |
 
-**`dialects.json`**: `{ version, updated, count, langs, under, census }`, for every language on the map (Census and curated entries for India only). `langs` maps a language id to its dialects and varieties, sorted by name. Each entry:
+**`dialects.json`**: `{ version, updated, release, count, langs, under, census }`, for every language on the map (Census and curated entries for India only). `langs` maps a language id to its dialects and varieties, sorted by name. Each entry:
 
 | Field | Meaning |
 |---|---|
@@ -70,7 +70,7 @@ If Wikidata or Commons can't be reached, yesterday's values are kept. Changes ar
 | `q`, `wp`, `kn` | Wikidata item; English and Kannada Wikipedia titles |
 | `sp` | `[2011, speakers]` when the Census counts it as a mother tongue |
 | `sep`, `sepn` | Set when another source counts it as a separate language: that language's Glottolog id and name. Both views are shown. |
-| `via` | Where it came from: `g` Glottolog, `w` Wikidata, `c` Census, `k` curated |
+| `via` | Where it came from: `glottolog`, `wikidata`, `census` (empty for an entry only in the curated list) |
 | `note`, `src` | Curated note and sources `[[title, url]]` |
 
 `under` is the reverse: for a language that the Census or a curated source places under another, `[[parent id, name, speakers (0 if not a Census count), source title, url]]`. `census` is the Census title and link.
@@ -120,6 +120,33 @@ All three join on Glottolog codes; a code for a dialect is rolled up to its lang
 | `data/cldr.json` | The CLDR extract used by the refresh. |
 | `data/concepts.json` | The 100 basic meanings, `[Concepticon ID, English, Kannada]`, in ASJP's order (Holman et al. 2008). The Kannada glosses need review by a native speaker. |
 | `data/words.json` | Word lists and texts sent to Sanchaya by speakers through the "Add words or a text" form. `lists`: `{ id: "sanchaya:…", g (Glottolog code of the language or dialect), n, by, src: [title, url], w (script), f: { Concepticon ID: form } }`. `texts`: `{ id, g, n, ti, t, l, by, src, tr }`. |
+
+## Record ids and citation
+
+Every language, dialect and fact has a **stable id** made from its sources' own ids, so the nightly refresh and new source releases never renumber anything. The rules live in `cite.js` (`rid`, `record`, `dialectKey`), shared by the site, the refresh and the tests.
+
+| Id | Record | Rests on |
+|---|---|---|
+| `<glottocode>` | The language, e.g. `nucl1305` (Kannada) | Glottolog |
+| `<glottocode>/status` | Endangerment status, with the reference it rests on | Glottolog (AES) |
+| `<glottocode>/family` | Classification (line of descent) | Glottolog |
+| `<glottocode>/place` | Glottolog's point, state or province and countries | Glottolog, Natural Earth |
+| `<glottocode>/oldest` | Oldest description | Glottolog references |
+| `<glottocode>/script` | Scripts | Wikidata, Unicode CLDR |
+| `<glottocode>/speakers/<year>` | A speaker count; `l2-<year>` for second-language counts, `undated` when no year is given. With no key, the count the card leads with. | Census of India, Wikidata |
+| `<glottocode>/official`, `…/official/<country>` | Official status, all countries or one (ISO 3166 code) | Unicode CLDR |
+| `<glottocode>/india/<kind>` | An Indian record: `constitution`, `classical`, `union`, `state`, `debate` (a second record of the same kind is `state-2`) | `data/india.json` |
+| `<glottocode>/dialect/<key>` | A dialect or variety. The key is the dialect's Glottocode, else its Wikidata item, else its name in lower case with dashes (`kundagannada`). Every one of these, and every other name in `aka`, resolves to the same entry, so links made before a dialect got a Glottocode keep working. | `dialects.json` |
+| `<glottocode>/words/<list id>` | A basic word list, by its source's own id, e.g. `nucl1305/words/asjp:KANNADA`. With no key, the first list, as the card shows. | `words/<shard>.json` (ASJP, Lexibank, Sanchaya) |
+| `<glottocode>/text/<text id>` | A sample text, e.g. `nucl1305/text/udhr:kan` (Article 1 in Kannada) | `words/<shard>.json` (UDHR in Unicode, Sanchaya) |
+
+New kinds of data use the same pattern with the source's own key: for example `<glottocode>/phoible/<inventory id>`, `<glottocode>/wals/<feature id>` and `<glottocode>/grambank/<parameter id>`.
+
+**Permalinks** are `https://bhasha.sanchaya.net/#<id>`. Old `#<glottocode>` links keep working; a fact link opens the language card and highlights that fact.
+
+**Citations.** The ❝ Cite button beside each fact gives the citation as plain text, BibTeX, RIS and CSL-JSON. Each names Bhasha Sanchaya, the record and its id, the value, the original source, the data release and the date accessed.
+
+**Data releases.** `languages.json` and `dialects.json` carry `release`: the date of the nightly build that last changed the cited data (`2026-12-14`, then `2026-12-14.2` for a second build that day). It changes only when languages, dialects or sources change. The workflow tags that commit `data-<release>`, and citations link to the file at that tag (e.g. `https://github.com/sanchaya/bhashasanchaya/blob/data-2026-12-14/dialects.json`), so a cited value can always be found again. Before the first tagged build, citations name the Glottolog version and the date instead.
 
 ## Known limits
 

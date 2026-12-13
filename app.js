@@ -44,6 +44,39 @@ if (lang !== 'kn') {
   new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') localise(m.target); else m.addedNodes.forEach(localise); } })
     .observe(document.body, { subtree: true, childList: true, characterData: true });
 }
+// Loading: "hello" in many scripts and a fact from the stories while the files arrive, so a slow connection never looks empty.
+// Each: hello, the language's name in its own script, its English name, language code, direction.
+const HELLO = [['ನಮಸ್ಕಾರ', 'ಕನ್ನಡ', 'Kannada', 'kn'], ['नमस्ते', 'हिन्दी', 'Hindi', 'hi'], ['வணக்கம்', 'தமிழ்', 'Tamil', 'ta'], ['నమస్కారం', 'తెలుగు', 'Telugu', 'te'],
+  ['നമസ്കാരം', 'മലയാളം', 'Malayalam', 'ml'], ['নমস্কার', 'বাংলা', 'Bengali', 'bn'], ['નમસ્તે', 'ગુજરાતી', 'Gujarati', 'gu'], ['ਸਤ ਸ੍ਰੀ ਅਕਾਲ', 'ਪੰਜਾਬੀ', 'Punjabi', 'pa'],
+  ['ନମସ୍କାର', 'ଓଡ଼ିଆ', 'Odia', 'or'], ['Bonjour', 'Français', 'French', 'fr'], ['Hola', 'Español', 'Spanish', 'es'], ['Jambo', 'Kiswahili', 'Swahili', 'sw'],
+  ['Kia ora', 'Te reo Māori', 'Māori', 'mi'], ['Sawubona', 'isiZulu', 'Zulu', 'zu'], ['こんにちは', '日本語', 'Japanese', 'ja'], ['你好', '中文', 'Chinese', 'zh'],
+  ['안녕하세요', '한국어', 'Korean', 'ko'], ['مرحبا', 'العربية', 'Arabic', 'ar', 'rtl'], ['שלום', 'עברית', 'Hebrew', 'he', 'rtl'], ['Привет', 'Русский', 'Russian', 'ru'],
+  ['Γεια σου', 'Ελληνικά', 'Greek', 'el'], ['Olá', 'Português', 'Portuguese', 'pt']];
+const FUN = [
+  'The Halmidi inscription, usually dated to about 450 CE, is often cited as the oldest known inscription in Kannada.',
+  'Kavirajamarga, written around 850 CE at the court of Amoghavarsha I, is the oldest surviving literary work in Kannada.',
+  'Four big language families share India: Indo-Aryan, Dravidian, Austroasiatic and Tibeto-Burman.',
+  'Around 250 BCE Emperor Ashoka had edicts carved across his empire, most in Prakrit in the Brahmi script.',
+  'Sumerian, a language isolate with no known relatives, is among the earliest languages ever written.',
+  'Hittite, deciphered in 1915, is among the oldest recorded Indo-European languages, a distant relative of Sanskrit and English.',
+  'Hebrew became an everyday spoken language again from the late nineteenth century, after centuries mainly of prayer and scholarship.',
+  'Cornish stopped being a community language around the end of the eighteenth century and was revived in the twentieth from old texts.',
+];
+let helloAt = 0, funAt = Math.floor(Math.random() * FUN.length), helloTimer = null;
+const sayHello = ([w, n, en, code, dir = 'ltr']) => `data-w="${w}" data-n="${n} · ${en}" lang="${code}" dir="${dir}"`;
+const loading = (msg, small = false) => `<div class="loader${small ? ' small' : ''}" role="status"><p class="hello" aria-hidden="true" ${sayHello(HELLO[helloAt])}></p><p class="muted">${msg}</p>${small ? '' : `<p class="fun"><b>ಸ್ವಾರಸ್ಯ · Did you know?</b> <span>${FUN[funAt]}</span></p>`}</div>`;
+function spin() {
+  if (helloTimer) return;
+  let n = 0;
+  helloTimer = setInterval(() => {
+    const els = document.querySelectorAll('.loader .hello');
+    if (!els.length) { clearInterval(helloTimer); helloTimer = null; return; }
+    helloAt = (helloAt + 1) % HELLO.length; const [w, n, en, code, dir = 'ltr'] = HELLO[helloAt];
+    for (const e of els) { Object.assign(e.dataset, { w, n: `${n} · ${en}` }); e.lang = code; e.dir = dir; e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); }
+    if (++n % 5 === 0) { funAt = (funAt + 1) % FUN.length; document.querySelectorAll('.loader .fun span').forEach(e => { e.textContent = FUN[funAt]; }); }
+  }, 1200);
+}
+$('pbody').innerHTML = loading('ಲೋಡ್ ಆಗುತ್ತಿದೆ · Loading the languages of the world, from Kannada to Zulu…'); spin();
 function renderLangs(push = true) {
   show('langs', 'ಭಾಷೆ · Language', `<div class="themes">${LANGS.map(([c, n]) => `<button data-lang="${c}" aria-pressed="${c === lang}" lang="${c}"><b>${n}</b></button>`).join('')}</div>
     <p class="muted">The interface is written in Kannada and English. Hindi, Tamil, Telugu and Malayalam are first drafts and still need review by native speakers. Stories are told in Kannada and English. More scheduled languages will follow.</p>
@@ -508,7 +541,7 @@ function card(l, push = true) {
       ${l.au?.length ? `<div class="hear">${l.au.map(f => `<figure><audio controls preload="none" src="${esc(commonsFile(f))}"></audio><figcaption>${esc(audioLabel(f))} · <a href="${esc(commonsPage(f))}" target="_blank" rel="noopener">Commons ↗</a></figcaption></figure>`).join('')}</div>`
         : `<p class="muted">No recording linked yet. Record one on <a href="https://lingualibre.org" target="_blank" rel="noopener">Lingua Libre</a> and it appears here after the nightly refresh.</p>`}
       <a class="chip" href="${esc(archiveUrl(l, 'audio'))}" target="_blank" rel="noopener">Recordings on Archive.org ↗</a></div>
-    <div id="wordsbox"></div>
+    <div id="wordsbox">${loading('ಲೋಡ್ ಆಗುತ್ತಿದೆ · Loading basic words…', true)}</div>
     ${grammarHtml(l)}
     <div class="sec" data-i="book" id="wikibox" hidden><h3>Wikipedia</h3><p id="wiki"></p></div>
     <div class="row links">
@@ -526,7 +559,7 @@ function card(l, push = true) {
     $('pbody').querySelectorAll('[data-pick]').forEach(x => { const on = x === b; x.classList.toggle('solid', on); x.setAttribute('aria-pressed', on); });
     $('pbody').querySelectorAll('[data-inv]').forEach(x => { x.hidden = x.dataset.inv !== b.dataset.pick; });
   });
-  ensureTyp(l);
+  ensureTyp(l); spin();
   $('pbody').querySelector('.ref')?.addEventListener('click', e => e.currentTarget.classList.toggle('open'));
   if ($('descent')) $('descent').onclick = () => {
     if (narrow()) size('peek');
@@ -656,7 +689,7 @@ function soundsHtml(l) {
   const head = '<div class="sec" data-i="ipa"><h3>ಧ್ವನಿಮಾಗಳು · Sounds</h3>';
   if (!hasTyp.s.has(l.id)) return `${head}<p class="muted">PHOIBLE has no phoneme inventory for this language yet. It lists ${num(typology.sounds.count)} languages so far.</p></div>`;
   const a = sounds?.langs[l.id];
-  if (!a) return `${head}<p class="muted">${loadingTyp.s === 'failed' ? 'Could not load the sound inventories.' : 'ಲೋಡ್ ಆಗುತ್ತಿದೆ · Loading the sound inventory…'}</p></div>`;
+  if (!a) return `${head}${loadingTyp.s === 'failed' ? '<p class="muted">Could not load the sound inventories.</p>' : loading('ಲೋಡ್ ಆಗುತ್ತಿದೆ · Loading the sound inventory…', true)}</div>`;
   const inv = (x, i) => `<div class="inv" data-inv="${i}" data-rid="${esc(rid(l.id, 'phoible', x.i))}"${i ? ' hidden' : ''}>
     <p><b class="big">${x.k[0]}</b> consonants · <b class="big">${x.k[1]}</b> vowels${x.k[2] ? ` · <b class="big">${x.k[2]}</b> tones` : ''}</p>
     <table class="ipa"><tbody>${Object.entries(x.c).map(([m, t]) => `<tr><th>${MANNER[m] || esc(m)}</th><td>${segs(t)}</td></tr>`).join('')}
@@ -679,7 +712,7 @@ function grammarHtml(l) {
   if (!typology) return '';
   const head = '<div class="sec" data-i="gram"><h3>ವ್ಯಾಕರಣ · Grammar</h3>';
   if (!hasTyp.g.has(l.id)) return `${head}<p class="muted">Neither WALS nor Grambank has coded this language yet. Together they cover ${num(typology.grammar)} languages.</p></div>`;
-  if (!grammar) return `${head}<p class="muted">${loadingTyp.g === 'failed' ? 'Could not load the grammar features.' : 'ಲೋಡ್ ಆಗುತ್ತಿದೆ · Loading the grammar features…'}</p></div>`;
+  if (!grammar) return `${head}${loadingTyp.g === 'failed' ? '<p class="muted">Could not load the grammar features.</p>' : loading('ಲೋಡ್ ಆಗುತ್ತಿದೆ · Loading the grammar features…', true)}</div>`;
   const w = grammar.wals.langs[l.id], g = grammar.gb.langs[l.id], W = grammar.wals, G = grammar.gb;
   const wl = f => outLink(`WALS ${f}`, `https://wals.info/feature/${f}`), gl = f => outLink(f, `https://grambank.clld.org/parameters/${f}`);
   const rows = [

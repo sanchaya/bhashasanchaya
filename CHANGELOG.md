@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-13
+- Loading is friendlier: while the languages arrive, the panel names the languages one after another, each in its own script with its "hello" (ನಮಸ್ಕಾರ, ಕನ್ನಡ · Kannada; வணக்கம், தமிழ் · Tamil; and 20 more), with a short fact from the stories. Basic words, sounds and grammar show a small hello while they load, instead of an empty space.
 - Fix: on iPhone the language card no longer leaves an empty band under its foot. Safari keeps its toolbar outside the page, so the extra room kept for it was not needed.
 - Citations: when Wikidata gives two dialects of one language the same item (six cases today, such as Kapinawá and Paratió), a link by that item no longer opens one of them at random; links by Glottolog code or name are unchanged. This had failed the tests after the nightly refresh, which would have stopped the next refresh.
 - Fix: on phones the language card's last buttons (Glottolog, Wikipedia, Share, Cite) could not be reached when the sheet was half open, because the sheet slid part of itself below the screen. The sheet now changes height instead, so its list always ends on screen, and on iPhone Safari its foot stays clear of the floating address bar.

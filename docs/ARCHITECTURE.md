@@ -17,15 +17,16 @@ A static site: GitHub Pages serves the files as they are. There is no server, da
 | `manifest.webmanifest` | Installable app (PWA) settings. |
 | `vendor/` | d3 7.9 and topojson-client 3.1, vendored so the site never depends on a CDN. |
 | `world.json` | World outline (Natural Earth via world-atlas, TopoJSON). |
-| `languages.json`, `sources.json`, `changes.json`, `feed.xml`, `stages.json`, `dialects.json` | Generated nightly. See [DATA.md](DATA.md). |
+| `languages.json`, `sources.json`, `changes.json`, `feed.xml`, `stages.json`, `dialects.json`, `typology.json`, `sounds.json`, `grammar.json` | Generated nightly. See [DATA.md](DATA.md). |
 | `stories.json`, `migrations.json`, `data/*.json` | Curated, cited, edited by hand. |
 | `scripts/refresh.mjs` | The nightly data build. |
+| `scripts/typology.mjs` | Sounds and grammar: PHOIBLE, WALS and Grambank joined by Glottolog code. |
 | `scripts/words.mjs` | The weekly words and texts build (`words/`). |
 | `test/langs.test.mjs` | Tests for helpers, the refresh pipeline and every curated file; runs `test/words.test.mjs` for the words build, `data/concepts.json`, `data/words.json` and `words/`. |
 
 ## How `app.js` is organised
 
-1. **Start-up.** Waits for d3 and topojson (they load as classic scripts), reads the saved interface language and theme, loads `world.json` and `languages.json`, then the rest in the background (sources, stories, migrations, stages, census, dialects, findings).
+1. **Start-up.** Waits for d3 and topojson (they load as classic scripts), reads the saved interface language and theme, loads `world.json` and `languages.json`, then the rest in the background (sources, stories, migrations, stages, census, dialects, findings, and `typology.json`, which says which languages have sounds or grammar). `sounds.json` and `grammar.json` load the first time a card that has them opens (`ensureTyp()`).
 2. **State and filtering.** `state` holds the filters (status set, family, continent, country, state, script, year). `matches()` decides if a language is shown; `apply()` recomputes, recolours (`paint()` gives colours to the biggest families or scripts *among the languages shown*) and redraws.
 3. **Map.** One `<canvas>`, drawn with d3-geo: Equal Earth (flat, zoomable) or orthographic (globe). `draw()` paints sea, land, borders, then dots (extinct languages as rings), census bubbles, overlay lines and labels. CSS colours are resolved through a hidden probe element because canvas can't read `light-dark()`.
 4. **Overlays.** `play(o)` animates line overlays: `descent()` (a family branching from its point to its branches to its languages, optionally coloured by main branch), `routes()` (migration theories), story pins.

@@ -22,12 +22,21 @@ jobs:
         run: curl -sfL -o admin1.geojson https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_1_states_provinces.geojson
       - run: node test/langs.test.mjs
       - run: node scripts/refresh.mjs glottolog-cldf admin1.geojson
+      # Sounds and grammar: the latest PHOIBLE, WALS and Grambank releases. If any can't be fetched, yesterday's files stay.
+      - name: Sounds and grammar (PHOIBLE, WALS, Grambank)
+        continue-on-error: true
+        run: |
+          for r in cldf-datasets/phoible cldf-datasets/wals grambank/grambank; do
+            tag=$(git ls-remote --tags --refs https://github.com/$r | sed 's#.*refs/tags/##' | sort -V | tail -1)
+            git clone -q --depth 1 --branch "$tag" https://github.com/$r "$(basename $r)"
+          done
+          node scripts/typology.mjs glottolog-cldf phoible wals grambank
       - name: Commit the data if it changed
         run: |
-          git diff --quiet languages.json sources.json changes.json feed.xml stages.json dialects.json && exit 0
+          git diff --quiet languages.json sources.json changes.json feed.xml stages.json dialects.json sounds.json grammar.json typology.json && exit 0
           git config user.name "Om"
           git config user.email "115216+omshivaprakash@users.noreply.github.com"
-          git commit -m "Nightly language refresh" languages.json sources.json changes.json feed.xml stages.json dialects.json
+          git commit -m "Nightly language refresh" languages.json sources.json changes.json feed.xml stages.json dialects.json sounds.json grammar.json typology.json
           git pull --rebase && git push
       - name: Tag the data release, so citations can find this exact data again
         run: |

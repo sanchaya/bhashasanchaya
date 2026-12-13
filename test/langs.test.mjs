@@ -262,4 +262,53 @@ console.log('ok');
   assert.match(cite(rec, { version: '5.4', updated: '2026-12-12', accessed: '2026-12-14' }).text, /data of 2026-12-12/, 'before the first tagged release');
   console.log(`ok record ids (${data.langs.length} languages, ${n} dialect keys)`);
 }
+// Sounds (PHOIBLE) and grammar (WALS, Grambank): manner and order of segments, dialect roll-up, the generated files.
+{
+  const { manner, place, vowelKey, buildSounds, buildFeatures, rollUp, MANNERS } = await import('../scripts/typology.mjs');
+  const F = o => ({ consonantal: '+', sonorant: '-', continuant: '-', delayedRelease: '-', nasal: '-', lateral: '-', trill: '-', tap: '-', approximant: '-', click: '-', periodicGlottalSource: '-', ...o });
+  assert.equal(manner(F({ labial: '+' })), 'plosive');
+  assert.equal(manner(F({ nasal: '+', sonorant: '+', periodicGlottalSource: '+' })), 'nasal');
+  assert.equal(manner(F({ continuant: '+', coronal: '+' })), 'fricative');
+  assert.equal(manner(F({ delayedRelease: '+', coronal: '+' })), 'affricate');
+  assert.equal(manner(F({ sonorant: '+', approximant: '+', lateral: '+' })), 'lateral');
+  assert.equal(manner(F({ sonorant: '+', approximant: '+', consonantal: '-' })), 'approximant');
+  assert.equal(manner(F({ trill: '+', sonorant: '+' })), 'trill');
+  assert.equal(manner(F({ click: '+,-', continuant: '-,+' })), 'click', 'a click with a fricated release is a click');
+  assert.equal(manner(F({ nasal: '+,-' })), 'plosive', 'prenasalised stops are stops');
+  assert.ok(place(F({ labial: '+' })) < place(F({ coronal: '+', anterior: '+' })) && place(F({ coronal: '+', anterior: '+' })) < place(F({ dorsal: '+', high: '+' })), 'front to back');
+  assert.ok(place(F({ labial: '+' })) < place(F({ labial: '+', periodicGlottalSource: '+' })), 'voiceless before voiced');
+  assert.ok(vowelKey({ high: '+', front: '+' }) < vowelKey({ high: '-', low: '-', back: '+' }) && vowelKey({ low: '-', high: '-' }) < vowelKey({ low: '+' }), 'close to open');
+  const find = rollUp([{ ID: 'kund1254', Level: 'dialect', Language_ID: 'nucl1305' }], new Set(['nucl1305']));
+  assert.deepEqual([find('nucl1305'), find('kund1254'), find('none1234')], ['nucl1305', 'nucl1305', null]);
+  const params = [{ ID: 'p', Name: 'p', SegmentClass: 'consonant', ...F({ labial: '+' }) }, { ID: 'm', Name: 'm', SegmentClass: 'consonant', ...F({ labial: '+', nasal: '+', sonorant: '+', periodicGlottalSource: '+' }) },
+    { ID: 'a', Name: 'a', SegmentClass: 'vowel', low: '+' }, { ID: 'i', Name: 'i', SegmentClass: 'vowel', high: '+', front: '+' }, { ID: 'b', Name: 'b', SegmentClass: 'consonant', ...F({ labial: '+', periodicGlottalSource: '+' }) }];
+  const values = [['p'], ['a'], ['m'], ['i'], ['b', 'TRUE']].map(([s, mg = '']) => ({ Language_ID: 'kund1254', Parameter_ID: s, Value: s, Marginal: mg, Contribution_ID: '7' }));
+  const snd = buildSounds({ values, params, contribs: [{ ID: '7', Name: 'Kundagannada', Contributor_ID: 'XX', count_consonants: '3', count_vowels: '2', count_tones: '0' }], contributors: [{ ID: 'XX', Name: 'A Survey. ' }], langs: [{ ID: 'kund1254', Glottocode: 'kund1254' }] }, find);
+  assert.deepEqual(snd.langs.nucl1305, [{ i: 7, d: 'XX', n: 'Kundagannada', c: { plosive: 'p (b)', nasal: 'm' }, v: 'i a', t: '', k: [3, 2, 0] }], 'dialect inventory on its language, marginal in brackets');
+  assert.equal(snd.sources.XX, 'A Survey');
+  const feats = buildFeatures({ values: [{ Language_ID: 'w1', Parameter_ID: '81A', Value: '1' }, { Language_ID: 'w2', Parameter_ID: '81A', Value: '2' }, { Language_ID: 'w2', Parameter_ID: '13A', Value: '?' }],
+    langs: [{ ID: 'w1', Name: 'One', Glottocode: 'kund1254' }, { ID: 'w2', Name: 'Two', Glottocode: 'nucl1305' }], features: ['13A', '81A'] }, find);
+  assert.deepEqual(feats.langs.nucl1305, ['w2', 'Two', '?2', ['w1']], 'the fullest entry wins, the others are listed');
+
+  const data = JSON.parse(readFileSync(new URL('../languages.json', import.meta.url)));
+  const ids = new Set(data.langs.map(l => l.id));
+  const typ = JSON.parse(readFileSync(new URL('../typology.json', import.meta.url)));
+  const sounds = JSON.parse(readFileSync(new URL('../sounds.json', import.meta.url)));
+  const gram = JSON.parse(readFileSync(new URL('../grammar.json', import.meta.url)));
+  // A language Glottolog drops stays in these files until the next build; the site skips it, so only warn.
+  const gone = [...typ.ids.s, ...typ.ids.g].filter(id => !ids.has(id));
+  if (gone.length) console.log(`note: ${gone.length} languages with sounds or grammar are no longer on the map (${gone.slice(0, 5).join(', ')}); the next build drops them`);
+  assert.deepEqual(typ.ids.s, Object.keys(sounds.langs).sort(), 'typology lists every language with sounds');
+  assert.equal(typ.grammar, new Set([...Object.keys(gram.wals.langs), ...Object.keys(gram.gb.langs)]).size);
+  for (const [id, a] of Object.entries(sounds.langs))
+    for (const x of a) assert.ok(x.i > 0 && x.d in sounds.sources && Object.keys(x.c).every(m => MANNERS.includes(m)) && x.k.length === 3, `sounds: ${id} inventory ${x.i}`);
+  for (const g of [gram.wals, gram.gb]) {
+    assert.ok(g.f.length === g.names.length && g.cite && g.license, `${g.version} described`);
+    for (const [id, e] of Object.entries(g.langs)) assert.ok(e[2].length === g.f.length && /^[0-9a-z.?]+$/.test(e[2]), `${g.version}: ${id}`);
+  }
+  for (const k of ['81A', '13A']) assert.ok(gram.wals.f.includes(k));
+  for (const f of typ.facts) assert.ok(f.k && f.big && f.t && f.src[1].startsWith('https://'), `typology fact: ${f.t}`);
+  assert.ok(sounds.langs.nucl1305?.length && gram.wals.langs.nucl1305 && gram.gb.langs.nucl1305, 'Kannada has sounds and grammar');
+  console.log('ok sounds and grammar');
+}
 await import('./words.test.mjs');

@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-13
+- Fix: on iPhone the language card no longer leaves an empty band under its foot. Safari keeps its toolbar outside the page, so the extra room kept for it was not needed.
 - Citations: when Wikidata gives two dialects of one language the same item (six cases today, such as Kapinawá and Paratió), a link by that item no longer opens one of them at random; links by Glottolog code or name are unchanged. This had failed the tests after the nightly refresh, which would have stopped the next refresh.
 - Fix: on phones the language card's last buttons (Glottolog, Wikipedia, Share, Cite) could not be reached when the sheet was half open, because the sheet slid part of itself below the screen. The sheet now changes height instead, so its list always ends on screen, and on iPhone Safari its foot stays clear of the floating address bar.
 - Dialects on the map: 589 dialects of 308 languages that Glottolog places apart from their language now show as small diamonds (◇) in their language's colour. Hover or tap one to see its name; tap to open its language's card at that dialect. A selected language's dialects grow and are joined to it by thin lines. The ◇ button beside the zoom buttons hides or shows them. Dialects without a location of their own stay on their language's card, where the others have a "◇ on the map" link. No locations are guessed.

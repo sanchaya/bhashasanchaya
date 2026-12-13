@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-13
+- Sounds and grammar can be cited too: each PHOIBLE inventory (`nucl1305/phoible/1734`) and each WALS or Grambank feature value (`nucl1305/wals/81A`, `nucl1305/grambank/GB020`) has a stable id, a permalink that opens the card at it, and a ❝ Cite button.
 - Cite any fact. Every language, dialect and fact on a card (status, line of descent, speakers, oldest description, scripts, official status, Indian records, each word list and sample text) has a stable id built from its source's own ids, such as `nucl1305/speakers/2011`, `nucl1305/dialect/kund1259` or `nucl1305/text/udhr:kan`, and a permalink that opens the card at it. The ❝ Cite button beside each one gives the citation as text, BibTeX, RIS or CSL-JSON, with the data release, the original source and the date accessed.
 - Data releases for citations: each nightly build that changes the data gets a release name (its date) and a `data-<release>` tag in the repository, so a cited value can be found again.
 - Basic words on each language card: the 100-meaning Swadesh list (ASJP), with Kannada and English glosses, for 6,059 languages and 102 dialects, from the ASJP Database and six Lexibank datasets (DravLex for Dravidian, NorthEuraLex, Austro-Asiatic, Sino-Tibetan, Kho-Bwa, Southern Chin). Kannada has 5 lists. A picker switches between lists and dialects; each list links to its source.

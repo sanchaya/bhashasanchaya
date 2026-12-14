@@ -50,6 +50,8 @@ export function markdown(reg) {
     '',
     'When you check a source, update `version`, `latest` and `checked` in the JSON, then run the script.',
     '',
+    'Every Monday at 09:00 IST, `.github/workflows/sources.yml` asks each source that has releases on GitHub or Zenodo for its newest one. When a release isn\'t in the register yet, or a source that has to be read by hand hasn\'t been checked for 90 days, it opens an issue labelled `source-updates`, or updates the one already open. Set `watch.seen` to a tag once you have looked at it, so the check stops listing it.',
+    '',
   ];
   const due = reg.sources.filter(s => s.note);
   if (due.length) {

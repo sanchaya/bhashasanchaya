@@ -4,7 +4,7 @@
   "status": "in-use: the site uses it now; to-add: worth adding; reference: read and cite only, because its licence or form does not allow copying; covered: already reaches the site through another source",
   "scope": "india or world",
   "pickup": "auto: a workflow fetches it; by-hand: someone edits a file; browser: the site fetches it live; none: not on the site yet",
-  "watch": "How a check can see a new release: github-release or github-tag (repo), zenodo (record), page (read the url by hand), live (no versions)"
+  "watch": "How a check can see a new release: github-release or github-tag (repo), zenodo (record), page (read the url by hand), live (no versions). seen: the last upstream tag someone looked at, so the weekly check stops listing it"
  },
  "sources": [
   {

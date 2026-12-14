@@ -1207,6 +1207,15 @@ new MutationObserver(draw).observe(document.documentElement, { attributes: true,
 let installEvt = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('install').hidden = false; });
 $('pfoot').addEventListener('click', e => { if (e.target.closest('[data-act=about]')) open('about'); });
+// Phones can close the footer; the choice is kept, and the © button in the panel head shows it again.
+function setFoot(on, keep = true) {
+  if (on) delete panel.dataset.foot; else panel.dataset.foot = 'off';
+  $('fopen').hidden = on;
+  if (keep) try { on ? localStorage.removeItem('bs-foot') : localStorage.setItem('bs-foot', 'off'); } catch { /* private mode */ }
+}
+try { if (localStorage.getItem('bs-foot') === 'off') setFoot(false, false); } catch { /* private mode */ }
+$('fclose').onclick = () => { setFoot(false); $('fopen').focus(); };
+$('fopen').onclick = () => { setFoot(true); if (panel.dataset.size === 'peek') size('half'); $('fclose').focus(); };
 $('install').onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; $('install').hidden = true; };
 
 /* start */

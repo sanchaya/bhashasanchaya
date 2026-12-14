@@ -24,6 +24,7 @@ A static site: GitHub Pages serves the files as they are. There is no server, da
 | `scripts/typology.mjs` | Sounds and grammar: PHOIBLE, WALS and Grambank joined by Glottolog code. |
 | `scripts/words.mjs` | The weekly words and texts build (`words/`). |
 | `scripts/release.mjs` | Names the data release after either build: moves it when any cited file changed, so the `data-<release>` tag holds every cited value. |
+| `scripts/stats.mjs` | Writes every total that isn't computed in the page from the data: the link-preview tags in `index.html`, the README's opening line, and `img/og.png`. Fonts for the picture (Noto Sans, JetBrains Mono, cut to Latin letters) and the title already drawn as a path are in `scripts/og/`. |
 | `test/langs.test.mjs` | Tests for helpers, the refresh pipeline and every curated file; runs `test/words.test.mjs` for the words build, `data/concepts.json`, `data/words.json` and `words/`, and `test/share.test.mjs` for the share pictures and print sheets (drawn on a stand-in canvas). |
 
 ## How `app.js` is organised

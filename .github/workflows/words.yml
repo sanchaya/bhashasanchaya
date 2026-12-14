@@ -24,9 +24,14 @@ jobs:
       - run: node scripts/words.mjs glottolog-cldf udhr
       # Moves the data release when the words or texts changed, so citations of them point to a tag that holds them.
       - run: node scripts/release.mjs
+      # Link-preview texts, the README's opening line and the share picture (img/og.png) follow the new totals.
+      - name: Picture renderer
+        continue-on-error: true
+        run: npm install --no-save --no-package-lock @resvg/resvg-js@2.6.2
+      - run: node scripts/stats.mjs
       - name: Commit the words if they changed
         run: |
-          git add words languages.json dialects.json
+          git add words languages.json dialects.json index.html README.md img/og.png
           git diff --cached --quiet && exit 0
           git config user.name "Om"
           git config user.email "115216+omshivaprakash@users.noreply.github.com"

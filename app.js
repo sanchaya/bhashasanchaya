@@ -402,7 +402,10 @@ let listLimit = 150;
 const dialectsOf = ls => { let n = 0, m = 0; for (const l of ls) { const a = dialects?.langs[l.id]; if (a) { n += a.length; m++; } } return [n, m]; };
 const totalsHtml = on => {
   const [dn, dm] = dialectsOf(on), k = on.includes(byId.get('nucl1305')) && dialects?.langs.nucl1305?.length;
-  return `<div class="totals"><p><b>${num(on.length)}</b><span>ಭಾಷೆಗಳು · ${on.length === 1 ? 'language' : 'languages'}</span></p>
+  // Languages counts every language that matches, on the map or not; bookkeeping entries (retired names and codes)
+  // are not languages, so they are left out of it. The note below the totals still names every entry with no dot.
+  const all = on.length + more.filter(l => l.why !== 'b' && matches(l)).length;
+  return `<div class="totals"><p><b>${num(all)}</b><span>ಭಾಷೆಗಳು · ${all === 1 ? 'language' : 'languages'}${all > on.length ? `, ${num(on.length)} on the map` : ''}</span></p>
     ${dialects ? `<p><b>${num(dn)}</b><span>ಉಪಭಾಷೆಗಳು · dialects and varieties</span></p>` : ''}</div>
     ${dialects && dn ? `<p class="muted dline">Dialects are listed for ${num(dm)} of these languages${k ? `, ${num(k)} for <button data-id="nucl1305">Kannada</button>` : ''}. Search for any dialect by name.${(n => n ? ` ${num(n)} of them have a place of their own, shown on the map as ◇.` : '')(dpts.filter(d => d.l.on).length)}</p>` : ''}
     ${(n => n ? `<p class="muted dline">Glottolog also lists <b>${num(n)}</b> ${n === 1 ? 'entry' : 'entries'} here with no dot on the map: languages with no known place, unattested languages and bookkeeping entries. <button data-act="unmapped">ನಕ್ಷೆಯಲ್ಲಿ ಇಲ್ಲದವು · See them</button></p>` : '')(more.filter(l => matches(l)).length)}

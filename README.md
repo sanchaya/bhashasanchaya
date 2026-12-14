@@ -1,6 +1,6 @@
 # ಭಾಷಾ ಸಂಚಯ · Bhasha Sanchaya
 
-**A map of the world's languages, living and lost.** About 8,000 languages on one map, with their families, history, scripts, speakers, recordings and official records, every fact linked to a citable source. Kannada first, in six interface languages, refreshed every night.
+**A map of the world's languages, living and lost.** <!--stats-->8,243 languages, 8,030 of them on one map, and 14,863 dialects and varieties<!--/stats-->, with their families, history, scripts, speakers, recordings and official records, every fact linked to a citable source. Kannada first, in six interface languages, refreshed every night.
 
 **Live:** https://bhasha.sanchaya.net
 
@@ -27,6 +27,7 @@ Each **language card** shows: name in its own script; status with the reference 
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): files, how the page is built, how the map and panels work.
 - [docs/DATA.md](docs/DATA.md): every data source, the nightly refresh, the fields in each JSON file, curated data and how far to trust it.
+- [docs/SOURCES.md](docs/SOURCES.md): the source register: every source in use or still to add, for India and the world, with the version used, the newest release seen and when it was last checked.
 - [docs/TRANSLATING.md](docs/TRANSLATING.md): interface languages and how to add one.
 - [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md): stories, curated data, tests, style rules, commit rules.
 - [docs/DEPLOY.md](docs/DEPLOY.md): GitHub Pages, the domain, Cloudflare, the service worker.

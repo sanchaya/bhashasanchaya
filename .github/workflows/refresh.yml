@@ -33,12 +33,17 @@ jobs:
           node scripts/typology.mjs glottolog-cldf phoible wals grambank
       # Moves the data release when any cited file changed (languages, dialects, sources, sounds, grammar, words).
       - run: node scripts/release.mjs
+      # Link-preview texts, the README's opening line and the share picture (img/og.png) follow the new totals.
+      - name: Picture renderer
+        continue-on-error: true
+        run: npm install --no-save --no-package-lock @resvg/resvg-js@2.6.2
+      - run: node scripts/stats.mjs
       - name: Commit the data if it changed
         run: |
-          git diff --quiet languages.json sources.json changes.json feed.xml stages.json dialects.json sounds.json grammar.json typology.json && exit 0
+          git diff --quiet languages.json sources.json changes.json feed.xml stages.json dialects.json sounds.json grammar.json typology.json index.html README.md img/og.png && exit 0
           git config user.name "Om"
           git config user.email "115216+omshivaprakash@users.noreply.github.com"
-          git commit -m "Nightly language refresh" languages.json sources.json changes.json feed.xml stages.json dialects.json sounds.json grammar.json typology.json
+          git commit -m "Nightly language refresh" languages.json sources.json changes.json feed.xml stages.json dialects.json sounds.json grammar.json typology.json index.html README.md img/og.png
           git pull --rebase && git push
       - name: Tag the data release, so citations can find this exact data again
         run: |

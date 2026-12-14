@@ -1,0 +1,37 @@
+name: Totals and share picture
+# Keeps the link-preview texts in index.html, the README's opening line and img/og.png in step with the data when
+# the data changes outside the nightly and weekly builds (they run the same script themselves), for example when a
+# pull request that adds languages is merged.
+on:
+  push:
+    branches: [main]
+    paths:
+      - languages.json
+      - dialects.json
+      - scripts/stats.mjs
+      - scripts/og/**
+      - .github/workflows/stats.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: languages
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Picture renderer
+        continue-on-error: true
+        run: npm install --no-save --no-package-lock @resvg/resvg-js@2.6.2
+      - run: node test/stats.test.mjs || true # reports drift; the next step fixes it
+      - run: node scripts/stats.mjs
+      - name: Commit if the totals moved
+        run: |
+          git diff --quiet index.html README.md img/og.png && exit 0
+          git config user.name "Om"
+          git config user.email "115216+omshivaprakash@users.noreply.github.com"
+          git commit -m "Totals and share picture follow the data" index.html README.md img/og.png
+          git pull --rebase && git push

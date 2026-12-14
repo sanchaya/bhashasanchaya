@@ -70,16 +70,16 @@ export function speakerRecords(l, census) {
 // Returns null when the id doesn't resolve (yet: some files load after the map).
 export function record(id, ctx) {
   const { lang, kind, key } = parseRid(id);
-  const l = ctx.byId?.get(lang) || ctx.data?.langs?.find(x => x.id === lang);
+  const l = ctx.byId?.get(lang) || ctx.data?.langs?.find(x => x.id === lang) || ctx.data?.more?.find(x => x.id === lang);
   if (!l) return null;
   const g = ctx.data?.groups || {}, x = ctx.src?.[l.id] || {}, cn = ctx.countryName || (c => c);
   const gl = [`Glottolog ${ctx.data?.version || ''}`.trim(), glottolog(l.id)];
   const r = (k, title, value, source, file = 'languages.json') => ({ id: rid(l.id, kind, k), lang: l.id, title: `${l.n}: ${title}`, value, source, file });
   switch (kind) {
-    case '': return { id: l.id, lang: l.id, title: `${l.n} [${l.id}${l.iso ? ', ' + l.iso : ''}]`, value: [l.nn, STATUS_EN[l.s], (l.cl || []).map(c => g[c]).join(' > ')].filter(Boolean).join('; '), source: gl, file: 'languages.json' };
+    case '': return { id: l.id, lang: l.id, title: `${l.n} [${l.id}${l.iso ? ', ' + l.iso : ''}]`, value: [l.nn, STATUS_EN[l.s], (l.cl || []).map(c => g[c]).join(' > '), l.why && `${l.k || 'no location'} in Glottolog, not on the map`].filter(Boolean).join('; '), source: gl, file: 'languages.json' };
     case 'status': return r('', 'endangerment status', STATUS_EN[l.s] + (x.sc ? ` (“${x.sc}”)` : ''), x.sr ? [`Glottolog reference ${x.sr}`, glottologRef(x.sr)] : gl, x.sr ? 'sources.json' : 'languages.json');
-    case 'family': return r('', 'classification', (l.cl || []).length ? l.cl.map(c => g[c] || c).join(' > ') : 'isolate', gl);
-    case 'place': return r('', 'location', `${l.la}, ${l.lo}${l.st ? '; ' + l.st : ''}${l.c ? '; ' + l.c.split(';').map(cn).join(', ') : ''}`, gl);
+    case 'family': return r('', 'classification', (l.cl || []).length ? l.cl.map(c => g[c] || c).join(' > ') : l.why ? `not classified (${l.k || 'no family in Glottolog'})` : 'isolate', gl);
+    case 'place': return l.la == null ? null : r('', 'location', `${l.la}, ${l.lo}${l.st ? '; ' + l.st : ''}${l.c ? '; ' + l.c.split(';').map(cn).join(', ') : ''}`, gl);
     case 'oldest': return l.y ? r('', 'oldest description', `${l.y}${x.r ? ': ' + x.r : ''}`, x.rr ? [`Glottolog reference ${x.rr}`, glottologRef(x.rr)] : gl, 'sources.json') : null;
     case 'script': return l.w?.length ? r('', 'scripts', l.w.map(c => `${ctx.data?.scripts?.[c]?.[0] || c} (${c})`).join(', '), l.q ? [`Wikidata ${l.q} and Unicode CLDR`, wikidata(l.q)] : ['Unicode CLDR', 'https://cldr.unicode.org']) : null;
     case 'speakers': {

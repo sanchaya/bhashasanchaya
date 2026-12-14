@@ -9,19 +9,19 @@
 <link rel="artifact-thumbnail" href="img/og.png">
 <link rel="canonical" href="https://bhasha.sanchaya.net/">
 <meta property="og:title" content="ಭಾಷಾ ಸಂಚಯ - Languages of the World">
-<meta property="og:description" content="8,000 languages of the world, living and lost, on one map, with 13,000 dialects and varieties: filter by continent, country and state, hear them, and cite every source.">
+<meta property="og:description" content="8,243 languages of the world, living and lost, 8,030 of them on one map, with 14,863 dialects and varieties: filter by continent, country and state, hear them, and cite every source.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://bhasha.sanchaya.net/">
 <meta property="og:site_name" content="ಸಂಚಯ (Sanchaya)">
-<meta property="og:image" content="https://bhasha.sanchaya.net/img/og.png">
+<meta property="og:image" content="https://bhasha.sanchaya.net/img/og.png?v=25150f8e">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="World map of 8,000 languages coloured by status · Bhasha Sanchaya">
+<meta property="og:image:alt" content="World map of 8,030 languages coloured by status · 8,243 languages and 14,863 dialects in all · Bhasha Sanchaya">
 <meta property="og:locale" content="kn_IN">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ಭಾಷಾ ಸಂಚಯ - Languages of the World">
-<meta name="twitter:description" content="8,000 languages of the world and 13,000 of their dialects, on one map with citable sources.">
-<meta name="twitter:image" content="https://bhasha.sanchaya.net/img/og.png">
+<meta name="twitter:description" content="8,243 languages of the world and 14,863 of their dialects, with a map and citable sources.">
+<meta name="twitter:image" content="https://bhasha.sanchaya.net/img/og.png?v=25150f8e">
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32x32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Kannada:wght@600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Telugu:wght@400;600&family=Noto+Sans+Malayalam:wght@400;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=26">
+<link rel="stylesheet" href="style.css?v=28">
 <script data-cfasync="false">try { const t = localStorage.getItem('bs-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
 <body>
@@ -80,9 +80,11 @@
     <div class="phead">
       <button id="pback" aria-label="Back" hidden>‹</button>
       <h2 id="ptitle">ಲೋಡ್ ಆಗುತ್ತಿದೆ…</h2>
+      <button id="fopen" class="fopen" aria-label="ಅಡಿಬರಹ ತೋರಿಸಿ · Show credits and licence" title="ಅಡಿಬರಹ ತೋರಿಸಿ · Show credits and licence" hidden>©</button>
     </div>
     <div class="pbody" id="pbody" aria-live="polite"><div class="loader" role="status"><p class="hello" aria-hidden="true" data-w="ನಮಸ್ಕಾರ" data-n="ಕನ್ನಡ · Kannada" lang="kn"></p><p class="muted">ಲೋಡ್ ಆಗುತ್ತಿದೆ · Loading the languages of the world, from Kannada to Zulu…</p></div></div>
     <footer class="pfoot" id="pfoot" translate="no">
+      <button id="fclose" class="fclose" aria-label="ಅಡಿಬರಹ ಮುಚ್ಚಿ · Close credits and licence" title="ಅಡಿಬರಹ ಮುಚ್ಚಿ · Close credits and licence">×</button>
       <p>ಪರಿಕಲ್ಪನೆ ಮತ್ತು ಅಭಿವೃದ್ಧಿ: <a href="https://omshivaprakash.github.io" target="_blank" rel="noopener">ಓಂಶಿವಪ್ರಕಾಶ್</a> · Conceived and developed by <a href="https://omshivaprakash.github.io" target="_blank" rel="noopener">Omshivaprakash</a></p>
       <p>Data <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> · Code <a href="https://github.com/sanchaya/bhashasanchaya/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a> · <button data-act="about">How to cite</button> · © <a href="https://sanchaya.org" target="_blank" rel="noopener">ಸಂಚಯ</a>
         <button id="install" class="install" hidden>ಸ್ಥಾಪಿಸಿ · Install app</button></p>
@@ -112,6 +114,6 @@
 <script data-cfasync="false" src="vendor/d3.min.js"></script>
 <script data-cfasync="false" src="vendor/topojson-client.min.js"></script>
 <!-- data-cfasync: keep Cloudflare Rocket Loader from delaying these; app.js needs d3 and topojson loaded first -->
-<script data-cfasync="false" src="app.js?v=29" type="module"></script>
+<script data-cfasync="false" src="app.js?v=33" type="module"></script>
 </body>
 </html>

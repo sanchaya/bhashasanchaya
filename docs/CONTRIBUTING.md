@@ -18,6 +18,10 @@ Stories, migrations, stages, dialects and Indian records are JSON files describe
 - Say "oldest known" or "usually dated", not "first ever", unless the source says so. Show debated theories side by side.
 - Run `node test/langs.test.mjs`: it checks every story points at a mapped language or a valid pin, is cited and has Kannada text; every migration and stage is valid; the Eighth Schedule still has 22 languages; Census mother tongues add up to their totals; every curated dialect is cited and sits under a mapped language.
 
+## Keep the source register current
+
+[SOURCES.md](SOURCES.md) lists every source, in use or still to add. When you check a source or add one, edit `data/register.json` (`version`, `latest`, `checked`), run `node scripts/register.mjs` to rewrite the page, then `node test/register.test.mjs`. The weekly source check opens a `source-updates` issue when a source has a release the register doesn't know; work through it the same way.
+
 ## Code style
 
 - No build step, no npm dependencies. Vendor any library in `vendor/`.

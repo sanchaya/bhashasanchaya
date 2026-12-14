@@ -341,7 +341,7 @@ canvas.addEventListener('pointermove', e => {
   if (l) { tip.textContent = d ? `${d} · ಉಪಭಾಷೆ · dialect of ${l.n}` : `${l.n}${l.nn ? ' · ' + l.nn : ''} · ${STATUS[l.s].en}`; tip.style.left = mx + 'px'; tip.style.top = my + 'px'; }
 });
 canvas.addEventListener('pointerleave', () => { $('tip').hidden = true; });
-canvas.addEventListener('click', e => { const { l, d } = near(e); if (l) { dialectFocus = d || ''; select(l, false); } });
+canvas.addEventListener('click', e => { const { l, d } = near(e); if (l) select(l, false, d || ''); });
 
 /* ---------- time travel ---------- */
 let timer = null;
@@ -527,8 +527,9 @@ function offHtml(l) {
 }
 
 /* language card */
-function select(l, fly) {
-  sel = l;
+// d: a dialect of l to point out on the card; it stays while the card re-renders as files arrive.
+function select(l, fly, d = '') {
+  sel = l; dialectFocus = d;
   if (parseRid(focusRid).lang !== l.id) focusRid = '';
   if (parseRid(location.hash).lang !== l.id) history.replaceState(null, '', '#' + l.id); // keeps #<id>/<fact> permalinks
   if (!l.on && !l.off) { stop(); state = F0(); setYear(9999, false); apply(); }
@@ -618,7 +619,7 @@ function card(l, push = true) {
   };
   $('share').onclick = () => openShare(l);
   if (dialectFocus) {
-    const li = [...$('pbody').querySelectorAll('[data-d]')].find(x => x.dataset.d === dialectFocus); dialectFocus = '';
+    const li = [...$('pbody').querySelectorAll('[data-d]')].find(x => x.dataset.d === dialectFocus);
     if (li) { li.closest('details')?.setAttribute('open', ''); li.classList.add('hit'); li.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' }); }
   }
   showFocus();
@@ -1117,7 +1118,7 @@ function findNames(q, max = 40) {
 const hitLabel = x => x.d ? `ಉಪಭಾಷೆ · dialect of ${x.l.n}` : x.l.off ? [offLabel(x.l), x.l.c ? countryName(x.l.c.split(';')[0]) : x.l.m].filter(Boolean).join(' · ') : [STATUS[x.l.s].en, data.groups[x.l.cl[0]] || 'isolate', x.l.st || (x.l.c && countryName(x.l.c.split(';')[0]))].filter(Boolean).join(' · ');
 const hitName = x => x.d ? (x.t === x.d ? x.d : `${x.t} (${x.d})`) : (x.t === x.l.n ? x.l.n : `${x.t} · ${x.l.n}`);
 function openHit(x) { hideSugg(); if (x.d) openDialect([x.l, x.d]); else { select(x.l, true); $('q').blur(); } }
-function openDialect([l, name]) { dialectFocus = name; select(l, true); $('q').blur(); }
+function openDialect([l, name]) { select(l, true, name); $('q').blur(); }
 
 // Suggestions under the search box (a datalist cannot show which language a dialect belongs to, and some browsers hide it).
 let sugg = [], suggAt = -1, suggTimer = 0;

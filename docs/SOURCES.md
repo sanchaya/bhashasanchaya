@@ -8,7 +8,7 @@ Every Monday at 09:00 IST, `.github/workflows/sources.yml` asks each source that
 
 ## Needs attention
 
-- **Unicode CLDR**: Three major versions behind (46 in use, 49 out). Rebuild the extract from 49.
+- **Unicode CLDR**: From 49 the JSON release no longer ships its least-covered locales, so 47 names in the language itself and 7 retired codes are kept from the 46 extract.
 - **ASJP Database, via Lexibank**: words/meta.json records master, not v21.1, for all seven Lexibank sets: the weekly refresh asks GitHub for the latest release without a token and falls back to master when GitHub refuses it.
 - **Census of India 2011, table C-16 (mother tongues by state)**: Highest value for India. Check which catalogue entries hold the state C-16 tables before extracting.
 - **Linguistic Survey of India, state volumes (Office of the Registrar General, Language Division)**: Not looked at yet: find which state volumes are online.
@@ -37,7 +37,7 @@ Every Monday at 09:00 IST, `.github/workflows/sources.yml` asks each source that
 | [Wikipedia (English and Kannada)](https://www.wikipedia.org) | Summaries on language cards, and sources for stories, migrations, stages and Indian records | Live | Live | CC BY-SA | Continuous | Live in the browser: Cards fetch the summary when opened; curated files cite articles by hand | 2026-12-14 |
 | [Lingua Libre on Wikimedia Commons](https://lingualibre.org) | Recordings of words spoken in each language | Live, queried nightly | Live | Per file, mostly CC BY-SA | Continuous | Automatic: Nightly refresh asks the Commons API, paced with back-off | 2026-12-14 |
 | [Natural Earth admin-1 (states and provinces)](https://www.naturalearthdata.com) | Which state or province each language point falls in | master branch of natural-earth-vector | v5.1.2 | Public domain | Rare, every year or two | Automatic: Nightly refresh downloads the 10m admin-1 GeoJSON from the master branch | 2026-12-14 |
-| [Unicode CLDR](https://cldr.unicode.org) | Official status by country, script names, native names | 46 | 49 (22 Oct 2026) | Unicode License v3 | One or two releases a year, with point releases between | By hand: data/cldr.json is an extract made by hand; the nightly refresh reads it | 2026-12-14 |
+| [Unicode CLDR](https://cldr.unicode.org) | Official status by country, script names, native names | 49 | 49 (22 Oct 2026) | Unicode License v3 | One or two releases a year, with point releases between | By hand: node scripts/cldr.mjs rebuilds data/cldr.json from a release's cldr-core and cldr-localenames-full packages; the nightly refresh reads it | 2026-12-14 |
 | [ASJP Database, via Lexibank](https://asjp.clld.org) | Basic words: the 100-meaning list for about 11,000 varieties | v21 data, read from the master branch | v21.1 (GitHub release, Sep 2025) | CC BY 4.0 | A new ASJP version every few years | Automatic: Weekly words refresh (.github/workflows/words.yml) asks GitHub for the latest release | 2026-12-14 |
 | [NorthEuraLex, via Lexibank](https://github.com/lexibank/northeuralex) | Basic words for northern Eurasia | master branch | v4.1 (GitHub release) | CC BY 4.0 | Rare | Automatic: Weekly words refresh | 2026-12-14 |
 | [UDHR in Unicode](https://github.com/unicode-org/udhr) | Sample text: Article 1 of the Universal Declaration of Human Rights | main branch | main branch (no tagged releases used) | No licence stated; only Article 1 is quoted, credited to OHCHR and the project | Translations added from time to time | Automatic: Weekly words refresh clones the repository | 2026-12-14 |
@@ -94,7 +94,7 @@ Every Monday at 09:00 IST, `.github/workflows/sources.yml` asks each source that
 - **Wikipedia (English and Kannada)**: https://www.wikipedia.org
 - **Lingua Libre on Wikimedia Commons**: https://commons.wikimedia.org/w/api.php
 - **Natural Earth admin-1 (states and provinces)**: https://github.com/nvkelso/natural-earth-vector/releases
-- **Unicode CLDR**: https://cldr.unicode.org/index/downloads
+- **Unicode CLDR**: https://cldr.unicode.org/index/downloads (JSON on npm as cldr-core and cldr-localenames-full)
 - **Census of India 2011, Paper 1 of 2018, Statement 5**: https://censusindia.gov.in
 - **Census of India 2011, Paper 1 of 2018, Statement 1**: https://censusindia.gov.in
 - **ASJP Database, via Lexibank**: https://github.com/lexibank/asjp/releases

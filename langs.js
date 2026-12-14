@@ -122,3 +122,18 @@ export const KEY_WALS = [['81A', 'ಪದಕ್ರಮ · Subject, object and verb
 export const KEY_GB = [['GB133', 'ಕ್ರಿಯಾಪದ ಕೊನೆಗೆ · Verb-final order'], ['GB131', 'ಕ್ರಿಯಾಪದ ಮೊದಲು · Verb-initial order'], ['GB074', 'ಪೂರ್ವಸರ್ಗಗಳು · Prepositions'], ['GB075', 'ಪರಸರ್ಗಗಳು · Postpositions'],
   ['GB070', 'ವಿಭಕ್ತಿ ಪ್ರತ್ಯಯ · Case on nouns'], ['GB409', 'ಎರ್ಗೇಟಿವ್ · Ergative case marking'], ['GB044', 'ಬಹುವಚನ · Plural on nouns'], ['GB030', 'ಸರ್ವನಾಮದಲ್ಲಿ ಲಿಂಗ · Gender in he/she'],
   ['GB028', 'ನಾವು: ಒಳಗೊಂಡು, ಹೊರತು · Inclusive and exclusive we'], ['GB057', 'ಸಂಖ್ಯಾ ವರ್ಗಕಗಳು · Numeral classifiers'], ['GB323', 'ಪರೋಕ್ಷ ಆಧಾರ · Marks indirect evidence']];
+
+// Glottolog entries the map leaves out (languages.json `more`): why each has no dot, in Kannada, in English, and what that means.
+export const OFF_MAP = {
+  b: ['ಲೆಕ್ಕದ ನಮೂದು', 'Bookkeeping entry', 'Glottolog keeps this entry for its own records: usually a name or code that was retired, merged into another language, or found not to be a separate language. It is not counted as a language of its own, so the map does not draw it.'],
+  u: ['ದಾಖಲೆ ಇಲ್ಲದ ಭಾಷೆ', 'Unattested language', 'Known only from mentions in other sources, with no words or texts recorded. Some are the languages of uncontacted peoples. It is listed, not drawn as a documented language.'],
+  p: ['ಸ್ಥಳ ಗೊತ್ತಿಲ್ಲ', 'No known place', 'Glottolog gives this language no location, so it is listed here instead of being drawn at a guessed point.'],
+};
+// Glottolog's categories for languages that are not spoken first languages of a community.
+export const CATEGORY = {
+  Unclassifiable: ['ವರ್ಗೀಕರಿಸಲಾಗದ', 'Unclassifiable'], Pidgin: ['ಪಿಜಿನ್', 'Pidgin'], 'Artificial Language': ['ಕೃತಕ ಭಾಷೆ', 'Artificial language'],
+  'Speech Register': ['ಮಾತಿನ ಶೈಲಿ', 'Speech register'], 'Sign Language': ['ಸಂಜ್ಞಾ ಭಾಷೆ', 'Sign language'], 'Mixed Language': ['ಮಿಶ್ರ ಭಾಷೆ', 'Mixed language'],
+  Unattested: ['ದಾಖಲೆ ಇಲ್ಲದ ಭಾಷೆ', 'Unattested language'], Bookkeeping: ['ಲೆಕ್ಕದ ನಮೂದು', 'Bookkeeping entry'],
+};
+// One short English label for a left-out entry: its category, and that it has no dot on the map.
+export const offLabel = l => [CATEGORY[l.k]?.[1] || OFF_MAP[l.why]?.[1], l.why === 'p' || l.la == null ? 'no place on the map' : 'not drawn on the map'].filter(Boolean).join(' · ');

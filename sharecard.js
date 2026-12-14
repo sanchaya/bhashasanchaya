@@ -2,7 +2,7 @@
 // details. Both are made in the browser (a canvas and an HTML page), so they work offline and need no server, and both
 // credit their sources and link back with a QR code. Pure: the page passes in the data, fonts and QR encoder, so the
 // tests can run every function in Node.
-import { STATUS, KEY_WALS, KEY_GB } from './langs.js';
+import { STATUS, KEY_WALS, KEY_GB, OFF_MAP, CATEGORY } from './langs.js';
 import { permalink, OFFICIAL, walsValue, gbValue, LICENSE, AUTHOR } from './cite.js';
 
 export const SIZES = {
@@ -63,6 +63,7 @@ export function facts(l, c) {
     scripts: (l.w || []).map(k => c.data.scripts?.[k]?.[0] || k), oldest: l.y || null, lastUsed: l.ly || null,
     official: (l.of || []).map(([cc, s]) => `${(c.countryName || (x => x))(cc)}: ${OFFICIAL[s] || s}`),
     india: (l.in || []).map(x => x.t),
+    off: l.why ? CATEGORY[l.k]?.[1] || OFF_MAP[l.why]?.[1] || '' : '', // a Glottolog entry the map leaves out: its category
     version: c.data.version, release: c.data.release || '', updated: c.data.updated, citation: c.citation || '',
   };
   // Speakers as the card shows them: the Census of India for scheduled languages, otherwise Wikidata's latest first-language count.
@@ -106,8 +107,8 @@ export function facts(l, c) {
 
 // One sentence of the text, for a small card: up to the first full stop of any script.
 export const firstSentence = t => (String(t).match(/^.+?[.।॥።۔。！？!?](?=\s|$)/u) || [t])[0].trim();
-const famLine = (f, short) => !f.chain.length ? 'Isolate: related to no other known language'
-  : short && f.chain.length > 3 ? `${f.chain[0]} › ${f.chain[1]} › … › ${f.chain.at(-1)}` : f.chain.join(' › ');
+const famLine = (f, short) => !f.chain.length ? (f.off ? `${f.off}: not classified in a family` : 'Isolate: related to no other known language')
+  : (f.off ? f.off + ': ' : '') + (short && f.chain.length > 3 ? `${f.chain[0]} › ${f.chain[1]} › … › ${f.chain.at(-1)}` : f.chain.join(' › '));
 const speakersLine = s => s && `${compact(s.n)}${s.year ? ' · ' + s.year : ''}`;
 
 /* drawing on a canvas 2D context (a browser canvas or a test double) */

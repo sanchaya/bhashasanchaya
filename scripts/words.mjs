@@ -123,7 +123,8 @@ async function main([glotDir, udhrDir]) {
   const dialects = JSON.parse(await readFile('dialects.json', 'utf8').catch(() => '{"langs":{}}'));
   const concepts = JSON.parse(await readFile('data/concepts.json', 'utf8'));
   const cur = JSON.parse(await readFile('data/words.json', 'utf8'));
-  const onMap = new Map(data.langs.map(l => [l.id, l]));
+  // Every language record, on the map or not (data.more); a mapped language wins where two share a code.
+  const onMap = new Map([...(data.more || []), ...data.langs].map(l => [l.id, l]));
   // Glottolog: a dialect's language, so dialect word lists sit under their language on the card.
   const glot = new Map();
   if (glotDir) for (const r of parseCSV(await readFile(join(glotDir, 'cldf', 'languages.csv'), 'utf8'))) glot.set(r.ID, r);
@@ -149,7 +150,7 @@ async function main([glotDir, udhrDir]) {
   }
 
   if (udhrDir) {
-    const isoToLang = new Map(data.langs.filter(l => l.iso).map(l => [l.iso, l.id]));
+    const isoToLang = new Map([...(data.more || []), ...data.langs].filter(l => l.iso).map(l => [l.iso, l.id]));
     const dir = join(udhrDir, 'data', 'udhr');
     const files = new Map();
     for (const f of await readdir(dir)) if (/^udhr_.*\.xml$/.test(f)) files.set(f.slice(5, -4), await readFile(join(dir, f), 'utf8'));

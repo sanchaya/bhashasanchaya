@@ -134,7 +134,8 @@ export function facts(sounds, wals, names) {
 
 async function main(gdir, pdir, wdir, bdir) {
   const map = JSON.parse(await readFile('languages.json', 'utf8'));
-  const ids = new Set(map.langs.map(l => l.id)), names = Object.fromEntries(map.langs.map(l => [l.id, l.n]));
+  const every = [...map.langs, ...(map.more || [])]; // languages on the map and the ones it leaves out
+  const ids = new Set(every.map(l => l.id)), names = Object.fromEntries(every.map(l => [l.id, l.n]));
   const find = rollUp(await csv(gdir, 'languages.csv'), ids);
 
   // PHOIBLE: the 2.0.1 release calls inventories "contributions"; newer builds call them "inventories".

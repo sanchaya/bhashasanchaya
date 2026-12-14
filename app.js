@@ -3,7 +3,7 @@
 import { LANGS, translate } from './i18n.js';
 import { fillWords, loadedWords, loadWords } from './words.js';
 import { STATUS, FAMILY_COLOURS, MACRO, visible, firstYear, silent, commonsFile, commonsPage, audioLabel,
-  wikidataUrl, wikipediaUrl, archiveUrl, glottologRef, vocabulary, parseQuery, familyTree, KEY_WALS, KEY_GB } from './langs.js';
+  wikidataUrl, wikipediaUrl, archiveUrl, glottologRef, vocabulary, parseQuery, familyTree, KEY_WALS, KEY_GB, OFF_MAP, CATEGORY, offLabel } from './langs.js';
 import { OFFICIAL, record, cite, rid, parseRid, dialectKey, indiaKeys, citeBtn, permalink, slug, LICENSE, walsValue as wv, gbValue as gv } from './cite.js';
 import { SIZES, facts as cardFacts, drawCard, sheetHtml, fontsNeeded, fontsCss } from './sharecard.js';
 
@@ -23,7 +23,8 @@ const num = n => n.toLocaleString('en-IN');
 const canvas = $('map'), ctx = canvas.getContext('2d');
 const F0 = () => ({ status: new Set([0, 1, 2, 3, 4, 5, 6]), group: '', macro: '', country: '', state: '', script: '', year: 9999 });
 let state = F0();
-let colourBy = 'status', sel = null, data, langs = [], world, src, stories = [], vocab = [];
+// more: Glottolog's language-level entries with no dot on the map (no known place, unattested, bookkeeping), searchable and listed.
+let colourBy = 'status', sel = null, data, langs = [], more = [], world, src, stories = [], vocab = [];
 let pins = [], bubbles = [], census = null;
 // Interface language. Kannada is the source text; other languages are swapped in as the page renders.
 let lang = 'kn';
@@ -72,8 +73,8 @@ function spin() {
   helloTimer = setInterval(() => {
     const els = document.querySelectorAll('.loader .hello');
     if (!els.length) { clearInterval(helloTimer); helloTimer = null; return; }
-    helloAt = (helloAt + 1) % HELLO.length; const [w, n, en, code, dir = 'ltr'] = HELLO[helloAt];
-    for (const e of els) { Object.assign(e.dataset, { w, n: `${n} · ${en}` }); e.lang = code; e.dir = dir; e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); }
+    helloAt = (helloAt + 1) % HELLO.length; const [w, name, en, code, dir = 'ltr'] = HELLO[helloAt];
+    for (const e of els) { Object.assign(e.dataset, { w, n: `${name} · ${en}` }); e.lang = code; e.dir = dir; e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); }
     if (++n % 5 === 0) { funAt = (funAt + 1) % FUN.length; document.querySelectorAll('.loader .fun span').forEach(e => { e.textContent = FUN[funAt]; }); }
   }, 1200);
 }
@@ -123,6 +124,7 @@ function apply({ fit = false } = {}) {
   draw();
   if (view.name === 'list') renderList();
   if (view.name === 'filters') renderFilters();
+  if (view.name === 'unmapped') renderUnmapped();
 }
 
 const LABEL = {
@@ -146,6 +148,7 @@ $('active').addEventListener('click', e => {
 
 /* ---------- map drawing ---------- */
 function project(l) {
+  if (l.la == null) return null; // a listed language with no place: never drawn at a made-up point
   if (!globe) return [t.applyX(l.x), t.applyY(l.y0)];
   if (d3.geoDistance([l.lo, l.la], [-rot[0], -rot[1]]) > Math.PI / 2) return null;
   return ortho([l.lo, l.la]);
@@ -156,6 +159,7 @@ function resize() {
   canvas.width = W * dpr; canvas.height = H * dpr;
   flat.fitExtent([[8, 70], [W - 8, H - 60]], { type: 'Sphere' });
   for (const l of langs) [l.x, l.y0] = flat([l.lo, l.la]);
+  for (const l of more) if (l.la != null) [l.x, l.y0] = flat([l.lo, l.la]);
   placeDialects();
   draw();
 }
@@ -213,7 +217,11 @@ function draw() {
     if (rad > 14) { ctx.fillStyle = ink; ctx.fillText(name, p[0], p[1] + rad + 11); }
   }
   ctx.globalAlpha = 1; ctx.textAlign = 'start';
-  if (sel) { const p = project(sel); if (p) { ctx.beginPath(); ctx.arc(p[0], p[1], r + 7, 0, 7); ctx.strokeStyle = '#b0327e'; ctx.lineWidth = 3; ctx.stroke(); } }
+  if (sel) { const p = project(sel); if (p) {
+    ctx.beginPath(); ctx.arc(p[0], p[1], r + 7, 0, 7); ctx.strokeStyle = '#b0327e'; ctx.lineWidth = 3; ctx.stroke();
+    // A left-out entry with a Glottolog point: a dashed hollow mark at that point, never a filled dot like a mapped language.
+    if (sel.off) { ctx.beginPath(); ctx.arc(p[0], p[1], r + 1, 0, 7); ctx.setLineDash([2, 2]); ctx.strokeStyle = ink; ctx.lineWidth = 1.4; ctx.stroke(); ctx.setLineDash([]); }
+  } }
   // Route labels last, on top of the dots, each on its own light plate.
   ctx.font = '600 12px Inter, sans-serif'; ctx.textBaseline = 'middle';
   for (const [lon, lat, text, colour] of labels) {
@@ -305,7 +313,7 @@ $('dpts').onclick = () => {
 $('globe').onclick = () => {
   globe = !globe; $('globe').setAttribute('aria-pressed', globe);
   d3.select(canvas).call(zoom.transform, d3.zoomIdentity);
-  if (sel) flyTo(sel); else if (state.group || state.macro || state.country || state.state) fitTo(langs.filter(l => l.on));
+  if (sel?.la != null) flyTo(sel); else if (state.group || state.macro || state.country || state.state) fitTo(langs.filter(l => l.on));
 };
 function flyTo(l, k = 6) {
   if (globe) { rot = [-l.lo, -l.la]; d3.select(canvas).call(zoom.transform, d3.zoomIdentity.scale(Math.min(k / 4, 2.5))); return; }
@@ -380,6 +388,7 @@ function open(name, push = true) {
   else if (name === 'india') renderIndia(push);
   else if (name === 'facts') renderFacts(push);
   else if (name === 'langs') renderLangs(push);
+  else if (name === 'unmapped') renderUnmapped(push);
   else if (name === 'lang' && sel) card(sel, push);
   else if (name === 'search' && lastQ) searchResults(lastQ, push);
   else renderList(push);
@@ -396,6 +405,7 @@ const totalsHtml = on => {
   return `<div class="totals"><p><b>${num(on.length)}</b><span>ಭಾಷೆಗಳು · ${on.length === 1 ? 'language' : 'languages'}</span></p>
     ${dialects ? `<p><b>${num(dn)}</b><span>ಉಪಭಾಷೆಗಳು · dialects and varieties</span></p>` : ''}</div>
     ${dialects && dn ? `<p class="muted dline">Dialects are listed for ${num(dm)} of these languages${k ? `, ${num(k)} for <button data-id="nucl1305">Kannada</button>` : ''}. Search for any dialect by name.${(n => n ? ` ${num(n)} of them have a place of their own, shown on the map as ◇.` : '')(dpts.filter(d => d.l.on).length)}</p>` : ''}
+    ${(n => n ? `<p class="muted dline">Glottolog also lists <b>${num(n)}</b> ${n === 1 ? 'entry' : 'entries'} here with no dot on the map: languages with no known place, unattested languages and bookkeeping entries. <button data-act="unmapped">ನಕ್ಷೆಯಲ್ಲಿ ಇಲ್ಲದವು · See them</button></p>` : '')(more.filter(l => matches(l)).length)}
     ${typology ? (([a, b]) => `<p class="muted dline">Sound inventories for ${num(a)} of these and grammar features for ${num(b)}, from PHOIBLE, WALS and Grambank. Open a language to see them.</p>`)([on.filter(l => hasTyp.s.has(l.id)).length, on.filter(l => hasTyp.g.has(l.id)).length]) : ''}`;
 };
 const row = l => `<li><button data-id="${l.id}"><i style="background:${colourOf(l)}"></i><b>${esc(l.n)}</b><em>${esc(l.nn || '')}</em>
@@ -486,13 +496,37 @@ function renderFilters(push = false) {
   $('fReset').onclick = () => { state = F0(); setYear(9999, false); apply({ fit: true }); };
 }
 
+/* not on the map: Glottolog's language-level entries with no dot (languages.json `more`) */
+let offPick = '';
+const offRow = l => `<li><button data-id="${l.id}"><i class="off"></i><b>${esc(l.n)}</b><em>${esc(l.nn || '')}</em>
+      <small>${esc([offLabel(l), l.c ? countryName(l.c.split(';')[0]) : l.m].filter(Boolean).join(' · '))}</small></button></li>`;
+function renderUnmapped(push = false) {
+  const on = more.filter(l => matches(l)).sort((a, b) => a.n.localeCompare(b.n)), by = d3.rollup(on, v => v.length, l => l.why);
+  const pick = on.filter(l => !offPick || l.why === offPick), filtered = Object.entries(LABEL).some(([k, f]) => state[k] && f(state[k]));
+  const html = `<p class="lead">Glottolog ${esc(data.version)} lists these at the level of a language, but the map draws no dot for them. Each card says why.</p>
+    <div class="chips" id="offPick"><button data-v="" aria-pressed="${!offPick}">All (${num(on.length)})</button>
+      ${['p', 'u', 'b'].map(w => `<button data-v="${w}" aria-pressed="${offPick === w}">${OFF_MAP[w][0]} · ${OFF_MAP[w][1]} (${num(by.get(w) || 0)})</button>`).join('')}</div>
+    <p class="muted">${offPick ? esc(OFF_MAP[offPick][2]) : 'No known place: Glottolog gives no location. Unattested: known only from mentions, with no words or texts recorded. Bookkeeping: retired names and codes Glottolog keeps for its records.'}${filtered ? ' Only the ones that match your filters are shown.' : ''}</p>
+    <ul class="list">${pick.map(offRow).join('')}</ul>
+    ${!pick.length ? '<p class="muted">None match. Remove a filter above the map.</p>' : ''}`;
+  show('unmapped', `ನಕ್ಷೆಯಲ್ಲಿ ಇಲ್ಲದವು · ${num(on.length)} not on the map`, html, { push });
+  $('offPick').onclick = e => { const b = e.target.closest('button'); if (b) { offPick = b.dataset.v; renderUnmapped(false); } };
+}
+// The notice at the top of a left-out entry's card: what kind of entry it is and why it has no dot.
+function offHtml(l) {
+  const [kn, en, why] = OFF_MAP[l.why] || OFF_MAP.p, cat = l.why === 'p' && CATEGORY[l.k];
+  return `<div class="sec" data-i="warn" data-rid="${esc(rid(l.id))}"><h3>${kn} · ${en}</h3><p class="lead">${esc(why)}</p>
+    ${cat ? `<p>Glottolog category: <b>${cat[0]} · ${esc(cat[1])}</b></p>` : ''}
+    <p class="muted">${l.la != null ? 'The dashed ring on the map marks the rough point Glottolog gives it.' : 'There is no point for it on the map.'} </p><div class="row"><button class="pill" data-act="unmapped">ನಕ್ಷೆಯಲ್ಲಿ ಇಲ್ಲದವು · All entries not on the map</button></div></div>`;
+}
+
 /* language card */
 function select(l, fly) {
   sel = l;
   if (parseRid(focusRid).lang !== l.id) focusRid = '';
   if (parseRid(location.hash).lang !== l.id) history.replaceState(null, '', '#' + l.id); // keeps #<id>/<fact> permalinks
-  if (!l.on) { stop(); state = F0(); setYear(9999, false); apply(); }
-  if (fly) flyTo(l); else draw();
+  if (!l.on && !l.off) { stop(); state = F0(); setYear(9999, false); apply(); }
+  if (fly && l.la != null) flyTo(l); else draw();
   card(l);
 }
 // Speakers today and over time: the Census of India for scheduled languages, Wikidata (P1098) for the rest.
@@ -523,9 +557,11 @@ function card(l, push = true) {
     ${(() => { const sr = speakerSeries(l), last = sr?.pts.at(-1), w = (l.w || []).map(c => data.scripts[c]?.[0] || c);
       return last || w.length ? `<p class="glance" style="margin-top:-4px">${last ? `<span><b>${compact(last[1])}</b> speakers${last[0] ? ' · ' + last[0] : ''}</span>` : ''}${w.length ? `<span>${esc(w.slice(0, 3).join(', '))} script${w.length > 1 ? 's' : ''}</span>` : ''}</p>` : ''; })()}
     <p class="sub">${esc([...new Set(where)].join(' · '))}${l.k ? ' · ' + esc(l.k) : ''}</p>
+    ${l.off ? offHtml(l) : ''}
     <div class="sec" data-i="tree" data-rid="${esc(rid(l.id, 'family'))}"><h3>ವಂಶಾವಳಿ · Line of descent${citeBtn(rid(l.id, 'family'))}</h3>
-      ${l.cl.length ? `<ol class="lineage">${l.cl.map(id => `<li><button data-g="${esc(id)}" title="Map every language in ${esc(data.groups[id])}">${esc(data.groups[id])}</button></li>`).join('')}<li><button disabled>${esc(l.n)}</button></li></ol>
-        <div class="row"><button class="pill" data-tree="${esc(l.cl[0])}">ವಂಶವೃಕ್ಷ · Family tree</button><button class="pill solid" id="descent">▶ Show descent on the map</button></div>` : '<p class="muted">An isolate: Glottolog relates it to no other language.</p>'}
+      ${l.cl.length ? `<ol class="lineage">${l.cl.map(id => l.off ? `<li><button disabled>${esc(data.groups[id])}</button></li>` : `<li><button data-g="${esc(id)}" title="Map every language in ${esc(data.groups[id])}">${esc(data.groups[id])}</button></li>`).join('')}<li><button disabled>${esc(l.n)}</button></li></ol>
+        ${l.off ? '' : `<div class="row"><button class="pill" data-tree="${esc(l.cl[0])}">ವಂಶವೃಕ್ಷ · Family tree</button><button class="pill solid" id="descent">▶ Show descent on the map</button></div>`}`
+        : l.off ? '<p class="muted">Glottolog places it in no family.</p>' : '<p class="muted">An isolate: Glottolog relates it to no other language.</p>'}
       ${stageHtml(l)}</div>
     ${dialectHtml(l)}
     <div class="sec" data-i="${l.s === 6 ? 'silent' : l.s >= 2 ? 'warn' : 'leaf'}" style="--c:${s.c}" data-rid="${esc(rid(l.id, 'status'))}"><h3>ಸ್ಥಿತಿ · Living or lost${citeBtn(rid(l.id, 'status'))}</h3><p class="lead">${esc(s.desc)}</p>
@@ -1052,7 +1088,7 @@ let dialectFocus = '';
 const nk = s => s.toLowerCase().normalize('NFC').replace(/[\s\-–'’.,()]/g, ''); // "Are Bhashe" finds Arebhashe
 // One search index: every language (name, own-script name, ISO code) and, once dialects.json loads, every dialect name.
 let index = [];
-const indexLangs = () => { index = langs.flatMap(l => [l.n, l.nn].filter(Boolean).map(t => ({ k: nk(t), t, l }))).concat(langs.filter(l => l.iso).map(l => ({ k: nk(l.iso), t: l.n, l, iso: 1 }))); };
+const indexLangs = () => { const all = [...langs, ...more]; index = all.flatMap(l => [l.n, l.nn].filter(Boolean).map(t => ({ k: nk(t), t, l }))).concat(all.filter(l => l.iso).map(l => ({ k: nk(l.iso), t: l.n, l, iso: 1 }))); };
 function indexDialects() {
   for (const [id, list] of Object.entries(dialects.langs)) {
     const l = byId.get(id); if (!l) continue;
@@ -1066,13 +1102,13 @@ function indexDialects() {
 function findNames(q, max = 40) {
   const nq = nk(q); if (!nq) return [];
   const hits = [];
-  for (const x of index) { const at = x.k.indexOf(nq); if (at < 0 || (x.iso && x.k !== nq)) continue; hits.push([x.k === nq ? 0 : at === 0 ? 1 : 2, x.d ? 1 : 0, x]); }
+  for (const x of index) { const at = x.k.indexOf(nq); if (at < 0 || (x.iso && x.k !== nq)) continue; hits.push([x.k === nq ? 0 : at === 0 ? 1 : 2, x.d ? 2 : x.l.off ? 1 : 0, x]); }
   hits.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2].t.length - b[2].t.length);
   const seen = new Set(), out = [];
   for (const [, , x] of hits) { const id = x.l.id + '|' + (x.d || ''); if (seen.has(id)) continue; seen.add(id); out.push(x); if (out.length >= max) break; }
   return out;
 }
-const hitLabel = x => x.d ? `ಉಪಭಾಷೆ · dialect of ${x.l.n}` : [STATUS[x.l.s].en, data.groups[x.l.cl[0]] || 'isolate', x.l.st || (x.l.c && countryName(x.l.c.split(';')[0]))].filter(Boolean).join(' · ');
+const hitLabel = x => x.d ? `ಉಪಭಾಷೆ · dialect of ${x.l.n}` : x.l.off ? [offLabel(x.l), x.l.c ? countryName(x.l.c.split(';')[0]) : x.l.m].filter(Boolean).join(' · ') : [STATUS[x.l.s].en, data.groups[x.l.cl[0]] || 'isolate', x.l.st || (x.l.c && countryName(x.l.c.split(';')[0]))].filter(Boolean).join(' · ');
 const hitName = x => x.d ? (x.t === x.d ? x.d : `${x.t} (${x.d})`) : (x.t === x.l.n ? x.l.n : `${x.t} · ${x.l.n}`);
 function openHit(x) { hideSugg(); if (x.d) openDialect([x.l, x.d]); else { select(x.l, true); $('q').blur(); } }
 function openDialect([l, name]) { dialectFocus = name; select(l, true); $('q').blur(); }
@@ -1109,7 +1145,7 @@ $('searchForm').addEventListener('submit', e => { e.preventDefault(); hideSugg()
 function search(q) {
   q = q.trim(); if (!q) return;
   const lq = q.toLowerCase();
-  const l = byName.get(lq) || langs.find(l => l.iso === lq || l.id === lq || (l.nn && l.nn.toLowerCase() === lq));
+  const l = byName.get(lq) || [...langs, ...more].find(l => l.iso === lq || l.id === lq || (l.nn && l.nn.toLowerCase() === lq));
   if (l) { select(l, true); $('q').blur(); return; }
   // A dialect name opens its card only when nothing else has that name (Marwari is also two languages, so it lists all three).
   const exact = findNames(q, 200).filter(x => x.k === nk(q));
@@ -1131,7 +1167,7 @@ function searchResults(q, push = true) {
   if (hits.length === 1) return openHit(hits[0]);
   const tip = '<p class="muted">Try a language or dialect name, a place (Karnataka, Peru, Africa), a family (Dravidian), a script (Kannada script), a status (extinct, endangered) or a year (before 1900).</p>';
   if (!hits.length) return show('search', `Nothing found for “${q}”`, (dialects ? '' : '<p class="muted">Dialects are still loading; try again in a moment.</p>') + tip, { push });
-  const li = x => `<li><button data-hit="${hits.indexOf(x)}"><i style="background:${colourOf(x.l)}"></i><b>${esc(hitName(x))}</b><small>${esc(hitLabel(x))}</small></button></li>`;
+  const li = x => `<li><button data-hit="${hits.indexOf(x)}">${x.l.off && !x.d ? '<i class="off"></i>' : `<i style="background:${colourOf(x.l)}"></i>`}<b>${esc(hitName(x))}</b><small>${esc(hitLabel(x))}</small></button></li>`;
   show('search', `“${q}” · ${num(ls.length)} ${ls.length === 1 ? 'language' : 'languages'}, ${num(ds.length)} ${ds.length === 1 ? 'dialect' : 'dialects'}`, `
     ${ls.length ? `<h3>ಭಾಷೆಗಳು · Languages</h3><ul class="list">${ls.map(li).join('')}</ul>` : ''}
     ${ds.length ? `<h3>ಉಪಭಾಷೆಗಳು · Dialects and varieties</h3><ul class="list">${ds.map(li).join('')}</ul>` : ''}
@@ -1178,6 +1214,9 @@ async function main() {
   data.top = [...fam].filter(([k]) => k).sort((a, b) => b[1] - a[1]).map(([k]) => k);
   data.scripts ||= {};
   for (const l of langs) { l.on = true; byName.set(l.n.toLowerCase(), l); byId.set(l.id, l); }
+  // Glottolog entries with no dot: findable by name, code and permalink, never drawn as a mapped language. A mapped language keeps its name.
+  more = data.more || [];
+  for (const l of more) { l.off = true; l.on = false; if (!byName.has(l.n.toLowerCase())) byName.set(l.n.toLowerCase(), l); byId.set(l.id, l); }
   indexLangs();
   vocab = vocabulary(data, countryName);
   new ResizeObserver(resize).observe(canvas);

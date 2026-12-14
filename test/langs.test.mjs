@@ -16,6 +16,7 @@ const L = [
   { ID: 'nucl1305', Name: 'Kannada', Level: 'language', Latitude: '13.5878', Longitude: '76.1198', ISO639P3code: 'kan', Macroarea: 'Eurasia', Countries: 'IN' },
   { ID: 'book1242', Name: 'Unclassified', Level: 'language', Latitude: '1', Longitude: '1' },
   { ID: 'nolo1234', Name: 'Nowhere', Level: 'language', Latitude: '' },
+  { ID: 'unat1234', Name: 'Mentioned', Level: 'language', Latitude: '2', Longitude: '3', Macroarea: 'South America' },
 ];
 const V = [
   { Language_ID: 'nucl1305', Parameter_ID: 'classification', Value: 'drav1251' },
@@ -23,9 +24,16 @@ const V = [
   { Language_ID: 'nucl1305', Parameter_ID: 'aes', Value: '1', Code_ID: 'aes-not_endangered', Source: '723916' },
   { Language_ID: 'nucl1305', Parameter_ID: 'medovertime', ...med },
   { Language_ID: 'book1242', Parameter_ID: 'category', Value: 'Bookkeeping' },
+  { Language_ID: 'unat1234', Parameter_ID: 'category', Value: 'Unattested' },
+  { Language_ID: 'unat1234', Parameter_ID: 'classification', Value: 'unat1236' },
 ];
 const d = build(L, V, '5.4');
-assert.equal(d.count, 1, 'bookkeeping and unmapped languages are skipped');
+assert.equal(d.count, 1, 'bookkeeping, unattested and placeless languages get no dot on the map');
+// …but they are kept in `more`, each saying why, so the site can list and search them.
+assert.deepEqual(d.more.map(l => [l.id, l.why, l.k, l.la ?? null, l.cl]), [
+  ['book1242', 'b', 'Bookkeeping', 1, []], ['nolo1234', 'p', undefined, null, []], ['unat1234', 'u', 'Unattested', 2, []]],
+  'Glottolog\'s pseudo families (Unattested, Bookkeeping) are not shown as families');
+assert.ok(!d.langs.some(l => l.why), 'mapped languages carry no off-map reason');
 const k = d.langs[0];
 assert.deepEqual([k.n, k.s, k.sr, k.y, k.cl, d.groups.drav1251], ['Kannada', 1, '723916', 1604, ['drav1251'], 'Dravidian']);
 
@@ -197,7 +205,8 @@ console.log('ok');
       assert.ok((!e.id || gc.test(e.id)) && (!e.sep || gc.test(e.sep)), `dialects: ${e.n} codes`);
     }
   const built = JSON.parse(readFileSync(new URL('../dialects.json', import.meta.url)));
-  for (const id of Object.keys(built.langs)) assert.ok(ids.has(id), `built dialects: ${id} is mapped`);
+  const listed = new Set([...ids, ...data.more.map(l => l.id)]); // Glottolog's own dialects may sit under an entry with no dot
+  for (const id of Object.keys(built.langs)) assert.ok(listed.has(id), `built dialects: ${id} is listed`);
   console.log('ok census mother tongues, curated dialects');
 }
 
@@ -238,6 +247,14 @@ console.log('ok');
     for (const s of speakerRecords(l, census)) assert.equal(record(rid(l.id, 'speakers', s.key), ctx).id, rid(l.id, 'speakers', s.key), `${l.id} speakers ${s.key}`);
     indiaKeys(l.in).forEach((k, i) => assert.equal(record(rid(l.id, 'india', k), ctx).value, l.in[i].t));
   }
+  // Entries with no dot on the map still resolve, say why they are not drawn, and have no place record of a made-up point.
+  for (const l of data.more) {
+    const r = record(l.id, ctx);
+    assert.ok(r && r.id === l.id && /not on the map/.test(r.value), `${l.id} (not on the map) resolves`);
+    if (l.la == null) assert.equal(record(rid(l.id, 'place'), ctx), null, `${l.id}: no place`);
+    if (!l.cl.length) assert.match(record(rid(l.id, 'family'), ctx).value, /not classified/, `${l.id}: not called an isolate`);
+  }
+  assert.ok(!data.more.some(l => byId.has(l.id)), 'no entry is both on and off the map');
   let n = 0;
   for (const [lid, list] of Object.entries(dialects.langs)) {
     const keys = list.map(dialectKey);
@@ -308,13 +325,13 @@ console.log('ok');
   assert.deepEqual(feats.langs.nucl1305, ['w2', 'Two', '?2', ['w1']], 'the fullest entry wins, the others are listed');
 
   const data = JSON.parse(readFileSync(new URL('../languages.json', import.meta.url)));
-  const ids = new Set(data.langs.map(l => l.id));
+  const ids = new Set([...data.langs, ...data.more].map(l => l.id)); // entries with no dot on the map can have sounds and grammar too
   const typ = JSON.parse(readFileSync(new URL('../typology.json', import.meta.url)));
   const sounds = JSON.parse(readFileSync(new URL('../sounds.json', import.meta.url)));
   const gram = JSON.parse(readFileSync(new URL('../grammar.json', import.meta.url)));
   // A language Glottolog drops stays in these files until the next build; the site skips it, so only warn.
   const gone = [...typ.ids.s, ...typ.ids.g].filter(id => !ids.has(id));
-  if (gone.length) console.log(`note: ${gone.length} languages with sounds or grammar are no longer on the map (${gone.slice(0, 5).join(', ')}); the next build drops them`);
+  if (gone.length) console.log(`note: ${gone.length} languages with sounds or grammar are no longer in Glottolog's list (${gone.slice(0, 5).join(', ')}); the next build drops them`);
   assert.deepEqual(typ.ids.s, Object.keys(sounds.langs).sort(), 'typology lists every language with sounds');
   assert.equal(typ.grammar, new Set([...Object.keys(gram.wals.langs), ...Object.keys(gram.gb.langs)]).size);
   for (const [id, a] of Object.entries(sounds.langs))

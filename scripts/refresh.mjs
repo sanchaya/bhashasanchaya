@@ -41,28 +41,36 @@ export function oldest(med) {
   return best;
 }
 
+// Glottolog's own placeholder families: a Bookkeeping or Unattested entry is listed under one, which is not a family of languages.
+export const PSEUDO = new Set(['book1242', 'unat1236']);
+// Language-level entries the map leaves out, by Glottolog category, with a short reason the card shows.
+export const OFF_MAP = { Bookkeeping: 'b', Unattested: 'u' };
+
 export function build(languages, values, version) {
   const V = {};
   for (const v of values) (V[v.Language_ID] ||= {})[v.Parameter_ID] = v;
   const name = Object.fromEntries(languages.map(l => [l.ID, l.Name]));
-  const langs = [];
+  const langs = [], more = [];
   const used = new Set();
   for (const l of languages) {
-    if (l.Level !== 'language' || !l.Latitude) continue;
+    if (l.Level !== 'language') continue;
     const v = V[l.ID] || {};
     const cat = v.category?.Value || '';
-    if (cat === 'Bookkeeping' || cat === 'Unattested') continue; // Glottolog placeholders, not real languages
-    const cl = (v.classification?.Value || '').split('/').filter(Boolean);
+    // On the map: a language with a place in Glottolog. Everything else at language level (Bookkeeping placeholders,
+    // unattested languages, and languages Glottolog gives no place) goes in `more`: searchable, with a card, never drawn at a made-up point.
+    const off = !l.Latitude || cat in OFF_MAP;
+    const cl = (v.classification?.Value || '').split('/').filter(c => c && !PSEUDO.has(c));
     cl.forEach(c => used.add(c));
     const o = oldest(v.medovertime);
-    langs.push({
-      id: l.ID, n: l.Name, la: +(+l.Latitude).toFixed(3), lo: +(+l.Longitude).toFixed(3),
+    (off ? more : langs).push({
+      id: l.ID, n: l.Name, ...(l.Latitude && { la: +(+l.Latitude).toFixed(3), lo: +(+l.Longitude).toFixed(3) }),
       s: +(v.aes?.Value || 0), // 0 unknown, 1 not endangered … 6 extinct (Agglomerated Endangerment Status)
       ...(v.aes?.Code_ID && v.aes.Source && { sr: v.aes.Source.split(';')[0].replace(/\[.*/, '') }),
       ...(v.aes?.Comment && { sc: v.aes.Comment.slice(0, 220) }),
       ...(l.ISO639P3code && { iso: l.ISO639P3code }),
       m: l.Macroarea, ...(l.Countries && { c: l.Countries }),
-      ...(cat !== 'Spoken_L1_Language' && { k: cat.replace(/_/g, ' ') }),
+      ...(cat && cat !== 'Spoken_L1_Language' && { k: cat.replace(/_/g, ' ') }),
+      ...(off && { why: OFF_MAP[cat] || 'p' }), // b Bookkeeping, u unattested, p no place in Glottolog
       cl, ...(o && { y: o.y, r: o.r, rr: o.ref }),
       // First and last year Glottolog records the language in use; the timeline uses them.
       ...(+l.First_Year_Of_Documentation && (!o || +l.First_Year_Of_Documentation < o.y) && { fy: +l.First_Year_Of_Documentation }),
@@ -72,7 +80,7 @@ export function build(languages, values, version) {
   const groups = Object.fromEntries([...used].sort().map(c => [c, name[c] || c]));
   // Glottolog's point for each family and branch (a centre of its languages, not a homeland): drawn as the branching on the map.
   const at = Object.fromEntries(languages.filter(l => used.has(l.ID) && l.Latitude).map(l => [l.ID, [+(+l.Longitude).toFixed(2), +(+l.Latitude).toFixed(2)]]));
-  return { version, updated: today(), count: langs.length, groups, gp: at, langs };
+  return { version, updated: today(), count: langs.length, groups, gp: at, langs, more };
 }
 
 // Wikidata "replaces" (P1365) and "based on" (P144) between two languages that both have Glottolog codes.
@@ -336,12 +344,14 @@ async function main(dir, admin1) {
   try { sp = await wikidataSpeakers(); console.log('speaker counts', Object.keys(sp).length); }
   catch (e) { console.log('Wikidata speakers unreachable, keeping yesterday\'s:', e.message); }
   let ll;
-  try { ll = await linguaLibre(new Set(data.langs.map(l => l.iso).filter(Boolean))); console.log('Lingua Libre languages', Object.keys(ll).length); }
+  // Every record gets the same links: the mapped languages and the ones the map leaves out (data.more).
+  const all = [...data.langs, ...data.more];
+  try { ll = await linguaLibre(new Set(all.map(l => l.iso).filter(Boolean))); console.log('Lingua Libre languages', Object.keys(ll).length); }
   catch (e) { console.log('Commons unreachable, keeping yesterday\'s recordings:', e.message); }
-  const keep = Object.fromEntries((prev?.langs || []).map(l => [l.id, l]));
+  const keep = Object.fromEntries([...(prev?.langs || []), ...(prev?.more || [])].map(l => [l.id, l]));
   const cldr = JSON.parse(await readFile(new URL('../data/cldr.json', import.meta.url), 'utf8'));
   const india = JSON.parse(await readFile(new URL('../data/india.json', import.meta.url), 'utf8'));
-  for (const l of data.langs) {
+  for (const l of all) {
     const w = wd ? wd[l.id] : keep[l.id];
     if (w?.q) l.q = w.q;
     if (w?.wp) l.wp = w.wp;
@@ -357,14 +367,14 @@ async function main(dir, admin1) {
     if (ws.length) l.w = ws;
     if (c.of) l.of = c.of; // official status by country (Unicode CLDR)
     if (india[l.id]) l.in = india[l.id]; // Indian constitutional and official status (curated, cited)
-    const nn = (wd ? w?.nn : undefined) || c.nn;
+    const nn = (wd ? w?.nn : keep[l.id]?.nn) || c.nn; // offline: keep yesterday's name
     if (nn && nn !== l.n) l.nn = nn;
     const old = keep[l.id];
-    if (!admin1 && old?.st && old.la === l.la && old.lo === l.lo) l.st = old.st;
+    if (!admin1 && old?.st && old.la != null && old.la === l.la && old.lo === l.lo) l.st = old.st;
   }
-  if (admin1) addStates(data.langs, JSON.parse(await readFile(admin1, 'utf8')));
-  for (const l of data.langs) delete l.sc2;
-  data.scripts = Object.fromEntries([...new Set(data.langs.flatMap(l => l.w || []))].sort().map(s => [s, cldr.scripts[s] || [s, '']]));
+  if (admin1) addStates(all.filter(l => l.la != null), JSON.parse(await readFile(admin1, 'utf8')));
+  for (const l of all) delete l.sc2;
+  data.scripts = Object.fromEntries([...new Set(all.flatMap(l => l.w || []))].sort().map(s => [s, cldr.scripts[s] || [s, '']]));
   const log = await readJSON('changes.json', []);
   const fresh = diff(prev, data);
   // shortcut: keeps the newest 2000 findings only; move to dated files if people want the full history
@@ -384,14 +394,14 @@ async function main(dir, admin1) {
   let wdd = null;
   try { wdd = await wikidataDialects(); console.log('wikidata dialects', wdd.length); } catch (e) { console.log('Wikidata dialects unreachable, keeping yesterday\'s:', e.message); }
   const prevD = await readJSON('dialects.json', null);
-  const dial = buildDialects(languages, values, data.langs, { census: JSON.parse(await readFile(new URL('../data/mothertongues.json', import.meta.url), 'utf8')),
+  const dial = buildDialects(languages, values, all, { census: JSON.parse(await readFile(new URL('../data/mothertongues.json', import.meta.url), 'utf8')),
     curated: JSON.parse(await readFile(new URL('../data/dialects.json', import.meta.url), 'utf8')), wd, wdd, prev: prevD });
   dial.version = data.version;
   if (prevD && JSON.stringify(prevD.langs) === JSON.stringify(dial.langs)) dial.updated = prevD.updated;
   console.log('dialects', dial.count);
   // Citations go in sources.json, loaded after the map is drawn, so the first load stays small.
   const src = {};
-  for (const l of data.langs) {
+  for (const l of all) {
     const x = {};
     for (const k of SRC) if (k in l) { x[k] = l[k]; delete l[k]; }
     if (Object.keys(x).length) src[l.id] = x;
@@ -401,7 +411,7 @@ async function main(dir, admin1) {
   await writeFile('dialects.json', JSON.stringify(dial).replace(/\],"/g, '],\n"'));
   await writeFile('languages.json', JSON.stringify(data));
   await writeFile('sources.json', JSON.stringify(src));
-  console.log(`${data.count} languages, ${fresh.length} changes, Glottolog ${version}`);
+  console.log(`${data.count} languages on the map, ${data.more.length} more without a place on it, ${fresh.length} changes, Glottolog ${version}`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) await main(process.argv[2] || 'glottolog-cldf', process.argv[3]);

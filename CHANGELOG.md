@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-14
+- Fix: opening a dialect from search or the map now keeps it highlighted on its language's card. Before, the first time a card opened, the highlight was lost as soon as the sounds or grammar finished loading and the card redrew.
+- Fix: while the page loads, the "Did you know?" fact under the rotating hello now changes every few seconds as intended; a coding slip had stopped it and logged an error each second.
+
 ## 2026-12-13
 - Share or print any language. The Share button on a language card now makes a picture of the language, ready for WhatsApp, Instagram, X or a status: its name in its own script and in English, how safe it is, its family, where it is spoken, how many speak it, and on the bigger sizes a line of text, basic words, dialects and sounds. Three sizes (wide, square, story), each with a QR code back to the card and every source credited. On phones it opens the share sheet; elsewhere it downloads. Print sheet gives a fuller A4 page (sounds, grammar, dialects, 40 basic words, Article 1 of the UDHR with its English, and the citation) to print or save as PDF.
 - Loading is friendlier: while the languages arrive, the panel names the languages one after another, each in its own script with its "hello" (ನಮಸ್ಕಾರ, ಕನ್ನಡ · Kannada; வணக்கம், தமிழ் · Tamil; and 20 more), with a short fact from the stories. Basic words, sounds and grammar show a small hello while they load, instead of an empty space.

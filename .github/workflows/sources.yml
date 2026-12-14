@@ -1,0 +1,37 @@
+name: Weekly source check
+on:
+  schedule:
+    - cron: '30 3 * * 1' # Mondays 09:00 IST
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node test/register.test.mjs
+      - run: node test/checksources.test.mjs
+      # Asks each source in data/register.json for its newest release; writes source-report.md (empty when nothing is new).
+      - run: node scripts/checksources.mjs source-report.md
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # One open issue at a time: a new one when nothing is open, otherwise its text is brought up to date.
+      - name: Open or update the source-updates issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [ -s source-report.md ] || { echo "Nothing new"; exit 0; }
+          gh label create source-updates --color 0E8A16 --description "New releases of data sources" --force
+          n=$(gh issue list --label source-updates --state open --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then
+            [ "$(gh issue view "$n" --json body --jq .body)" = "$(cat source-report.md)" ] && { echo "No change since last week"; exit 0; }
+            gh issue edit "$n" --body-file source-report.md
+            gh issue comment "$n" --body "The list changed this week. See the updated description."
+          else
+            gh issue create --title "Source updates to check" --label source-updates --body-file source-report.md
+          fi

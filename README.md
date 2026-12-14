@@ -27,6 +27,7 @@ Each **language card** shows: name in its own script; status with the reference 
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): files, how the page is built, how the map and panels work.
 - [docs/DATA.md](docs/DATA.md): every data source, the nightly refresh, the fields in each JSON file, curated data and how far to trust it.
+- [docs/SOURCES.md](docs/SOURCES.md): the source register: every source in use or still to add, for India and the world, with the version used, the newest release seen and when it was last checked.
 - [docs/TRANSLATING.md](docs/TRANSLATING.md): interface languages and how to add one.
 - [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md): stories, curated data, tests, style rules, commit rules.
 - [docs/DEPLOY.md](docs/DEPLOY.md): GitHub Pages, the domain, Cloudflare, the service worker.

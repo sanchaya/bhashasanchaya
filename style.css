@@ -110,6 +110,7 @@ a{color:var(--primary)}
 .list button{display:grid;grid-template-columns:12px 1fr auto;gap:2px 10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:9px 2px;min-height:48px}
 .list button:hover{background:var(--hover)}
 .list i{width:11px;height:11px;border-radius:50%;grid-row:span 2}
+.list i.off{background:none;border:1.5px dashed var(--ink-soft)} /* Glottolog entries with no dot on the map */
 .list b{font-weight:600;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .list em{font-style:normal;font-size:13px;color:var(--ink-soft);text-align:right;white-space:nowrap}
 .list small{grid-column:2/4;font-size:12px;color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

@@ -42,7 +42,7 @@ If Wikidata or Commons can't be reached, yesterday's values are kept. Changes ar
 
 ## Generated files
 
-**`languages.json`**: `{ version, updated, release, count, groups, gp, langs, cite, credit, license, scripts }` (`release`: see [Record ids and citation](#record-ids-and-citation)). `groups` maps Glottolog ids to names, `gp` gives each family or branch its centre point, `scripts` maps ISO 15924 codes to [English, Kannada] names. Each entry in `langs`:
+**`languages.json`**: `{ version, updated, release, count, groups, gp, langs, more, cite, credit, license, scripts }` (`release`: see [Record ids and citation](#record-ids-and-citation)). `groups` maps Glottolog ids to names, `gp` gives each family or branch its centre point, `scripts` maps ISO 15924 codes to [English, Kannada] names. Each entry in `langs`:
 
 | Field | Meaning |
 |---|---|
@@ -59,7 +59,17 @@ If Wikidata or Commons can't be reached, yesterday's values are kept. Changes ar
 | `of`, `in` | Official status by country (CLDR); Indian records (Constitution, classical, union, state, debates) |
 | `au` | Lingua Libre recording file names |
 
-**`dialects.json`**: `{ version, updated, release, count, langs, under, census }`, for every language on the map (Census and curated entries for India only). `langs` maps a language id to its dialects and varieties, sorted by name. Each entry:
+`count` counts `langs`, the languages drawn on the map. `more` holds every other language-level entry in Glottolog, with the same fields where Glottolog has them, so that all of Glottolog's languages can be searched, listed and cited. None of them is drawn as a dot. Each has `why`:
+
+| `why` | Meaning |
+|---|---|
+| `p` | No known place: Glottolog gives no location. `la` and `lo` are left out; nothing is guessed. |
+| `u` | Unattested: known only from mentions in other sources (Glottolog category Unattested), some of them languages of uncontacted peoples. |
+| `b` | Bookkeeping: an entry Glottolog keeps for its records, usually a retired name or code, or one found not to be a separate language (category Bookkeeping). |
+
+Unattested and bookkeeping entries keep Glottolog's point when it has one; the site marks it with a dashed ring only while the entry is open. Glottolog's two pseudo families for them (Bookkeeping `book1242`, Unattested `unat1236`) are left out of `cl`, so these entries are not shown as members of a family. Entries with no place have their category in `k` (for example Unclassifiable, Pidgin, Artificial Language).
+
+**`dialects.json`**: `{ version, updated, release, count, langs, under, census }`, for every language on the map and the Glottolog entries in `more` (Census and curated entries for India only). `langs` maps a language id to its dialects and varieties, sorted by name. Each entry:
 
 | Field | Meaning |
 |---|---|
@@ -155,6 +165,7 @@ New kinds of data use the same pattern with the source's own key.
 ## Known limits
 
 - A dot is one point per language, so widely spoken languages look small and scattered ones look like one place.
+- The map draws 8,030 of Glottolog's 8,623 language-level entries. The other 593 (380 bookkeeping entries, 64 unattested languages and 149 with no known place) are listed under "Not on the map", searchable and citable, each card saying why it has no dot. Most have only a name, a code and a category until Wikidata, sources and recordings catch up.
 - "Oldest description" is the oldest work Glottolog lists, not when the language began, and Glottolog occasionally attaches a reference to the wrong language (for example /Gwi lists a 1937 work on the Wi people of South Australia). Report these upstream to Glottolog.
 - Speaker counts depend on how each census or survey asked. Compare with care.
 - Dialect lists mix sources that draw the line between dialect and language differently. Glottolog, the Census and older surveys often disagree (Badaga is a separate language in Glottolog and a Kannada mother tongue in the Census); the card shows both. Census mother-tongue names are not always dialects (some are tribe or caste names), and ambiguous ones are left without a Glottolog code. Only 589 dialects have a location of their own; none of Kannada's do yet, and a cited location in `data/dialects.json` (`la`, `lo`) would put one on the map.

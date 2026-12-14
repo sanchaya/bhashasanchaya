@@ -105,16 +105,16 @@
    "status": "in-use",
    "gives": "Official status by country, script names, native names",
    "licence": "Unicode License v3",
-   "version": "46",
+   "version": "49",
    "latest": "49 (22 Oct 2026)",
-   "releases": "https://cldr.unicode.org/index/downloads",
+   "releases": "https://cldr.unicode.org/index/downloads (JSON on npm as cldr-core and cldr-localenames-full)",
    "cadence": "One or two releases a year, with point releases between",
    "pickup": "by-hand",
-   "how": "data/cldr.json is an extract made by hand; the nightly refresh reads it",
-   "files": ["data/cldr.json"],
+   "how": "node scripts/cldr.mjs rebuilds data/cldr.json from a release's cldr-core and cldr-localenames-full packages; the nightly refresh reads it",
+   "files": ["data/cldr.json", "scripts/cldr.mjs"],
    "watch": { "type": "github-release", "repo": "unicode-org/cldr" },
    "checked": "2026-12-14",
-   "note": "Three major versions behind (46 in use, 49 out). Rebuild the extract from 49."
+   "note": "From 49 the JSON release no longer ships its least-covered locales, so 47 names in the language itself and 7 retired codes are kept from the 46 extract."
   },
   {
    "id": "census-2011-statement-5",

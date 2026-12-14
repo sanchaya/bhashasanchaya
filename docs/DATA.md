@@ -11,7 +11,7 @@ Every fact on the site comes from a named source and links back to it. Nothing i
 | [Wikipedia](https://www.wikipedia.org) | Summaries on cards (fetched live), and the sources for stories, migrations, stages and Indian official records | CC BY-SA |
 | [Census of India 2011, Paper 1 of 2018, Statement 5](https://cdn.downtoearth.org.in/library/0.58521300_1530794876_census-of-india-2011.pdf) | Speakers of the 22 scheduled languages, 1971–2011 | Government of India |
 | [Census of India 2011, Paper 1 of 2018, Statement 1](https://cdn.downtoearth.org.in/library/0.58521300_1530794876_census-of-india-2011.pdf) | Mother tongues grouped under each language, with speakers (dialects and varieties in India) | Government of India |
-| [Unicode CLDR](https://cldr.unicode.org) 46 | Official status by country, script names, native names | Unicode License |
+| [Unicode CLDR](https://cldr.unicode.org) 49 | Official status by country, script names, native names | Unicode License |
 | [Natural Earth](https://www.naturalearthdata.com) admin-1 | Which state or province each language point falls in | Public domain |
 | [Lingua Libre](https://lingualibre.org) on Wikimedia Commons | Recordings | Per file, mostly CC BY-SA |
 | [ASJP Database](https://asjp.clld.org) v21 (Wichmann et al. 2025), via [Lexibank](https://github.com/lexibank/asjp) | Basic words: the 100-meaning list for about 11,000 varieties | CC BY 4.0 |
@@ -128,7 +128,7 @@ All three join on Glottolog codes; a code for a dialect is rolled up to its lang
 | `data/census.json` | Census of India speakers of the scheduled languages, 1971–2011, with notes on missing years (no 1981 census in Assam, no 1991 census in Jammu and Kashmir). |
 | `data/dialects.json` | Dialects that Glottolog and Wikidata miss, per language: `n`, `nn`, optional `id` / `sep` (Glottolog code of the dialect, or of the separate language some sources count it as), `note`, `src`. Kannada first (30 entries). |
 | `data/mothertongues.json` | Census of India 2011, Statement 1: each language's mother tongues with speakers (`mt: [[name, persons, glottocode?]]`), Part A (scheduled) and Part B. Rows sum to the printed totals; codes are only given where the match is clear. |
-| `data/cldr.json` | The CLDR extract used by the refresh. |
+| `data/cldr.json` | The CLDR extract used by the refresh, rebuilt with `node scripts/cldr.mjs`. |
 | `data/concepts.json` | The 100 basic meanings, `[Concepticon ID, English, Kannada]`, in ASJP's order (Holman et al. 2008). The Kannada glosses need review by a native speaker. |
 | `data/words.json` | Word lists and texts sent to Sanchaya by speakers through the "Add words or a text" form. `lists`: `{ id: "sanchaya:…", g (Glottolog code of the language or dialect), n, by, src: [title, url], w (script), f: { Concepticon ID: form } }`. `texts`: `{ id, g, n, ti, t, l, by, src, tr }`. |
 

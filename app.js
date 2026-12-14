@@ -400,15 +400,18 @@ $('filtersBtn').onclick = () => { open('filters'); if (narrow()) size('full'); }
 let listLimit = 150;
 // Totals at the top of the list: the languages shown, and the dialects and varieties listed for them (dialects.json).
 const dialectsOf = ls => { let n = 0, m = 0; for (const l of ls) { const a = dialects?.langs[l.id]; if (a) { n += a.length; m++; } } return [n, m]; };
+// The same counts as the link previews (scripts/stats.mjs): languages are every matching language, on the map or not,
+// leaving out Glottolog's bookkeeping entries (retired names and codes); dialects are every dialect listed for a
+// matching entry, bookkeeping entries included, as in dialects.json.
+const offMap = () => { const off = more.filter(l => matches(l)); return [off.filter(l => l.why !== 'b'), off.filter(l => l.why === 'b')]; };
+const langTotal = on => on.length + offMap()[0].length;
 const totalsHtml = on => {
-  const [dn, dm] = dialectsOf(on), k = on.includes(byId.get('nucl1305')) && dialects?.langs.nucl1305?.length;
-  // Languages counts every language that matches, on the map or not; bookkeeping entries (retired names and codes)
-  // are not languages, so they are left out of it. The note below the totals still names every entry with no dot.
-  const all = on.length + more.filter(l => l.why !== 'b' && matches(l)).length;
+  const [offL, offB] = offMap(), all = on.length + offL.length;
+  const [dn, dm] = dialectsOf([...on, ...offL, ...offB]), k = on.includes(byId.get('nucl1305')) && dialects?.langs.nucl1305?.length;
   return `<div class="totals"><p><b>${num(all)}</b><span>ಭಾಷೆಗಳು · ${all === 1 ? 'language' : 'languages'}${all > on.length ? `, ${num(on.length)} on the map` : ''}</span></p>
     ${dialects ? `<p><b>${num(dn)}</b><span>ಉಪಭಾಷೆಗಳು · dialects and varieties</span></p>` : ''}</div>
-    ${dialects && dn ? `<p class="muted dline">Dialects are listed for ${num(dm)} of these languages${k ? `, ${num(k)} for <button data-id="nucl1305">Kannada</button>` : ''}. Search for any dialect by name.${(n => n ? ` ${num(n)} of them have a place of their own, shown on the map as ◇.` : '')(dpts.filter(d => d.l.on).length)}</p>` : ''}
-    ${(n => n ? `<p class="muted dline">Glottolog also lists <b>${num(n)}</b> ${n === 1 ? 'entry' : 'entries'} here with no dot on the map: languages with no known place, unattested languages and bookkeeping entries. <button data-act="unmapped">ನಕ್ಷೆಯಲ್ಲಿ ಇಲ್ಲದವು · See them</button></p>` : '')(more.filter(l => matches(l)).length)}
+    ${dialects && dn ? `<p class="muted dline">Dialects are listed for ${num(dm)} of these${k ? `, ${num(k)} for <button data-id="nucl1305">Kannada</button>` : ''}. Search for any dialect by name.${(n => n ? ` ${num(n)} of them have a place of their own, shown on the map as ◇.` : '')(dpts.filter(d => d.l.on).length)}</p>` : ''}
+    ${offL.length || offB.length ? `<p class="muted dline">${offL.length ? `<b>${num(offL.length)}</b> of these ${offL.length === 1 ? 'language has' : 'languages have'} no dot on the map: no known place, or unattested.` : ''}${offB.length ? ` Glottolog also keeps <b>${num(offB.length)}</b> bookkeeping ${offB.length === 1 ? 'entry' : 'entries'} (retired names and codes), not counted as languages.` : ''} <button data-act="unmapped">ನಕ್ಷೆಯಲ್ಲಿ ಇಲ್ಲದವು · See them</button></p>` : ''}
     ${typology ? (([a, b]) => `<p class="muted dline">Sound inventories for ${num(a)} of these and grammar features for ${num(b)}, from PHOIBLE, WALS and Grambank. Open a language to see them.</p>`)([on.filter(l => hasTyp.s.has(l.id)).length, on.filter(l => hasTyp.g.has(l.id)).length]) : ''}`;
 };
 const row = l => `<li><button data-id="${l.id}"><i style="background:${colourOf(l)}"></i><b>${esc(l.n)}</b><em>${esc(l.nn || '')}</em>
@@ -441,7 +444,7 @@ function renderList(push = false) {
     <ul class="list" id="list">${on.slice(0, listLimit).map(row).join('')}</ul>
     ${on.length > listLimit ? `<p class="more muted" id="more">${num(on.length - listLimit)} more…</p>` : ''}
     ${!on.length ? '<p class="muted">No language matches. Remove a filter above the map.</p>' : ''}`;
-  show('list', `${num(on.length)} ${on.length === 1 ? 'language' : 'languages'}${where ? ' · ' + where : ''}`, html, { push, open: false });
+  show('list', `${num(langTotal(on))} ${langTotal(on) === 1 ? 'language' : 'languages'}${where ? ' · ' + where : ''}`, html, { push, open: false });
   $('colourBy').onchange = e => { colourBy = e.target.value; apply(); };
   moreObs.disconnect(); if ($('more')) moreObs.observe($('more'));
 }

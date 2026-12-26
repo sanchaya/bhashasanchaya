@@ -1,6 +1,6 @@
 # ಭಾಷಾ ಸಂಚಯ · Bhasha Sanchaya
 
-**A map of the world's languages, living and lost.** <!--stats-->8,243 languages, 8,030 of them on one map, and 14,865 dialects and varieties<!--/stats-->, with their families, history, scripts, speakers, recordings and official records, every fact linked to a citable source. Kannada first, in six interface languages, refreshed every night.
+**A map of the world's languages, living and lost.** <!--stats-->8,243 languages, 8,030 of them on one map, and 14,866 dialects and varieties<!--/stats-->, with their families, history, scripts, speakers, recordings and official records, every fact linked to a citable source. Kannada first, in six interface languages, refreshed every night.
 
 **Live:** https://bhasha.sanchaya.net
 
